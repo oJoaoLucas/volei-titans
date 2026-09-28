@@ -2,6 +2,7 @@ import { ArrowDown, CalendarBlank, CheckCircle, LockKey } from "@phosphor-icons/
 import { Logo } from "@/components/brand/Logo";
 import { AthleteForm } from "@/components/inscricao/AthleteForm";
 import { Button } from "@/components/ui/button";
+import { LiveRefresh } from "@/components/realtime/LiveRefresh";
 import { listCategories } from "@/lib/data/categories";
 import { WEEKDAY_NAMES } from "@/lib/utils/format";
 import type { Category } from "@/lib/types";
@@ -48,6 +49,7 @@ export default async function InscricaoPage() {
 
   return (
     <div className="dark min-h-dvh bg-background text-foreground">
+      <LiveRefresh topic="public-changes" />
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-6 lg:grid-cols-[24rem_minmax(0,1fr)] lg:gap-16 lg:px-8 lg:py-12">
         {/* Apresentação: no desktop fica fixa ao lado da ficha */}
         <aside className="flex flex-col gap-8 lg:sticky lg:top-12 lg:self-start">

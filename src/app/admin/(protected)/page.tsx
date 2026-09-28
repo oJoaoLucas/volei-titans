@@ -147,21 +147,20 @@ export default async function AdminHomePage() {
         <section>
           <div className="flex items-end justify-between">
             <h2 className="text-4xl">Mensalidades de {monthLabel.toLowerCase()}</h2>
-            <Link href="/admin/mensalidades" className="text-sm font-semibold text-primary">
+            <Link href="/admin/mensalidades" className="shrink-0 pb-1 text-sm font-semibold whitespace-nowrap text-primary">
               Ver tudo
             </Link>
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-6">
             <Donut
+              className="mx-auto sm:mx-0"
               segments={[
                 { value: received, className: "stroke-success" },
                 { value: pendingNotOverdue, className: "stroke-gold" },
                 { value: overdueTotal, className: "stroke-destructive" },
               ]}
-            >
-              <span className="font-heading text-4xl leading-none">{formatCurrency(received)}</span>
-              <span className="mt-1 text-xs font-semibold text-muted-foreground">recebido</span>
-            </Donut>
+              center={{ value: formatCurrency(received), label: "recebido" }}
+            />
             <ul className="flex-1 basis-48 divide-y divide-border">
               {[
                 { label: "Recebido", value: received, dot: "bg-success" },
@@ -182,7 +181,7 @@ export default async function AdminHomePage() {
         <section>
           <div className="flex items-end justify-between">
             <h2 className="text-4xl">Presença do mês</h2>
-            <Link href="/admin/relatorios" className="text-sm font-semibold text-primary">
+            <Link href="/admin/relatorios" className="shrink-0 pb-1 text-sm font-semibold whitespace-nowrap text-primary">
               Relatórios
             </Link>
           </div>
