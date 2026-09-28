@@ -1,0 +1,54 @@
+import { History } from "lucide-react";
+import { listAuditLog } from "@/lib/data/audit";
+import { EmptyState } from "@/components/brand/EmptyState";
+import { formatDateTime } from "@/lib/utils/format";
+
+const ACTION_LABELS: Record<string, string> = {
+  login: "Entrou no sistema",
+  logout: "Saiu do sistema",
+  criar_categoria: "Criou categoria",
+  editar_categoria: "Editou categoria",
+  ativar_categoria: "Ativou categoria",
+  desativar_categoria: "Desativou categoria",
+  nova_inscricao: "Nova inscrição (link público)",
+  cadastrar_atleta: "Cadastrou atleta",
+  editar_atleta: "Editou atleta",
+  aprovar_atleta: "Aprovou inscrição",
+  recusar_atleta: "Recusou inscrição",
+  inativar_atleta: "Inativou atleta",
+  reativar_atleta: "Reativou atleta",
+  criar_treino: "Criou treino",
+  cancelar_treino: "Cancelou treino",
+  editar_treino: "Editou treino",
+  salvar_chamada: "Salvou chamada",
+  gerar_mensalidades: "Gerou mensalidades do mês",
+  marcar_pago: "Registrou pagamento",
+  desfazer_pagamento: "Desfez pagamento",
+  lancar_mensalidade_avulsa: "Lançou mensalidade avulsa",
+  editar_configuracoes: "Editou configurações",
+};
+
+export default async function HistoricoPage() {
+  const entries = await listAuditLog();
+
+  return (
+    <div className="flex flex-col gap-4">
+      <h1 className="text-2xl">Histórico</h1>
+
+      {entries.length === 0 ? (
+        <EmptyState icon={History} title="Nada registrado ainda" />
+      ) : (
+        <ul className="flex flex-col gap-2">
+          {entries.map((entry) => (
+            <li key={entry.id} className="rounded-card border border-border bg-card px-3 py-3">
+              <p className="font-bold">{ACTION_LABELS[entry.action] ?? entry.action}</p>
+              <p className="text-sm text-muted-foreground">
+                {entry.actor_name} · {formatDateTime(entry.created_at)}
+              </p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}

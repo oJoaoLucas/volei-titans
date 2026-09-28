@@ -1,0 +1,48 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { requireSession } from "@/lib/auth/session";
+import { athleteFormSchema, parseAthleteFormData } from "@/lib/validation/athlete";
+import { createAthlete, findAthleteByCpf, updateAthletePhoto } from "@/lib/data/athletes";
+import { uploadAthletePhoto } from "@/lib/storage/photos";
+import { logAction } from "@/lib/data/audit";
+import type { AthleteActionState } from "@/components/inscricao/AthleteForm";
+
+export async function adminCreateAthleteAction(
+  _prev: AthleteActionState,
+  formData: FormData
+): Promise<AthleteActionState> {
+  const session = await requireSession();
+
+  const raw = parseAthleteFormData(formData);
+  const parsed = athleteFormSchema.safeParse(raw);
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message ?? "Confira os dados do formulário.", ok: false };
+  }
+
+  const existing = await findAthleteByCpf(parsed.data.cpf);
+  if (existing) {
+    return { error: "Já existe um atleta cadastrado com esse CPF.", ok: false };
+  }
+
+  const athlete = await createAthlete(parsed.data, {
+    source: "admin",
+    status: "ativo",
+    withConsents: false,
+  });
+
+  const photo = formData.get("photo");
+  if (photo instanceof File && photo.size > 0) {
+    const path = await uploadAthletePhoto(athlete.id, photo);
+    await updateAthletePhoto(athlete.id, path);
+  }
+
+  await logAction({
+    actorName: session.actorName,
+    action: "cadastrar_atleta",
+    entity: "athletes",
+    entityId: athlete.id,
+  });
+
+  redirect(`/admin/atletas/${athlete.id}`);
+}

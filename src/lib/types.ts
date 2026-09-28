@@ -1,0 +1,90 @@
+export type AthleteStatus = "pendente" | "ativo" | "inativo" | "recusado";
+export type AthleteSource = "link" | "admin";
+export type AttendanceStatus = "presente" | "faltou" | "justificada";
+export type FeeStatus = "pago" | "pendente";
+export type PaymentMethod = "pix" | "dinheiro" | "cartao";
+
+export type Category = {
+  id: string;
+  name: string;
+  training_days: number[];
+  training_time: string | null;
+  active: boolean;
+  created_at: string;
+};
+
+export type Athlete = {
+  id: string;
+  full_name: string;
+  birth_date: string;
+  phone: string;
+  email: string | null;
+  cpf: string;
+  profession: string | null;
+  category_id: string | null;
+  emergency_name: string;
+  emergency_phone: string;
+  continuous_med: boolean;
+  continuous_med_desc: string | null;
+  drug_allergy: boolean;
+  drug_allergy_desc: string | null;
+  disease: boolean;
+  disease_desc: string | null;
+  photo_path: string | null;
+  uniform_size: string | null;
+  status: AthleteStatus;
+  rejection_reason: string | null;
+  consent_lgpd_at: string | null;
+  consent_terms_at: string | null;
+  consent_image_at: string | null;
+  source: AthleteSource;
+  created_at: string;
+  approved_at: string | null;
+  categories?: Category | null;
+};
+
+export type Training = {
+  id: string;
+  date: string;
+  category_id: string | null;
+  canceled: boolean;
+  notes: string | null;
+  created_at: string;
+  categories?: Category | null;
+};
+
+export type Attendance = {
+  training_id: string;
+  athlete_id: string;
+  status: AttendanceStatus;
+  reason: string | null;
+};
+
+export type MonthlyFee = {
+  id: string;
+  athlete_id: string;
+  reference_month: string;
+  amount: string;
+  due_date: string;
+  status: FeeStatus;
+  paid_at: string | null;
+  payment_method: PaymentMethod | null;
+  created_at: string;
+  athletes?: Athlete | null;
+};
+
+export type Settings = {
+  id: number;
+  fee_amount: string;
+  due_day: number;
+  min_attendance_pct: number;
+};
+
+export type AuditLogEntry = {
+  id: string;
+  actor_name: string;
+  action: string;
+  entity: string;
+  entity_id: string | null;
+  created_at: string;
+};

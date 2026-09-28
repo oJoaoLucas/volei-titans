@@ -1,0 +1,27 @@
+import type { MetadataRoute } from "next";
+
+export default function manifest(): MetadataRoute.Manifest {
+  return {
+    name: "Titans Araras",
+    short_name: "Titans",
+    description: "Sistema de gestão da Associação Esportiva Titans Araras",
+    start_url: "/admin",
+    display: "standalone",
+    background_color: "#0A0D19",
+    theme_color: "#001854",
+    icons: [
+      {
+        src: "/icons/icon-192.png",
+        sizes: "192x192",
+        type: "image/png",
+        purpose: "any",
+      },
+      {
+        src: "/icons/icon-512.png",
+        sizes: "512x512",
+        type: "image/png",
+        purpose: "any",
+      },
+    ],
+  };
+}

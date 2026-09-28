@@ -1,0 +1,122 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { MessageCircle, Undo2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Label } from "@/components/ui/label";
+import { markFeePaidAction, markFeeUnpaidAction } from "@/app/admin/(protected)/mensalidades/actions";
+import { whatsappCobranca, whatsappRecibo } from "@/lib/utils/whatsapp";
+import { MONTH_NAMES } from "@/lib/utils/format";
+import type { MonthlyFee } from "@/lib/types";
+
+export function FeeActions({ fee }: { fee: MonthlyFee }) {
+  const router = useRouter();
+  const athlete = fee.athletes;
+  const [open, setOpen] = useState(false);
+  const [method, setMethod] = useState("pix");
+  const [isPending, startTransition] = useTransition();
+
+  if (!athlete) return null;
+  const firstName = athlete.full_name.split(" ")[0];
+  const monthLabel = MONTH_NAMES[Number(fee.reference_month.slice(5, 7)) - 1];
+
+  if (fee.status === "pago") {
+    return (
+      <div className="flex gap-2">
+        <Button variant="whatsapp" size="sm" asChild>
+          <a
+            href={whatsappRecibo({ phone: athlete.phone, firstName, monthLabel, amount: Number(fee.amount) })}
+            target="_blank"
+            rel="noreferrer"
+          >
+            <MessageCircle className="size-4" /> Recibo
+          </a>
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          disabled={isPending}
+          onClick={() => {
+            startTransition(async () => {
+              await markFeeUnpaidAction(fee.id);
+              toast.success("Pagamento desfeito.");
+              router.refresh();
+            });
+          }}
+        >
+          <Undo2 className="size-4" /> Desfazer
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-wrap gap-2">
+      <Button variant="whatsapp" size="sm" asChild>
+        <a
+          href={whatsappCobranca({ phone: athlete.phone, firstName, monthLabel, amount: Number(fee.amount) })}
+          target="_blank"
+          rel="noreferrer"
+        >
+          <MessageCircle className="size-4" /> Cobrar
+        </a>
+      </Button>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogTrigger asChild>
+          <Button size="sm">Marcar como pago</Button>
+        </DialogTrigger>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Registrar pagamento — {athlete.full_name}</DialogTitle>
+          </DialogHeader>
+          <div className="flex flex-col gap-2">
+            <Label>Forma de pagamento</Label>
+            <Select value={method} onValueChange={setMethod}>
+              <SelectTrigger className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="pix">Pix</SelectItem>
+                <SelectItem value="dinheiro">Dinheiro</SelectItem>
+                <SelectItem value="cartao">Cartão</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <DialogFooter>
+            <Button
+              disabled={isPending}
+              onClick={() => {
+                startTransition(async () => {
+                  await markFeePaidAction(fee.id, method);
+                  toast.success("Pagamento registrado!");
+                  setOpen(false);
+                  router.refresh();
+                });
+              }}
+            >
+              {isPending ? "Salvando..." : "Confirmar pagamento"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

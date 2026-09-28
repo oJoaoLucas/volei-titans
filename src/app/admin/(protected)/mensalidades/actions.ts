@@ -1,0 +1,69 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { requireSession } from "@/lib/auth/session";
+import { generateMonthlyFees, markFeePaid, markFeeUnpaid, createManualFee } from "@/lib/data/fees";
+import { getSettings } from "@/lib/data/settings";
+import { logAction } from "@/lib/data/audit";
+import { paymentMethodSchema } from "@/lib/validation/misc";
+import { todayInSaoPaulo } from "@/lib/utils/format";
+
+export async function generateFeesAction(yyyyMm: string) {
+  const session = await requireSession();
+  const settings = await getSettings();
+  const result = await generateMonthlyFees({
+    yyyyMm,
+    amount: Number(settings.fee_amount),
+    dueDay: settings.due_day,
+  });
+  await logAction({
+    actorName: session.actorName,
+    action: "gerar_mensalidades",
+    entity: "monthly_fees",
+    entityId: yyyyMm,
+  });
+  revalidatePath("/admin/mensalidades");
+  revalidatePath("/admin");
+  return result;
+}
+
+export async function markFeePaidAction(id: string, paymentMethod: string) {
+  const session = await requireSession();
+  const parsed = paymentMethodSchema.safeParse(paymentMethod);
+  if (!parsed.success) throw new Error("Forma de pagamento inválida.");
+
+  await markFeePaid(id, { paymentMethod: parsed.data, paidAt: todayInSaoPaulo() });
+  await logAction({ actorName: session.actorName, action: "marcar_pago", entity: "monthly_fees", entityId: id });
+  revalidatePath("/admin/mensalidades");
+  revalidatePath("/admin");
+}
+
+export async function markFeeUnpaidAction(id: string) {
+  const session = await requireSession();
+  await markFeeUnpaid(id);
+  await logAction({ actorName: session.actorName, action: "desfazer_pagamento", entity: "monthly_fees", entityId: id });
+  revalidatePath("/admin/mensalidades");
+  revalidatePath("/admin");
+}
+
+export async function createManualFeeAction(input: {
+  athleteId: string;
+  yyyyMm: string;
+  amount: number;
+  dueDate: string;
+}) {
+  const session = await requireSession();
+  await createManualFee({
+    athlete_id: input.athleteId,
+    yyyyMm: input.yyyyMm,
+    amount: input.amount,
+    dueDate: input.dueDate,
+  });
+  await logAction({
+    actorName: session.actorName,
+    action: "lancar_mensalidade_avulsa",
+    entity: "monthly_fees",
+    entityId: input.athleteId,
+  });
+  revalidatePath("/admin/mensalidades");
+}
