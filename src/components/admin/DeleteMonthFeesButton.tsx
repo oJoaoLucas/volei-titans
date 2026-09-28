@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Trash2 } from "lucide-react";
+import { Trash } from "@phosphor-icons/react/dist/ssr";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import { deletePendingFeesForMonthAction } from "@/app/admin/(protected)/mensalidades/actions";
 
@@ -21,7 +21,7 @@ export function DeleteMonthFeesButton({ yyyyMm, monthLabel }: { yyyyMm: string; 
         router.refresh();
       }}
     >
-      <Trash2 className="size-4" /> Apagar pendentes do mês
+      <Trash className="size-4" /> Apagar pendentes do mês
     </ConfirmButton>
   );
 }

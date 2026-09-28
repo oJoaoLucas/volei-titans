@@ -30,7 +30,7 @@ export async function generateMonthlyFees(params: {
 
   const { data: activeAthletes, error: athletesError } = await supabaseAdmin
     .from("athletes")
-    .select("id")
+    .select("id, fee_amount, fee_due_day")
     .eq("status", "ativo");
   if (athletesError) throw new Error(athletesError.message);
 
@@ -46,8 +46,9 @@ export async function generateMonthlyFees(params: {
     .map((a) => ({
       athlete_id: a.id,
       reference_month: referenceMonth,
-      amount: params.amount,
-      due_date: dueDate,
+      // cada atleta pode ter valor e vencimento próprios; senão vale o padrão das configurações
+      amount: a.fee_amount !== null ? Number(a.fee_amount) : params.amount,
+      due_date: a.fee_due_day ? `${params.yyyyMm}-${String(a.fee_due_day).padStart(2, "0")}` : dueDate,
       status: "pendente" as const,
     }));
 
@@ -133,4 +134,23 @@ export async function deletePendingFeesForMonth(yyyyMm: string): Promise<number>
     .select("id");
   if (error) throw new Error(error.message);
   return data?.length ?? 0;
+}
+
+export async function updateFee(id: string, input: { amount: number; dueDate: string }) {
+  const { error } = await supabaseAdmin
+    .from("monthly_fees")
+    .update({ amount: input.amount, due_date: input.dueDate })
+    .eq("id", id);
+  if (error) throw new Error(error.message);
+}
+
+/** Histórico completo de mensalidades de um atleta (mais recente primeiro). */
+export async function listFeesForAthlete(athleteId: string): Promise<Omit<MonthlyFee, "athletes">[]> {
+  const { data, error } = await supabaseAdmin
+    .from("monthly_fees")
+    .select("*")
+    .eq("athlete_id", athleteId)
+    .order("reference_month", { ascending: false });
+  if (error) throw new Error(error.message);
+  return data as Omit<MonthlyFee, "athletes">[];
 }

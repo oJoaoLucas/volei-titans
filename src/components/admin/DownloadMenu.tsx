@@ -1,4 +1,4 @@
-import { Download, FileSpreadsheet, FileText, FileType } from "lucide-react";
+import { DownloadSimple, FilePdf, FileText, FileXls } from "@phosphor-icons/react/dist/ssr";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -18,7 +18,7 @@ export function DownloadMenu({ baseHref, label = "Baixar" }: { baseHref: string;
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="outline">
-          <Download className="size-4" /> {label}
+          <DownloadSimple className="size-4" /> {label}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start">
@@ -29,12 +29,12 @@ export function DownloadMenu({ baseHref, label = "Baixar" }: { baseHref: string;
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <a href={withFormat(baseHref, "xlsx")} className="flex items-center gap-2">
-            <FileSpreadsheet className="size-4" /> Excel
+            <FileXls className="size-4" /> Excel
           </a>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <a href={withFormat(baseHref, "pdf")} className="flex items-center gap-2">
-            <FileType className="size-4" /> PDF
+            <FilePdf className="size-4" /> PDF
           </a>
         </DropdownMenuItem>
       </DropdownMenuContent>

@@ -1,6 +1,5 @@
-import { Users, ChartColumnBig, Wallet, Cake } from "lucide-react";
+import { Cake, ChartBar, Users, Wallet } from "@phosphor-icons/react/dist/ssr";
 import { DownloadMenu } from "@/components/admin/DownloadMenu";
-import { Card, CardContent } from "@/components/ui/card";
 import { todayInSaoPaulo } from "@/lib/utils/format";
 
 export default function ExportarPage() {
@@ -9,7 +8,7 @@ export default function ExportarPage() {
   const items = [
     { icon: Users, title: "Atletas", description: "Todos os ativos", href: "/admin/exportar/atletas?status=ativo" },
     {
-      icon: ChartColumnBig,
+      icon: ChartBar,
       title: "Presença do mês",
       description: yyyyMm,
       href: `/admin/exportar/presenca?mes=${yyyyMm}`,
@@ -29,29 +28,27 @@ export default function ExportarPage() {
   ];
 
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="text-2xl">Exportar</h1>
+    <div className="flex flex-col gap-5">
+      <h1 className="text-5xl md:text-6xl">Exportar</h1>
       <p className="text-muted-foreground">
         Baixe os dados em CSV, Excel ou PDF. Nas telas de Atletas, Presença e Mensalidades, o botão
         &quot;Baixar&quot; já respeita os filtros que você escolheu ali.
       </p>
 
-      <div className="flex flex-col gap-3">
+      <ul className="divide-y divide-border">
         {items.map((item) => (
-          <Card key={item.title}>
-            <CardContent className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <item.icon className="size-6 text-primary" />
-                <div>
-                  <p className="text-lg font-bold">{item.title}</p>
-                  <p className="text-muted-foreground">{item.description}</p>
-                </div>
+          <li key={item.title} className="flex items-center justify-between gap-3 py-4">
+            <div className="flex items-center gap-3">
+              <item.icon className="size-7 text-primary" weight="duotone" />
+              <div>
+                <p className="text-lg font-bold">{item.title}</p>
+                <p className="text-muted-foreground">{item.description}</p>
               </div>
-              <DownloadMenu baseHref={item.href} />
-            </CardContent>
-          </Card>
+            </div>
+            <DownloadMenu baseHref={item.href} />
+          </li>
         ))}
-      </div>
+      </ul>
     </div>
   );
 }

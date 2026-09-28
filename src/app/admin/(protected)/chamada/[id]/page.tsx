@@ -1,0 +1,62 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { CaretLeft, Users } from "@phosphor-icons/react/dist/ssr";
+import { getTraining, getAttendanceForTraining } from "@/lib/data/trainings";
+import { listActiveAthletesByCategory } from "@/lib/data/athletes";
+import { getAthletePhotoUrl } from "@/lib/storage/photos";
+import { AttendanceForm } from "@/components/admin/AttendanceForm";
+import { EmptyState } from "@/components/brand/EmptyState";
+import { WEEKDAY_NAMES } from "@/lib/utils/format";
+import type { AttendanceStatus } from "@/lib/types";
+
+export default async function ChamadaDoDiaPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const training = await getTraining(id);
+  if (!training) notFound();
+
+  const [athletes, attendance] = await Promise.all([
+    listActiveAthletesByCategory(training.category_id),
+    getAttendanceForTraining(id),
+  ]);
+  const photoUrls = await Promise.all(athletes.map((a) => getAthletePhotoUrl(a.photo_path)));
+
+  const initial: Record<string, { status: AttendanceStatus; reason: string | null }> = {};
+  for (const a of attendance) {
+    initial[a.athlete_id] = { status: a.status, reason: a.reason };
+  }
+
+  const [y, m, d] = training.date.split("-").map(Number);
+  const weekday = WEEKDAY_NAMES[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+  const alreadySaved = attendance.length > 0;
+
+  return (
+    <div className="mx-auto flex max-w-2xl flex-col gap-5">
+      <Link
+        href={`/admin/chamada?data=${training.date}`}
+        className="flex w-fit items-center gap-1 text-sm font-semibold text-primary"
+      >
+        <CaretLeft className="size-4" weight="bold" /> Voltar pro calendário
+      </Link>
+
+      <div>
+        <h1 className="text-5xl">
+          {weekday}, {String(d).padStart(2, "0")}/{String(m).padStart(2, "0")}
+        </h1>
+        <p className="mt-1 text-lg font-semibold text-primary">
+          {training.categories?.name ?? "Todas as turmas"}
+        </p>
+        {alreadySaved && <p className="mt-1 text-sm text-muted-foreground">Chamada já salva. Você pode ajustar e salvar de novo.</p>}
+      </div>
+
+      {athletes.length === 0 ? (
+        <EmptyState
+          icon={Users}
+          title="Nenhum atleta ativo nessa turma"
+          description="Aprove ou cadastre atletas dessa turma para fazer a chamada."
+        />
+      ) : (
+        <AttendanceForm trainingId={id} athletes={athletes} photoUrls={photoUrls} initial={initial} />
+      )}
+    </div>
+  );
+}

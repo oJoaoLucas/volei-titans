@@ -12,6 +12,7 @@ export type AthleteAttendanceRow = {
   absences: number;
   justified: number;
   pct: number | null; // null quando não dá pra calcular (sem treinos)
+  absenceStreak: number; // faltas seguidas mais recentes no período
 };
 
 export async function getMonthlyAttendanceReport(
@@ -26,7 +27,6 @@ export async function getMonthlyAttendanceReport(
   let trainingsQuery = supabaseAdmin
     .from("trainings")
     .select("*")
-    .eq("canceled", false)
     .gte("date", from)
     .lte("date", to)
     .order("date");
@@ -67,7 +67,14 @@ export async function getMonthlyAttendanceReport(
     const denominator = (trainings?.length ?? 0) - justified;
     const pct = denominator > 0 ? Math.round((presences / denominator) * 100) : null;
 
-    return { athlete, cells, presences, absences, justified, pct };
+    let absenceStreak = 0;
+    for (const training of [...(trainings as Training[])].reverse()) {
+      const st = cells[training.id];
+      if (st === "faltou") absenceStreak++;
+      else if (st === "presente") break;
+    }
+
+    return { athlete, cells, presences, absences, justified, pct, absenceStreak };
   });
 
   return { trainings: (trainings as Training[]) ?? [], rows };

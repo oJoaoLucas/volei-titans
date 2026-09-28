@@ -18,10 +18,10 @@ select id, category_id from public.athletes where category_id is not null
 on conflict do nothing;
 
 insert into public.categories (name, training_days) values
-  ('30+ Feminino — Seg/Qua', '{1,3}'),
-  ('30+ Feminino — Sexta', '{5}'),
-  ('30+ Masculino — Qua/Qui', '{3,4}'),
-  ('30+ Masculino — Sexta', '{5}'),
-  ('18+ Feminino — Sábado', '{6}'),
-  ('18+ Masculino — Sábado', '{6}'),
+  ('30+ Feminino Seg/Qua', '{1,3}'),
+  ('30+ Feminino Sexta', '{5}'),
+  ('30+ Masculino Qua/Qui', '{3,4}'),
+  ('30+ Masculino Sexta', '{5}'),
+  ('18+ Feminino Sábado', '{6}'),
+  ('18+ Masculino Sábado', '{6}'),
   ('Comissão Técnica', '{}');

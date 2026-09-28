@@ -1,4 +1,4 @@
-import { History } from "lucide-react";
+import { ClockCounterClockwise } from "@phosphor-icons/react/dist/ssr";
 import { listAuditLog } from "@/lib/data/audit";
 import { EmptyState } from "@/components/brand/EmptyState";
 import { formatDateTime } from "@/lib/utils/format";
@@ -18,13 +18,13 @@ const ACTION_LABELS: Record<string, string> = {
   inativar_atleta: "Inativou atleta",
   reativar_atleta: "Reativou atleta",
   criar_treino: "Criou treino",
-  cancelar_treino: "Cancelou treino",
-  editar_treino: "Editou treino",
+  abrir_chamada: "Abriu chamada",
   salvar_chamada: "Salvou chamada",
   gerar_mensalidades: "Gerou mensalidades do mês",
   marcar_pago: "Registrou pagamento",
   desfazer_pagamento: "Desfez pagamento",
   lancar_mensalidade_avulsa: "Lançou mensalidade avulsa",
+  editar_mensalidade: "Editou valor ou vencimento da mensalidade",
   excluir_mensalidade: "Excluiu mensalidade",
   excluir_mensalidades_mes: "Apagou mensalidades pendentes do mês",
   editar_configuracoes: "Editou configurações",
@@ -35,10 +35,10 @@ export default async function HistoricoPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-2xl">Histórico</h1>
+      <h1 className="text-5xl md:text-6xl">Histórico</h1>
 
       {entries.length === 0 ? (
-        <EmptyState icon={History} title="Nada registrado ainda" />
+        <EmptyState icon={ClockCounterClockwise} title="Nada registrado ainda" />
       ) : (
         <ul className="flex flex-col gap-2">
           {entries.map((entry) => (

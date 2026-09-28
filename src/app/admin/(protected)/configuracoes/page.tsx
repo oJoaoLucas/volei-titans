@@ -6,7 +6,7 @@ export default async function ConfiguracoesPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-2xl">Configurações</h1>
+      <h1 className="text-5xl md:text-6xl">Configurações</h1>
       <SettingsForm settings={settings} />
     </div>
   );

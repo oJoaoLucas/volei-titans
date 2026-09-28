@@ -1,104 +1,249 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Pencil, FileDown } from "lucide-react";
+import { CaretLeft, FileArrowDown, PencilSimple, WhatsappLogo } from "@phosphor-icons/react/dist/ssr";
+import { cn } from "cn";
 import { getAthlete } from "@/lib/data/athletes";
+import { getAthleteAttendanceHistory } from "@/lib/data/trainings";
+import { listFeesForAthlete } from "@/lib/data/fees";
+import { getSettings } from "@/lib/data/settings";
 import { getAthletePhotoUrl } from "@/lib/storage/photos";
 import { AthleteAvatar } from "@/components/brand/AthleteAvatar";
-import { AthleteStatusBadge } from "@/components/brand/StatusBadge";
+import { AthleteStatusBadge, FeeStatusBadge } from "@/components/brand/StatusBadge";
+import { FeeActions } from "@/components/admin/FeeActions";
+import { AthleteFeeDialog } from "@/components/admin/AthleteFeeDialog";
 import { AthleteActions } from "@/components/admin/AthleteActions";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { formatDate, maskCpf, categoryNames } from "@/lib/utils/format";
+import { MONTH_NAMES, calculateAge, formatCurrency, formatDate, maskCpf, todayInSaoPaulo } from "@/lib/utils/format";
 
-function Field({ label, value }: { label: string; value: React.ReactNode }) {
+function Row({ label, value }: { label: string; value: React.ReactNode }) {
   return (
-    <div>
-      <p className="text-sm text-muted-foreground">{label}</p>
-      <p className="text-lg">{value || "—"}</p>
+    <div className="flex items-baseline justify-between gap-4 py-3">
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd className="text-right font-semibold">{value || "-"}</dd>
     </div>
   );
 }
 
-export default async function AtletaDetailPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+const STATUS_STYLE = {
+  presente: "bg-success/15 text-success",
+  faltou: "bg-destructive/15 text-destructive",
+  justificada: "bg-gold/25 text-gold-text",
+} as const;
+const STATUS_LETTER = { presente: "P", faltou: "F", justificada: "J" } as const;
+const METHOD_LABEL: Record<string, string> = { pix: "Pix", dinheiro: "Dinheiro", cartao: "Cartão" };
+
+export default async function AtletaDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const athlete = await getAthlete(id);
   if (!athlete) notFound();
 
-  const photoUrl = await getAthletePhotoUrl(athlete.photo_path);
+  const [photoUrl, history, fees, settings] = await Promise.all([
+    getAthletePhotoUrl(athlete.photo_path),
+    getAthleteAttendanceHistory(id),
+    listFeesForAthlete(id),
+    getSettings(),
+  ]);
+
+  const today = todayInSaoPaulo();
+  const feeAmount = athlete.fee_amount !== null ? Number(athlete.fee_amount) : Number(settings.fee_amount);
+  const feeDueDay = athlete.fee_due_day ?? settings.due_day;
+  const customFee = athlete.fee_amount !== null || athlete.fee_due_day !== null;
+  const paidCount = fees.filter((f) => f.status === "pago").length;
+  const openFees = fees.filter((f) => f.status !== "pago");
+  const overdueCount = openFees.filter((f) => f.due_date < today).length;
+
+  const presences = history.filter((h) => h.status === "presente").length;
+  const absences = history.filter((h) => h.status === "faltou").length;
+  const justified = history.filter((h) => h.status === "justificada").length;
+  const base = history.length - justified;
+  const pct = base > 0 ? Math.round((presences / base) * 100) : null;
+  const whatsapp = `https://wa.me/55${athlete.phone.replace(/\D/g, "")}`;
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-3">
-        <AthleteAvatar name={athlete.full_name} photoUrl={photoUrl} className="size-16" />
-        <div className="min-w-0 flex-1">
-          <h1 className="truncate text-xl">{athlete.full_name}</h1>
-          <AthleteStatusBadge status={athlete.status} />
+    <div className="mx-auto flex max-w-3xl flex-col gap-8">
+      <Link href="/admin/atletas" className="flex w-fit items-center gap-1 text-sm font-semibold text-primary">
+        <CaretLeft className="size-4" weight="bold" /> Atletas
+      </Link>
+
+      <header className="flex flex-wrap items-center gap-5">
+        <AthleteAvatar name={athlete.full_name} photoUrl={photoUrl} className="size-24 text-2xl" />
+        <div className="min-w-0 flex-1 basis-60">
+          <h1 className="text-5xl md:text-6xl">{athlete.full_name}</h1>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <AthleteStatusBadge status={athlete.status} />
+            {athlete.categories.map((c) => (
+              <span key={c.id} className="rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-primary">
+                {c.name}
+              </span>
+            ))}
+          </div>
         </div>
-        <Button variant="outline" size="icon-sm" asChild aria-label="Editar">
+      </header>
+
+      <div className="flex flex-wrap gap-2">
+        <AthleteActions athlete={athlete} />
+        <Button variant="outline" asChild>
           <Link href={`/admin/atletas/${athlete.id}/editar`}>
-            <Pencil className="size-4" />
+            <PencilSimple className="size-5" /> Editar
           </Link>
+        </Button>
+        {athlete.status !== "pendente" && (
+          <Button variant="whatsapp" asChild>
+            <a href={whatsapp} target="_blank" rel="noreferrer">
+              <WhatsappLogo className="size-5" weight="fill" /> WhatsApp
+            </a>
+          </Button>
+        )}
+        <Button variant="outline" asChild>
+          <a href={`/admin/exportar/ficha/${athlete.id}`}>
+            <FileArrowDown className="size-5" /> Ficha em PDF
+          </a>
         </Button>
       </div>
 
-      <AthleteActions athlete={athlete} />
-
-      <Button variant="outline" asChild>
-        <a href={`/admin/exportar/ficha/${athlete.id}`}>
-          <FileDown className="size-4" /> Baixar ficha em PDF
-        </a>
-      </Button>
-
       {athlete.status === "recusado" && athlete.rejection_reason && (
-        <Card>
-          <CardContent>
-            <p className="text-sm text-muted-foreground">Motivo da recusa</p>
-            <p>{athlete.rejection_reason}</p>
-          </CardContent>
-        </Card>
+        <p className="rounded-2xl bg-destructive/10 px-4 py-3 text-destructive">
+          <span className="font-bold">Motivo da recusa:</span> {athlete.rejection_reason}
+        </p>
       )}
 
-      <Card>
-        <CardContent className="grid grid-cols-2 gap-4">
-          <Field label="Turmas" value={categoryNames(athlete.categories)} />
-          <Field label="Data de nascimento" value={formatDate(athlete.birth_date)} />
-          <Field label="Telefone" value={athlete.phone} />
-          <Field label="E-mail" value={athlete.email} />
-          <Field label="CPF" value={maskCpf(athlete.cpf)} />
-          <Field label="Profissão" value={athlete.profession} />
-          <Field label="Uniforme" value={athlete.uniform_size} />
-          <Field label="Cadastrado em" value={formatDate(athlete.created_at)} />
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardContent className="flex flex-col gap-4">
-          <p className="font-heading text-sm uppercase text-muted-foreground">Urgência</p>
-          <div className="grid grid-cols-2 gap-4">
-            <Field label="Nome" value={athlete.emergency_name} />
-            <Field label="Telefone" value={athlete.emergency_phone} />
+      {/* Mensalidade */}
+      <section>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="text-4xl">Mensalidade</h2>
+            <p className="mt-1 text-lg">
+              <span className="font-bold">{formatCurrency(feeAmount)}</span> por mês, vence todo dia{" "}
+              <span className="font-bold">{feeDueDay}</span>
+              {!customFee && <span className="text-muted-foreground"> (padrão do time)</span>}
+            </p>
           </div>
-        </CardContent>
-      </Card>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" size="sm" asChild>
+              <Link href={`/admin/atletas/${athlete.id}/editar#mensalidade`}>
+                <PencilSimple className="size-4" /> Mudar valor e dia
+              </Link>
+            </Button>
+            <AthleteFeeDialog
+              athleteId={athlete.id}
+              athleteName={athlete.full_name}
+              defaultMonth={today.slice(0, 7)}
+              defaultAmount={feeAmount}
+              dueDay={feeDueDay}
+            />
+          </div>
+        </div>
 
-      <Card>
-        <CardContent className="flex flex-col gap-4">
-          <p className="font-heading text-sm uppercase text-muted-foreground">Saúde</p>
-          <Field
-            label="Medicamento contínuo"
-            value={athlete.continuous_med ? athlete.continuous_med_desc || "Sim" : "Não"}
-          />
-          <Field
-            label="Alergia a remédio"
-            value={athlete.drug_allergy ? athlete.drug_allergy_desc || "Sim" : "Não"}
-          />
-          <Field label="Doença" value={athlete.disease ? athlete.disease_desc || "Sim" : "Não"} />
-        </CardContent>
-      </Card>
+        {fees.length === 0 ? (
+          <p className="mt-3 text-muted-foreground">
+            Nenhuma mensalidade lançada ainda. Ela aparece aqui quando você gerar o mês em Mensalidades ou lançar por aqui.
+          </p>
+        ) : (
+          <>
+            <p className="mt-3 text-muted-foreground">
+              {paidCount} {paidCount === 1 ? "paga" : "pagas"}
+              {openFees.length > 0 && `, ${openFees.length} em aberto`}
+              {overdueCount > 0 && <span className="font-semibold text-destructive"> ({overdueCount} atrasada{overdueCount > 1 ? "s" : ""})</span>}
+            </p>
+            <ul className="mt-2 divide-y divide-border">
+              {fees.map((fee) => {
+                const overdue = fee.status === "pendente" && fee.due_date < today;
+                const month = MONTH_NAMES[Number(fee.reference_month.slice(5, 7)) - 1];
+                return (
+                  <li key={fee.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
+                    <div className="min-w-0">
+                      <p className="flex flex-wrap items-center gap-2">
+                        <span className="font-heading text-3xl leading-none">
+                          {month} {fee.reference_month.slice(0, 4)}
+                        </span>
+                        <FeeStatusBadge status={fee.status} overdue={overdue} />
+                      </p>
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        {formatCurrency(fee.amount)}
+                        {fee.status === "pago" && fee.paid_at
+                          ? `, pago em ${formatDate(fee.paid_at)}${fee.payment_method ? ` (${METHOD_LABEL[fee.payment_method]})` : ""}`
+                          : `, vence em ${formatDate(fee.due_date)}`}
+                      </p>
+                    </div>
+                    <FeeActions fee={{ ...fee, athletes: athlete }} />
+                  </li>
+                );
+              })}
+            </ul>
+          </>
+        )}
+      </section>
+
+      {/* Frequência */}
+      <section>
+        <h2 className="text-4xl">Frequência</h2>
+        {history.length === 0 ? (
+          <p className="mt-2 text-muted-foreground">Ainda não tem chamada registrada pra esse atleta.</p>
+        ) : (
+          <>
+            <div className="mt-3 grid grid-cols-4 gap-2 text-center">
+              {[
+                { label: "Presença", value: pct !== null ? `${pct}%` : "-", tone: "text-foreground" },
+                { label: "Presenças", value: presences, tone: "text-success" },
+                { label: "Faltas", value: absences, tone: "text-destructive" },
+                { label: "Justificadas", value: justified, tone: "text-gold-text" },
+              ].map((s) => (
+                <div key={s.label} className="rounded-2xl bg-secondary py-3">
+                  <p className={cn("font-heading text-4xl leading-none", s.tone)}>{s.value}</p>
+                  <p className="mt-1 text-xs font-semibold text-muted-foreground">{s.label}</p>
+                </div>
+              ))}
+            </div>
+            <ul className="mt-4 divide-y divide-border">
+              {history.slice(0, 8).map((h, i) => (
+                <li key={i} className="flex items-center gap-3 py-2.5">
+                  <span className={cn("flex size-9 items-center justify-center rounded-xl text-sm font-bold", STATUS_STYLE[h.status])}>
+                    {STATUS_LETTER[h.status]}
+                  </span>
+                  <span className="flex-1">
+                    <span className="font-semibold">{formatDate(h.date)}</span>
+                    <span className="text-muted-foreground"> {h.categoryName ? `, ${h.categoryName}` : ""}</span>
+                    {h.reason && <span className="block text-sm text-muted-foreground">{h.reason}</span>}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </section>
+
+      <div className="grid gap-8 md:grid-cols-2">
+        <section>
+          <h2 className="text-4xl">Dados</h2>
+          <dl className="mt-1 divide-y divide-border">
+            <Row label="Nascimento" value={`${formatDate(athlete.birth_date)} (${calculateAge(athlete.birth_date)} anos)`} />
+            <Row label="Telefone" value={athlete.phone} />
+            <Row label="E-mail" value={athlete.email} />
+            <Row label="CPF" value={maskCpf(athlete.cpf)} />
+            <Row label="Profissão" value={athlete.profession} />
+            <Row label="Uniforme" value={athlete.uniform_size} />
+            <Row label="Cadastro" value={formatDate(athlete.created_at)} />
+          </dl>
+        </section>
+
+        <div className="flex flex-col gap-8">
+          <section>
+            <h2 className="text-4xl">Urgência</h2>
+            <dl className="mt-1 divide-y divide-border">
+              <Row label="Contato" value={athlete.emergency_name} />
+              <Row label="Telefone" value={athlete.emergency_phone} />
+            </dl>
+          </section>
+          <section>
+            <h2 className="text-4xl">Saúde</h2>
+            <dl className="mt-1 divide-y divide-border">
+              <Row label="Remédio contínuo" value={athlete.continuous_med ? athlete.continuous_med_desc || "Sim" : "Não"} />
+              <Row label="Alergia a remédio" value={athlete.drug_allergy ? athlete.drug_allergy_desc || "Sim" : "Não"} />
+              <Row label="Doença" value={athlete.disease ? athlete.disease_desc || "Sim" : "Não"} />
+            </dl>
+          </section>
+        </div>
+      </div>
     </div>
   );
 }

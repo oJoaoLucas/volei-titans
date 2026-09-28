@@ -2,7 +2,7 @@
 
 import { useState, type Dispatch, type SetStateAction } from "react";
 import imageCompression from "browser-image-compression";
-import { Camera, Loader2, X } from "lucide-react";
+import { Camera, CircleNotch, X } from "@phosphor-icons/react/dist/ssr";
 import { Label } from "@/components/ui/label";
 import { initials } from "@/lib/utils/format";
 
@@ -60,7 +60,7 @@ export function PhotoField({
           )}
           {compressing && (
             <div className="absolute inset-0 flex items-center justify-center bg-black/40">
-              <Loader2 className="size-6 animate-spin text-white" />
+              <CircleNotch className="size-6 animate-spin text-white" />
             </div>
           )}
         </div>

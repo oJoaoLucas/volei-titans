@@ -49,6 +49,14 @@ export const athleteFormSchema = z
       .union([z.enum(UNIFORM_SIZES), z.literal("")])
       .optional()
       .transform((v) => (v ? v : null)),
+    fee_amount: z
+      .union([z.coerce.number().positive("Valor da mensalidade inválido"), z.literal("")])
+      .optional()
+      .transform((v) => (typeof v === "number" ? v : null)),
+    fee_due_day: z
+      .union([z.coerce.number().int().min(1, "Dia de vencimento entre 1 e 28").max(28, "Dia de vencimento entre 1 e 28"), z.literal("")])
+      .optional()
+      .transform((v) => (typeof v === "number" ? v : null)),
     consent_lgpd: z.boolean(),
     consent_terms: z.boolean(),
     consent_image: z.boolean(),
@@ -113,6 +121,8 @@ export function parseAthleteFormData(formData: FormData) {
     disease: bool("disease"),
     disease_desc: String(formData.get("disease_desc") ?? ""),
     uniform_size: String(formData.get("uniform_size") ?? ""),
+    fee_amount: String(formData.get("fee_amount") ?? "").replace(",", "."),
+    fee_due_day: String(formData.get("fee_due_day") ?? ""),
     consent_lgpd: bool("consent_lgpd"),
     consent_terms: bool("consent_terms"),
     consent_image: bool("consent_image"),

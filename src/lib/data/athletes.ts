@@ -77,6 +77,8 @@ export async function createAthlete(
       disease: values.disease,
       disease_desc: values.disease_desc,
       uniform_size: values.uniform_size,
+      fee_amount: values.fee_amount,
+      fee_due_day: values.fee_due_day,
       status: opts.status,
       source: opts.source,
       consent_lgpd_at: opts.withConsents && values.consent_lgpd ? now : null,
@@ -200,4 +202,16 @@ export async function listBirthdaysInMonth(month: number): Promise<Athlete[]> {
     const m = Number(a.birth_date.slice(5, 7));
     return m === month;
   });
+}
+
+/** Quantos atletas ativos tem em cada turma (id da turma -> total). */
+export async function countActiveAthletesByCategory(): Promise<Record<string, number>> {
+  const { data, error } = await supabaseAdmin
+    .from("athlete_categories")
+    .select("category_id, athletes!inner(status)")
+    .eq("athletes.status", "ativo");
+  if (error) throw new Error(error.message);
+  const counts: Record<string, number> = {};
+  for (const row of data) counts[row.category_id] = (counts[row.category_id] ?? 0) + 1;
+  return counts;
 }

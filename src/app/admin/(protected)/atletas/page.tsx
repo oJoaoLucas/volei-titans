@@ -1,21 +1,20 @@
 import Link from "next/link";
 import { cn } from "cn";
-import { Plus, Users } from "lucide-react";
+import { Plus, Users } from "@phosphor-icons/react/dist/ssr";
 import { listAthletes } from "@/lib/data/athletes";
 import { listCategories } from "@/lib/data/categories";
 import { getAthletePhotoUrl } from "@/lib/storage/photos";
 import { Button } from "@/components/ui/button";
 import { AthleteFilterBar } from "@/components/admin/AthleteFilterBar";
+import { DownloadMenu } from "@/components/admin/DownloadMenu";
 import { AthleteAvatar } from "@/components/brand/AthleteAvatar";
 import { AthleteStatusBadge } from "@/components/brand/StatusBadge";
 import { EmptyState } from "@/components/brand/EmptyState";
-import { DownloadMenu } from "@/components/admin/DownloadMenu";
-import { maskCpf, categoryNames } from "@/lib/utils/format";
 import type { AthleteStatus } from "@/lib/types";
 
 const TABS: { value: AthleteStatus; label: string }[] = [
-  { value: "pendente", label: "Pendentes" },
   { value: "ativo", label: "Ativos" },
+  { value: "pendente", label: "Pendentes" },
   { value: "inativo", label: "Inativos" },
 ];
 
@@ -50,26 +49,26 @@ export default async function AtletasPage({
   const exportHref = `/admin/exportar/atletas?${exportParams.toString()}`;
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl">Atletas</h1>
-        <Button asChild size="sm">
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <h1 className="text-5xl">Atletas</h1>
+        <Button asChild variant="gold">
           <Link href="/admin/atletas/novo">
-            <Plus className="size-4" /> Novo
+            <Plus className="size-5" weight="bold" /> Novo atleta
           </Link>
         </Button>
       </div>
 
-      <div className="flex gap-1 rounded-pill bg-muted p-1">
+      <div className="flex gap-1 rounded-full bg-secondary p-1.5 md:w-fit" role="tablist">
         {TABS.map((tab) => (
           <Link
             key={tab.value}
             href={buildTabHref(tab.value)}
+            role="tab"
+            aria-selected={status === tab.value}
             className={cn(
-              "flex-1 rounded-pill py-2 text-center text-base font-bold transition-colors",
-              status === tab.value
-                ? "bg-background text-foreground shadow-sm"
-                : "text-muted-foreground"
+              "flex min-h-11 flex-1 items-center justify-center rounded-full px-5 text-base font-semibold transition-colors md:flex-none",
+              status === tab.value ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
             )}
           >
             {tab.label}
@@ -77,35 +76,50 @@ export default async function AtletasPage({
         ))}
       </div>
 
-      <AthleteFilterBar categories={categories} />
-      <DownloadMenu baseHref={exportHref} />
+      <div className="flex flex-col gap-3 md:flex-row md:items-center">
+        <div className="flex-1">
+          <AthleteFilterBar categories={categories} />
+        </div>
+        <DownloadMenu baseHref={exportHref} />
+      </div>
 
       {athletes.length === 0 ? (
         <EmptyState
           icon={Users}
-          title="Nenhum atleta ainda"
-          description='Toque em "Novo" para cadastrar o primeiro atleta.'
+          title="Ninguém por aqui"
+          description='Toque em "Novo atleta" ou compartilhe o link de inscrição.'
         />
       ) : (
-        <ul className="flex flex-col gap-2">
-          {athletes.map((athlete, i) => (
-            <li key={athlete.id}>
-              <Link
-                href={`/admin/atletas/${athlete.id}`}
-                className="flex items-center gap-3 rounded-card border border-border bg-card px-3 py-3"
-              >
-                <AthleteAvatar name={athlete.full_name} photoUrl={photoUrls[i]} />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-lg font-bold">{athlete.full_name}</p>
-                  <p className="truncate text-muted-foreground">
-                    {categoryNames(athlete.categories)} · {maskCpf(athlete.cpf)}
-                  </p>
-                </div>
-                <AthleteStatusBadge status={athlete.status} />
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <>
+          <p className="text-sm font-semibold text-muted-foreground">{athletes.length} atleta(s)</p>
+          <ul className="-mt-2 divide-y divide-border">
+            {athletes.map((athlete, i) => (
+              <li key={athlete.id}>
+                <Link
+                  href={`/admin/atletas/${athlete.id}`}
+                  className="flex items-center gap-4 py-3.5 transition-colors hover:bg-secondary/60 md:-mx-3 md:rounded-2xl md:px-3"
+                >
+                  <AthleteAvatar name={athlete.full_name} photoUrl={photoUrls[i]} className="size-14" />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-lg leading-tight font-bold">{athlete.full_name}</p>
+                    <div className="mt-1 flex flex-wrap gap-1.5">
+                      {athlete.categories.length === 0 ? (
+                        <span className="text-sm text-muted-foreground">Sem turma</span>
+                      ) : (
+                        athlete.categories.map((c) => (
+                          <span key={c.id} className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
+                            {c.name}
+                          </span>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                  {status !== "ativo" && <AthleteStatusBadge status={athlete.status} />}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </div>
   );

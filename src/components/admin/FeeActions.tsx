@@ -3,8 +3,9 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { MessageCircle, Undo2, Trash2 } from "lucide-react";
+import { ArrowCounterClockwise, Trash, WhatsappLogo } from "@phosphor-icons/react/dist/ssr";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
+import { EditFeeDialog } from "@/components/admin/EditFeeDialog";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -38,6 +39,10 @@ export function FeeActions({ fee }: { fee: MonthlyFee }) {
   const firstName = athlete.full_name.split(" ")[0];
   const monthLabel = MONTH_NAMES[Number(fee.reference_month.slice(5, 7)) - 1];
 
+  const editButton = (
+    <EditFeeDialog feeId={fee.id} amount={fee.amount} dueDate={fee.due_date} athleteName={athlete.full_name} />
+  );
+
   const deleteButton = (
     <ConfirmButton
       variant="ghost"
@@ -55,7 +60,7 @@ export function FeeActions({ fee }: { fee: MonthlyFee }) {
         router.refresh();
       }}
     >
-      <Trash2 className="size-4" /> Excluir
+      <Trash className="size-4" /> Excluir
     </ConfirmButton>
   );
 
@@ -68,7 +73,7 @@ export function FeeActions({ fee }: { fee: MonthlyFee }) {
             target="_blank"
             rel="noreferrer"
           >
-            <MessageCircle className="size-4" /> Recibo
+            <WhatsappLogo className="size-4" /> Recibo
           </a>
         </Button>
         <Button
@@ -83,8 +88,9 @@ export function FeeActions({ fee }: { fee: MonthlyFee }) {
             });
           }}
         >
-          <Undo2 className="size-4" /> Desfazer
+          <ArrowCounterClockwise className="size-4" /> Desfazer
         </Button>
+        {editButton}
         {deleteButton}
       </div>
     );
@@ -98,7 +104,7 @@ export function FeeActions({ fee }: { fee: MonthlyFee }) {
           target="_blank"
           rel="noreferrer"
         >
-          <MessageCircle className="size-4" /> Cobrar
+          <WhatsappLogo className="size-4" /> Cobrar
         </a>
       </Button>
 
@@ -108,7 +114,7 @@ export function FeeActions({ fee }: { fee: MonthlyFee }) {
         </DialogTrigger>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Registrar pagamento — {athlete.full_name}</DialogTitle>
+            <DialogTitle>Registrar pagamento de {firstName}</DialogTitle>
           </DialogHeader>
           <div className="flex flex-col gap-2">
             <Label>Forma de pagamento</Label>
@@ -140,6 +146,7 @@ export function FeeActions({ fee }: { fee: MonthlyFee }) {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      {editButton}
       {deleteButton}
     </div>
   );

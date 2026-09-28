@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
-import { Search } from "lucide-react";
+import { MagnifyingGlass } from "@phosphor-icons/react/dist/ssr";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -34,7 +34,7 @@ export function AthleteFilterBar({ categories }: { categories: Category[] }) {
           updateParam("q", value);
         }}
       >
-        <Search className="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-muted-foreground" />
+        <MagnifyingGlass className="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-muted-foreground" />
         <Input
           name="q"
           defaultValue={searchParams.get("q") ?? ""}

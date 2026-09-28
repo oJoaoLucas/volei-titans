@@ -14,7 +14,7 @@ export function LoginForm() {
   return (
     <form action={formAction} className="flex flex-col gap-5">
       <div className="flex flex-col gap-2">
-        <Label htmlFor="password">Senha</Label>
+        <Label htmlFor="password" className="sr-only">Senha</Label>
         <Input
           id="password"
           name="password"
@@ -22,6 +22,8 @@ export function LoginForm() {
           required
           autoComplete="current-password"
           autoFocus
+          placeholder="Senha"
+          className="h-14 rounded-full px-5 text-lg"
         />
       </div>
 

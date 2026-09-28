@@ -1,20 +1,25 @@
 import { Logo } from "@/components/brand/Logo";
 import { LoginForm } from "@/components/admin/LoginForm";
-import { Card, CardContent } from "@/components/ui/card";
 
 export default function LoginPage() {
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center gap-8 bg-header px-4 py-10">
-      <Logo size={112} />
-      <Card className="w-full max-w-sm">
-        <CardContent className="flex flex-col gap-6 pt-2">
-          <div className="text-center">
-            <h1 className="text-xl">Área da comissão</h1>
-            <p className="text-muted-foreground">Digite a senha para entrar</p>
-          </div>
+    <div className="flex min-h-dvh flex-col bg-header text-header-foreground md:flex-row">
+      {/* Marca */}
+      <section className="relative flex flex-1 flex-col items-center justify-center overflow-hidden px-6 pt-12 pb-10 text-center md:pb-12">
+        <div className="pointer-events-none absolute top-1/2 left-1/2 size-[36rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/40 blur-3xl" />
+        <Logo size={230} className="relative drop-shadow-2xl md:!w-[340px] md:!h-auto" />
+        <h1 className="relative mt-4 text-6xl md:text-8xl">Titans Araras</h1>
+        <p className="relative mt-1 text-lg font-medium text-header-foreground/80">Sistema da comissão técnica</p>
+      </section>
+
+      {/* Acesso */}
+      <section className="flex flex-col justify-center rounded-t-[2.5rem] bg-background px-6 py-10 text-foreground md:w-[28rem] md:rounded-none md:px-12">
+        <div className="mx-auto w-full max-w-sm">
+          <h2 className="text-5xl">Entrar</h2>
+          <p className="mt-2 mb-7 text-muted-foreground">Digite a senha da comissão.</p>
           <LoginForm />
-        </CardContent>
-      </Card>
+        </div>
+      </section>
     </div>
   );
 }

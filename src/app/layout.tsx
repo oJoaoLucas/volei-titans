@@ -1,18 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import { Merriweather, Open_Sans } from "next/font/google";
+import { Bebas_Neue, Poppins } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
 
-const merriweather = Merriweather({
-  variable: "--font-merriweather",
+// Tipografia alinhada com Jura e Moedin.IA: título condensado forte + corpo Poppins
+const bebas = Bebas_Neue({
+  variable: "--font-bebas",
   subsets: ["latin"],
-  weight: ["700", "900"],
+  weight: "400",
 });
 
-const openSans = Open_Sans({
-  variable: "--font-open-sans",
+const poppins = Poppins({
+  variable: "--font-poppins",
   subsets: ["latin"],
-  weight: ["400", "600", "700"],
+  weight: ["400", "500", "600", "700", "800"],
 });
 
 export const metadata: Metadata = {
@@ -39,7 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="pt-BR"
-      className={`${merriweather.variable} ${openSans.variable} h-full antialiased`}
+      className={`${bebas.variable} ${poppins.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
         {children}

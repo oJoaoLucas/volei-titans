@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth/session";
+import { countPendingAthletes } from "@/lib/data/athletes";
 import { AdminHeader } from "@/components/admin/AdminHeader";
-import { BottomNav } from "@/components/admin/BottomNav";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const session = await getSession();
@@ -9,11 +9,12 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     redirect("/admin/entrar");
   }
 
+  const pendingCount = await countPendingAthletes();
+
   return (
     <div className="flex min-h-dvh flex-col">
-      <AdminHeader actorName={session.actorName} />
-      <main className="mx-auto w-full max-w-2xl flex-1 px-4 pt-4 pb-24">{children}</main>
-      <BottomNav />
+      <AdminHeader pendingCount={pendingCount} />
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-16 md:px-6">{children}</main>
     </div>
   );
 }

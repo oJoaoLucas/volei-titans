@@ -1,0 +1,151 @@
+import Link from "next/link";
+import { CalendarCheck, CaretRight, CheckCircle, ChartBar, Users } from "@phosphor-icons/react/dist/ssr";
+import { listCategories } from "@/lib/data/categories";
+import { countActiveAthletesByCategory } from "@/lib/data/athletes";
+import { listTrainingsWithCounts } from "@/lib/data/trainings";
+import { MonthCalendar } from "@/components/admin/MonthCalendar";
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/brand/EmptyState";
+import { startChamadaAction } from "./actions";
+import { WEEKDAY_NAMES, todayInSaoPaulo } from "@/lib/utils/format";
+import type { Category } from "@/lib/types";
+
+function isValidDate(v: unknown): v is string {
+  return typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
+}
+
+function longDate(date: string) {
+  const [y, m, d] = date.split("-").map(Number);
+  const weekday = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+  return { weekday, label: `${WEEKDAY_NAMES[weekday]}, ${String(d).padStart(2, "0")}/${String(m).padStart(2, "0")}` };
+}
+
+export default async function ChamadaPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
+  const params = await searchParams;
+  const today = todayInSaoPaulo();
+  const selected = isValidDate(params.data) ? params.data : today;
+  const [y, m] = selected.split("-").map(Number);
+  const monthStart = `${y}-${String(m).padStart(2, "0")}-01`;
+  const monthEnd = `${y}-${String(m).padStart(2, "0")}-${String(new Date(Date.UTC(y, m, 0)).getUTCDate()).padStart(2, "0")}`;
+
+  const [categories, athleteCounts, monthTrainings] = await Promise.all([
+    listCategories({ onlyActive: true }),
+    countActiveAthletesByCategory(),
+    listTrainingsWithCounts({ from: monthStart, to: monthEnd }),
+  ]);
+
+  const marks: Record<string, number> = {};
+  for (const t of monthTrainings) {
+    const total = t.counts.presente + t.counts.faltou + t.counts.justificada;
+    if (total > 0) marks[t.date] = (marks[t.date] ?? 0) + 1;
+  }
+
+  const { weekday, label } = longDate(selected);
+  const dayTrainings = monthTrainings.filter((t) => t.date === selected);
+  const scheduled = categories.filter((c) => c.training_days.includes(weekday));
+  const others = categories.filter((c) => !c.training_days.includes(weekday));
+
+  function TurmaRow({ category }: { category: Category }) {
+    const training = dayTrainings.find((t) => t.category_id === category.id);
+    const total = training ? training.counts.presente + training.counts.faltou + training.counts.justificada : 0;
+    const done = total > 0;
+
+    return (
+      <li className="flex flex-wrap items-center gap-x-4 gap-y-3 py-4">
+        <div className="min-w-0 flex-1 basis-56">
+          <p className="text-lg leading-tight font-bold">{category.name}</p>
+          <p className="mt-0.5 text-sm text-muted-foreground">
+            {athleteCounts[category.id] ?? 0} atletas ativos
+            {category.training_time ? ` · ${category.training_time.slice(0, 5)}` : ""}
+          </p>
+          {done && training && (
+            <p className="mt-1.5 flex items-center gap-1.5 text-sm font-semibold text-success">
+              <CheckCircle className="size-4" weight="fill" />
+              {training.counts.presente} presentes, {training.counts.faltou} faltas
+              {training.counts.justificada > 0 ? `, ${training.counts.justificada} justificadas` : ""}
+            </p>
+          )}
+        </div>
+        {training && done ? (
+          <Button asChild variant="outline">
+            <Link href={`/admin/chamada/${training.id}`}>
+              Ver chamada <CaretRight className="size-4" weight="bold" />
+            </Link>
+          </Button>
+        ) : (
+          <form action={startChamadaAction.bind(null, selected, category.id)}>
+            <Button type="submit" variant="gold">
+              <CalendarCheck className="size-5" weight="bold" /> Fazer chamada
+            </Button>
+          </form>
+        )}
+      </li>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <h1 className="text-5xl">Chamada</h1>
+        <Button asChild variant="outline" size="sm">
+          <Link href="/admin/relatorios">
+            <ChartBar className="size-5" weight="duotone" /> Relatórios
+          </Link>
+        </Button>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,26rem)_1fr]">
+        <MonthCalendar selected={selected} today={today} marks={marks} basePath="/admin/chamada" />
+
+        <section>
+          <h2 className="text-4xl">{label}</h2>
+          {selected === today && <p className="mt-1 font-semibold text-primary">Hoje</p>}
+
+          {categories.length === 0 ? (
+            <div className="mt-4">
+              <EmptyState
+                icon={Users}
+                title="Nenhuma turma cadastrada"
+                description="Cadastre as turmas em Mais > Turmas para começar."
+              />
+            </div>
+          ) : (
+            <>
+              <h3 className="mt-5 text-2xl text-muted-foreground">Turmas desse dia</h3>
+              {scheduled.length > 0 ? (
+                <ul className="divide-y divide-border">
+                  {scheduled.map((c) => (
+                    <TurmaRow key={c.id} category={c} />
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-2 rounded-2xl bg-secondary px-4 py-3 text-muted-foreground">
+                  Nenhuma turma treina {WEEKDAY_NAMES[weekday].toLowerCase()}. Se teve treino mesmo assim, abra a
+                  chamada de uma turma abaixo.
+                </p>
+              )}
+
+              {others.length > 0 && (
+                <details className="group mt-4 rounded-2xl border border-border" open={scheduled.length === 0}>
+                  <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-4 font-semibold">
+                    Fazer chamada de outra turma
+                    <CaretRight className="size-5 transition-transform group-open:rotate-90" weight="bold" />
+                  </summary>
+                  <ul className="divide-y divide-border px-4">
+                    {others.map((c) => (
+                      <TurmaRow key={c.id} category={c} />
+                    ))}
+                  </ul>
+                </details>
+              )}
+            </>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}

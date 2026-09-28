@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Plus, Pencil } from "lucide-react";
+import { PencilSimple, Plus } from "@phosphor-icons/react/dist/ssr";
 import {
   Dialog,
   DialogContent,
@@ -41,7 +41,7 @@ export function CategoryDialog({ category }: { category?: Category }) {
       <DialogTrigger asChild>
         {category ? (
           <Button variant="outline" size="sm">
-            <Pencil className="size-4" /> Editar
+            <PencilSimple className="size-4" /> Editar
           </Button>
         ) : (
           <Button size="lg" className="w-full">

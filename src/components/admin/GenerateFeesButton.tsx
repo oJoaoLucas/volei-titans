@@ -3,7 +3,7 @@
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Sparkles } from "lucide-react";
+import { Sparkle } from "@phosphor-icons/react/dist/ssr";
 import { Button } from "@/components/ui/button";
 import { generateFeesAction } from "@/app/admin/(protected)/mensalidades/actions";
 
@@ -27,7 +27,7 @@ export function GenerateFeesButton({ yyyyMm }: { yyyyMm: string }) {
         });
       }}
     >
-      <Sparkles className="size-4" />
+      <Sparkle className="size-4" />
       {isPending ? "Gerando..." : "Gerar mensalidades do mês"}
     </Button>
   );

@@ -8,6 +8,7 @@ import {
   markFeeUnpaid,
   createManualFee,
   deleteFee,
+  updateFee,
   deletePendingFeesForMonth,
 } from "@/lib/data/fees";
 import { getSettings } from "@/lib/data/settings";
@@ -80,6 +81,7 @@ export async function deleteFeeAction(id: string) {
   await deleteFee(id);
   await logAction({ actorName: session.actorName, action: "excluir_mensalidade", entity: "monthly_fees", entityId: id });
   revalidatePath("/admin/mensalidades");
+  revalidatePath("/admin/atletas");
   revalidatePath("/admin");
 }
 
@@ -95,4 +97,14 @@ export async function deletePendingFeesForMonthAction(yyyyMm: string) {
   revalidatePath("/admin/mensalidades");
   revalidatePath("/admin");
   return { deleted: count };
+}
+
+export async function updateFeeAction(id: string, input: { amount: number; dueDate: string }) {
+  const session = await requireSession();
+  if (!(input.amount > 0) || !/^\d{4}-\d{2}-\d{2}$/.test(input.dueDate)) throw new Error("Dados inválidos.");
+  await updateFee(id, input);
+  await logAction({ actorName: session.actorName, action: "editar_mensalidade", entity: "monthly_fees", entityId: id });
+  revalidatePath("/admin/mensalidades");
+  revalidatePath("/admin/atletas");
+  revalidatePath("/admin");
 }

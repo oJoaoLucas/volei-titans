@@ -18,7 +18,7 @@ export async function saveAttendanceAction(
     entity: "trainings",
     entityId: trainingId,
   });
-  revalidatePath(`/admin/treinos/${trainingId}`);
-  revalidatePath("/admin/treinos/presenca");
+  revalidatePath(`/admin/chamada/${trainingId}`);
+  revalidatePath("/admin/relatorios");
   revalidatePath("/admin");
 }

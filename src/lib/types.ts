@@ -31,6 +31,10 @@ export type Athlete = {
   disease_desc: string | null;
   photo_path: string | null;
   uniform_size: string | null;
+  /** valor da mensalidade do atleta (null = usa o padrão das configurações) */
+  fee_amount: string | null;
+  /** dia do vencimento (1 a 28) do atleta (null = usa o padrão) */
+  fee_due_day: number | null;
   status: AthleteStatus;
   rejection_reason: string | null;
   consent_lgpd_at: string | null;

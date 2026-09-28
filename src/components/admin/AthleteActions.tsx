@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Check, X, UserX, UserCheck, MessageCircle } from "lucide-react";
+import { Check, UserCheck, UserMinus, WhatsappLogo, X } from "@phosphor-icons/react/dist/ssr";
 import { Button } from "@/components/ui/button";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import {
@@ -82,7 +82,7 @@ export function AthleteActions({ athlete }: { athlete: Athlete }) {
 
         <Button variant="whatsapp" asChild>
           <a href={whatsappChamarInscricao(athlete.phone, athlete.full_name.split(" ")[0])} target="_blank" rel="noreferrer">
-            <MessageCircle className="size-5" /> Chamar no WhatsApp
+            <WhatsappLogo className="size-5" /> Chamar no WhatsApp
           </a>
         </Button>
       </div>
@@ -102,7 +102,7 @@ export function AthleteActions({ athlete }: { athlete: Athlete }) {
           router.refresh();
         }}
       >
-        <UserX className="size-5" /> Inativar
+        <UserMinus className="size-5" /> Inativar
       </ConfirmButton>
     );
   }
