@@ -34,7 +34,7 @@ export async function GET(request: NextRequest) {
 
   if (format === "xlsx") {
     const buffer = await buildExcelBuffer({ sheetName: "Presença", headers, rows: rowsData });
-    return new NextResponse(buffer, {
+    return new NextResponse(new Uint8Array(buffer), {
       headers: {
         "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         "Content-Disposition": `attachment; filename="${filename}.xlsx"`,
@@ -51,7 +51,7 @@ export async function GET(request: NextRequest) {
         generatedAt={formatDate(todayInSaoPaulo())}
       />
     );
-    return new NextResponse(buffer, {
+    return new NextResponse(new Uint8Array(buffer), {
       headers: {
         "Content-Type": "application/pdf",
         "Content-Disposition": `attachment; filename="${filename}.pdf"`,

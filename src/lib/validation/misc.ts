@@ -2,11 +2,6 @@ import { z } from "zod";
 
 export const loginSchema = z.object({
   password: z.string().min(1, "Digite a senha"),
-  actorName: z
-    .string()
-    .trim()
-    .optional()
-    .transform((v) => (v ? v : null)),
 });
 
 export const categorySchema = z.object({

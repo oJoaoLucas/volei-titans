@@ -24,7 +24,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     .replace(/[̀-ͯ]/g, "")
     .replace(/[^a-z0-9]+/g, "-");
 
-  return new NextResponse(buffer, {
+  return new NextResponse(new Uint8Array(buffer), {
     headers: {
       "Content-Type": "application/pdf",
       "Content-Disposition": `attachment; filename="titans_ficha_${slug}.pdf"`,

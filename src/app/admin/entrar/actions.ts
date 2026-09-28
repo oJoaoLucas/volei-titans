@@ -15,7 +15,6 @@ const WINDOW_MINUTES = 15;
 export async function loginAction(_prev: LoginState, formData: FormData): Promise<LoginState> {
   const parsed = loginSchema.safeParse({
     password: formData.get("password"),
-    actorName: formData.get("actorName"),
   });
   if (!parsed.success) {
     return { error: "Digite a senha." };
@@ -38,7 +37,7 @@ export async function loginAction(_prev: LoginState, formData: FormData): Promis
     return { error: "Senha incorreta." };
   }
 
-  const actorName = parsed.data.actorName ?? "admin";
+  const actorName = "admin";
   await createSession(actorName);
   await logAction({ actorName, action: "login", entity: "sessao" });
 
