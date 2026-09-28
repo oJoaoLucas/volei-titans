@@ -3,7 +3,8 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { MessageCircle, Undo2 } from "lucide-react";
+import { MessageCircle, Undo2, Trash2 } from "lucide-react";
+import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -21,7 +22,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
-import { markFeePaidAction, markFeeUnpaidAction } from "@/app/admin/(protected)/mensalidades/actions";
+import { markFeePaidAction, markFeeUnpaidAction, deleteFeeAction } from "@/app/admin/(protected)/mensalidades/actions";
 import { whatsappCobranca, whatsappRecibo } from "@/lib/utils/whatsapp";
 import { MONTH_NAMES } from "@/lib/utils/format";
 import type { MonthlyFee } from "@/lib/types";
@@ -36,6 +37,27 @@ export function FeeActions({ fee }: { fee: MonthlyFee }) {
   if (!athlete) return null;
   const firstName = athlete.full_name.split(" ")[0];
   const monthLabel = MONTH_NAMES[Number(fee.reference_month.slice(5, 7)) - 1];
+
+  const deleteButton = (
+    <ConfirmButton
+      variant="ghost"
+      className="h-10 px-3 text-sm text-destructive"
+      title={`Excluir a mensalidade de ${firstName}?`}
+      description={
+        fee.status === "pago"
+          ? "Essa mensalidade já está PAGA. Excluir apaga também o registro do pagamento."
+          : "A mensalidade some da lista desse mês."
+      }
+      confirmLabel="Excluir"
+      successMessage="Mensalidade excluída."
+      onConfirm={async () => {
+        await deleteFeeAction(fee.id);
+        router.refresh();
+      }}
+    >
+      <Trash2 className="size-4" /> Excluir
+    </ConfirmButton>
+  );
 
   if (fee.status === "pago") {
     return (
@@ -63,6 +85,7 @@ export function FeeActions({ fee }: { fee: MonthlyFee }) {
         >
           <Undo2 className="size-4" /> Desfazer
         </Button>
+        {deleteButton}
       </div>
     );
   }
@@ -117,6 +140,7 @@ export function FeeActions({ fee }: { fee: MonthlyFee }) {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      {deleteButton}
     </div>
   );
 }

@@ -133,21 +133,26 @@ export function AthleteForm({
         <Input id="profession" name="profession" defaultValue={athlete?.profession ?? ""} />
       </div>
 
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="category_id">Categoria/turma</Label>
-        <Select name="category_id" defaultValue={athlete?.category_id ?? undefined} required>
-          <SelectTrigger id="category_id" className="w-full">
-            <SelectValue placeholder="Escolha a categoria" />
-          </SelectTrigger>
-          <SelectContent>
-            {categories.map((c) => (
-              <SelectItem key={c.id} value={c.id}>
-                {c.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+      <fieldset className="flex flex-col gap-2">
+        <legend className="mb-1 text-base font-semibold">
+          Em quais turmas você treina? <span className="font-normal text-muted-foreground">(pode marcar mais de uma)</span>
+        </legend>
+        <div className="flex flex-col gap-2">
+          {categories.map((c) => (
+            <label
+              key={c.id}
+              className="flex min-h-12 cursor-pointer items-center gap-3 rounded-field border border-input px-3.5 py-2.5"
+            >
+              <Checkbox
+                name="category_ids"
+                value={c.id}
+                defaultChecked={athlete?.categories.some((ac) => ac.id === c.id)}
+              />
+              <span className="text-base font-semibold">{c.name}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
 
       <div className="flex flex-col gap-2">
         <Label htmlFor="emergency_name">Contato de urgência — nome</Label>

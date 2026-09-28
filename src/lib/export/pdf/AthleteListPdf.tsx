@@ -1,6 +1,6 @@
 import { Document, Page, View, Text } from "@react-pdf/renderer";
 import { styles, PdfHeader, PdfFooter } from "./shared";
-import { formatDate } from "@/lib/utils/format";
+import { formatDate, categoryNames } from "@/lib/utils/format";
 import type { Athlete } from "@/lib/types";
 
 const STATUS_LABEL: Record<string, string> = {
@@ -30,7 +30,7 @@ export function AthleteListPdf({
           <View style={styles.thRow}>
             <Text style={styles.td}>Nome</Text>
             <Text style={styles.td}>Telefone</Text>
-            <Text style={styles.td}>Categoria</Text>
+            <Text style={styles.td}>Turmas</Text>
             <Text style={styles.td}>Status</Text>
             <Text style={styles.td}>Inscrito em</Text>
           </View>
@@ -38,7 +38,7 @@ export function AthleteListPdf({
             <View style={styles.tr} key={a.id}>
               <Text style={styles.td}>{a.full_name}</Text>
               <Text style={styles.td}>{a.phone}</Text>
-              <Text style={styles.td}>{a.categories?.name ?? "—"}</Text>
+              <Text style={styles.td}>{categoryNames(a.categories)}</Text>
               <Text style={styles.td}>{STATUS_LABEL[a.status]}</Text>
               <Text style={styles.td}>{formatDate(a.created_at)}</Text>
             </View>

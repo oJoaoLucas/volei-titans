@@ -1,6 +1,6 @@
 import { Document, Page, View, Text, StyleSheet } from "@react-pdf/renderer";
 import { styles, PdfHeader, PdfFooter } from "./shared";
-import { formatDate } from "@/lib/utils/format";
+import { formatDate, categoryNames } from "@/lib/utils/format";
 import type { Athlete } from "@/lib/types";
 
 const local = StyleSheet.create({
@@ -34,7 +34,7 @@ export function AthleteFichaPdf({ athlete, generatedAt }: { athlete: Athlete; ge
       <Page size="A4" style={styles.page}>
         <PdfHeader title="Ficha do atleta" subtitle={athlete.full_name} />
         <Text style={styles.title}>{athlete.full_name}</Text>
-        <Text style={styles.meta}>Categoria: {athlete.categories?.name ?? "—"}</Text>
+        <Text style={styles.meta}>Turmas: {categoryNames(athlete.categories)}</Text>
 
         <View style={local.section}>
           <Text style={local.sectionTitle}>Dados pessoais</Text>

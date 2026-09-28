@@ -2,7 +2,14 @@
 
 import { revalidatePath } from "next/cache";
 import { requireSession } from "@/lib/auth/session";
-import { generateMonthlyFees, markFeePaid, markFeeUnpaid, createManualFee } from "@/lib/data/fees";
+import {
+  generateMonthlyFees,
+  markFeePaid,
+  markFeeUnpaid,
+  createManualFee,
+  deleteFee,
+  deletePendingFeesForMonth,
+} from "@/lib/data/fees";
 import { getSettings } from "@/lib/data/settings";
 import { logAction } from "@/lib/data/audit";
 import { paymentMethodSchema } from "@/lib/validation/misc";
@@ -66,4 +73,26 @@ export async function createManualFeeAction(input: {
     entityId: input.athleteId,
   });
   revalidatePath("/admin/mensalidades");
+}
+
+export async function deleteFeeAction(id: string) {
+  const session = await requireSession();
+  await deleteFee(id);
+  await logAction({ actorName: session.actorName, action: "excluir_mensalidade", entity: "monthly_fees", entityId: id });
+  revalidatePath("/admin/mensalidades");
+  revalidatePath("/admin");
+}
+
+export async function deletePendingFeesForMonthAction(yyyyMm: string) {
+  const session = await requireSession();
+  const count = await deletePendingFeesForMonth(yyyyMm);
+  await logAction({
+    actorName: session.actorName,
+    action: "excluir_mensalidades_mes",
+    entity: "monthly_fees",
+    entityId: yyyyMm,
+  });
+  revalidatePath("/admin/mensalidades");
+  revalidatePath("/admin");
+  return { deleted: count };
 }

@@ -5,6 +5,9 @@ import { publicSignupAction } from "./actions";
 
 export const metadata = { title: "Inscrição — Titans Araras" };
 
+// as turmas mudam no banco, então a página não pode ser fixada no build
+export const dynamic = "force-dynamic";
+
 export default async function InscricaoPage() {
   const categories = await listCategories({ onlyActive: true });
 

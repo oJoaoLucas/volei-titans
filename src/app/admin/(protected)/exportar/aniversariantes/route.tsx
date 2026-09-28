@@ -5,7 +5,7 @@ import { listBirthdaysInMonth } from "@/lib/data/athletes";
 import { buildCsv } from "@/lib/export/csv";
 import { buildExcelBuffer } from "@/lib/export/excel";
 import { BirthdaysPdf } from "@/lib/export/pdf/BirthdaysPdf";
-import { formatDate, todayInSaoPaulo, MONTH_NAMES } from "@/lib/utils/format";
+import { formatDate, todayInSaoPaulo, MONTH_NAMES, categoryNames } from "@/lib/utils/format";
 
 export async function GET(request: NextRequest) {
   await requireSession();
@@ -26,7 +26,7 @@ export async function GET(request: NextRequest) {
     a.full_name,
     `${a.birth_date.slice(8, 10)}/${a.birth_date.slice(5, 7)}`,
     a.phone,
-    a.categories?.name ?? "—",
+    categoryNames(a.categories),
   ]);
 
   if (format === "xlsx") {

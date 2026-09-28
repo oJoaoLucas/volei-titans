@@ -5,12 +5,14 @@ import { listActiveAthletesByCategory } from "@/lib/data/athletes";
 import { MonthCategoryFilter } from "@/components/admin/MonthCategoryFilter";
 import { GenerateFeesButton } from "@/components/admin/GenerateFeesButton";
 import { DownloadMenu } from "@/components/admin/DownloadMenu";
+import { MonthNav } from "@/components/admin/MonthNav";
+import { DeleteMonthFeesButton } from "@/components/admin/DeleteMonthFeesButton";
 import { ManualFeeDialog } from "@/components/admin/ManualFeeDialog";
 import { FeeActions } from "@/components/admin/FeeActions";
 import { FeeStatusBadge } from "@/components/brand/StatusBadge";
 import { EmptyState } from "@/components/brand/EmptyState";
 import { Card, CardContent } from "@/components/ui/card";
-import { formatCurrency, formatDate, todayInSaoPaulo } from "@/lib/utils/format";
+import { formatCurrency, formatDate, todayInSaoPaulo, MONTH_NAMES } from "@/lib/utils/format";
 
 export default async function MensalidadesPage({
   searchParams,
@@ -32,6 +34,7 @@ export default async function MensalidadesPage({
   return (
     <div className="flex flex-col gap-4">
       <h1 className="text-2xl">Mensalidades</h1>
+      <MonthNav yyyyMm={yyyyMm} basePath="/admin/mensalidades" />
       <MonthCategoryFilter categories={[]} defaultMonth={yyyyMm} hideCategory />
 
       <div className="grid grid-cols-3 gap-2">
@@ -64,6 +67,9 @@ export default async function MensalidadesPage({
           defaultAmount={Number(settings.fee_amount)}
           defaultDueDate={dueDate}
         />
+        {all.some((f) => f.status === "pendente") && (
+          <DeleteMonthFeesButton yyyyMm={yyyyMm} monthLabel={MONTH_NAMES[Number(yyyyMm.slice(5, 7)) - 1]} />
+        )}
       </div>
 
       {all.length === 0 ? (

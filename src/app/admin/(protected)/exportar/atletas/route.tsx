@@ -5,7 +5,7 @@ import { listAthletes } from "@/lib/data/athletes";
 import { buildCsv } from "@/lib/export/csv";
 import { buildExcelBuffer } from "@/lib/export/excel";
 import { AthleteListPdf } from "@/lib/export/pdf/AthleteListPdf";
-import { formatDate, todayInSaoPaulo } from "@/lib/utils/format";
+import { formatDate, todayInSaoPaulo, categoryNames } from "@/lib/utils/format";
 import type { AthleteStatus } from "@/lib/types";
 
 const STATUS_LABEL: Record<string, string> = {
@@ -31,7 +31,7 @@ export async function GET(request: NextRequest) {
   const rows = athletes.map((a) => [
     a.full_name,
     a.phone,
-    a.categories?.name ?? "—",
+    categoryNames(a.categories),
     STATUS_LABEL[a.status],
     formatDate(a.created_at),
   ]);

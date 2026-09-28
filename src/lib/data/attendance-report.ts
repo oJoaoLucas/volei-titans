@@ -1,5 +1,6 @@
 import "server-only";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { listActiveAthletesByCategory } from "@/lib/data/athletes";
 import type { Athlete, AttendanceStatus, Training } from "@/lib/types";
 
 export type AttendanceCell = AttendanceStatus | null;
@@ -34,10 +35,7 @@ export async function getMonthlyAttendanceReport(
   const { data: trainings, error: trainingsError } = await trainingsQuery;
   if (trainingsError) throw new Error(trainingsError.message);
 
-  let athletesQuery = supabaseAdmin.from("athletes").select("*").eq("status", "ativo").order("full_name");
-  if (categoryId) athletesQuery = athletesQuery.eq("category_id", categoryId);
-  const { data: athletes, error: athletesError } = await athletesQuery;
-  if (athletesError) throw new Error(athletesError.message);
+  const athletes = await listActiveAthletesByCategory(categoryId);
 
   const trainingIds = (trainings ?? []).map((t) => t.id);
   let attendance: { training_id: string; athlete_id: string; status: AttendanceStatus }[] = [];
@@ -50,7 +48,7 @@ export async function getMonthlyAttendanceReport(
     attendance = data;
   }
 
-  const rows: AthleteAttendanceRow[] = (athletes as Athlete[]).map((athlete) => {
+  const rows: AthleteAttendanceRow[] = athletes.map((athlete) => {
     const cells: Record<string, AttendanceCell> = {};
     let presences = 0;
     let absences = 0;

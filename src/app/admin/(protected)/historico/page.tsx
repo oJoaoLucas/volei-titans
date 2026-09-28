@@ -25,6 +25,8 @@ const ACTION_LABELS: Record<string, string> = {
   marcar_pago: "Registrou pagamento",
   desfazer_pagamento: "Desfez pagamento",
   lancar_mensalidade_avulsa: "Lançou mensalidade avulsa",
+  excluir_mensalidade: "Excluiu mensalidade",
+  excluir_mensalidades_mes: "Apagou mensalidades pendentes do mês",
   editar_configuracoes: "Editou configurações",
 };
 

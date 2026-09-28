@@ -21,7 +21,6 @@ export type Athlete = {
   email: string | null;
   cpf: string;
   profession: string | null;
-  category_id: string | null;
   emergency_name: string;
   emergency_phone: string;
   continuous_med: boolean;
@@ -40,7 +39,8 @@ export type Athlete = {
   source: AthleteSource;
   created_at: string;
   approved_at: string | null;
-  categories?: Category | null;
+  /** Turmas do atleta (tabela athlete_categories) */
+  categories: Category[];
 };
 
 export type Training = {

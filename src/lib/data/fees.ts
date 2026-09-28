@@ -7,16 +7,11 @@ function firstDayOfMonth(yyyyMm: string): string {
   return `${yyyyMm}-01`;
 }
 
-export async function listFeesForMonth(
-  yyyyMm: string,
-  filters: { categoryId?: string | null } = {}
-): Promise<MonthlyFee[]> {
-  let query = supabaseAdmin
+export async function listFeesForMonth(yyyyMm: string): Promise<MonthlyFee[]> {
+  const query = supabaseAdmin
     .from("monthly_fees")
-    .select("*, athletes!inner(*, categories(*))")
+    .select("*, athletes!inner(*)")
     .eq("reference_month", firstDayOfMonth(yyyyMm));
-
-  if (filters.categoryId) query = query.eq("athletes.category_id", filters.categoryId);
 
   const { data, error } = await query.order("full_name", {
     referencedTable: "athletes",
@@ -121,4 +116,21 @@ export async function getFeesSummaryForMonth(yyyyMm: string) {
   }
 
   return { received, pending, overdueCount, overdue, all: fees };
+}
+
+export async function deleteFee(id: string) {
+  const { error } = await supabaseAdmin.from("monthly_fees").delete().eq("id", id);
+  if (error) throw new Error(error.message);
+}
+
+/** Apaga as mensalidades ainda pendentes do mês (as já pagas ficam). Retorna quantas foram apagadas. */
+export async function deletePendingFeesForMonth(yyyyMm: string): Promise<number> {
+  const { data, error } = await supabaseAdmin
+    .from("monthly_fees")
+    .delete()
+    .eq("reference_month", firstDayOfMonth(yyyyMm))
+    .eq("status", "pendente")
+    .select("id");
+  if (error) throw new Error(error.message);
+  return data?.length ?? 0;
 }

@@ -10,7 +10,7 @@ import { AthleteAvatar } from "@/components/brand/AthleteAvatar";
 import { AthleteStatusBadge } from "@/components/brand/StatusBadge";
 import { EmptyState } from "@/components/brand/EmptyState";
 import { DownloadMenu } from "@/components/admin/DownloadMenu";
-import { maskCpf } from "@/lib/utils/format";
+import { maskCpf, categoryNames } from "@/lib/utils/format";
 import type { AthleteStatus } from "@/lib/types";
 
 const TABS: { value: AthleteStatus; label: string }[] = [
@@ -98,7 +98,7 @@ export default async function AtletasPage({
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-lg font-bold">{athlete.full_name}</p>
                   <p className="truncate text-muted-foreground">
-                    {athlete.categories?.name ?? "Sem categoria"} · {maskCpf(athlete.cpf)}
+                    {categoryNames(athlete.categories)} · {maskCpf(athlete.cpf)}
                   </p>
                 </div>
                 <AthleteStatusBadge status={athlete.status} />

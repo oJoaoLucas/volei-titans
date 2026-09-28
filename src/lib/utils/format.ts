@@ -108,3 +108,7 @@ export const MONTH_NAMES = [
 export const WEEKDAY_NAMES = [
   "Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado",
 ];
+
+export function categoryNames(categories?: { name: string }[] | null): string {
+  return categories && categories.length > 0 ? categories.map((c) => c.name).join(", ") : "Sem turma";
+}

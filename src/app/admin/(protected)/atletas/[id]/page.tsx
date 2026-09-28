@@ -8,7 +8,7 @@ import { AthleteStatusBadge } from "@/components/brand/StatusBadge";
 import { AthleteActions } from "@/components/admin/AthleteActions";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { formatDate, maskCpf } from "@/lib/utils/format";
+import { formatDate, maskCpf, categoryNames } from "@/lib/utils/format";
 
 function Field({ label, value }: { label: string; value: React.ReactNode }) {
   return (
@@ -64,7 +64,7 @@ export default async function AtletaDetailPage({
 
       <Card>
         <CardContent className="grid grid-cols-2 gap-4">
-          <Field label="Categoria" value={athlete.categories?.name} />
+          <Field label="Turmas" value={categoryNames(athlete.categories)} />
           <Field label="Data de nascimento" value={formatDate(athlete.birth_date)} />
           <Field label="Telefone" value={athlete.phone} />
           <Field label="E-mail" value={athlete.email} />

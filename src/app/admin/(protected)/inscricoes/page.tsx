@@ -6,7 +6,7 @@ import { AthleteAvatar } from "@/components/brand/AthleteAvatar";
 import { AthleteActions } from "@/components/admin/AthleteActions";
 import { EmptyState } from "@/components/brand/EmptyState";
 import { Card, CardContent } from "@/components/ui/card";
-import { formatDate, maskCpf } from "@/lib/utils/format";
+import { formatDate, maskCpf, categoryNames } from "@/lib/utils/format";
 
 export default async function InscricoesPage() {
   const pendentes = await listAthletes({ status: "pendente" });
@@ -32,7 +32,7 @@ export default async function InscricoesPage() {
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-lg font-bold">{athlete.full_name}</p>
                     <p className="truncate text-muted-foreground">
-                      {athlete.categories?.name ?? "Sem categoria"} · {maskCpf(athlete.cpf)}
+                      {categoryNames(athlete.categories)} · {maskCpf(athlete.cpf)}
                     </p>
                     <p className="text-sm text-muted-foreground">
                       Inscrito em {formatDate(athlete.created_at)}

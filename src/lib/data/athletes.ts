@@ -1,17 +1,57 @@
 import "server-only";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import type { Athlete, AthleteSource, AthleteStatus } from "@/lib/types";
+import type { Athlete, AthleteSource, AthleteStatus, Category } from "@/lib/types";
 import type { AthleteFormValues } from "@/lib/validation/athlete";
+
+/** Select padrão: atleta + turmas (via tabela athlete_categories). */
+const ATHLETE_SELECT = "*, athlete_categories(categories(*))";
+
+type AthleteRow = Omit<Athlete, "categories"> & {
+  athlete_categories?: { categories: Category | null }[] | null;
+};
+
+function toAthlete(row: AthleteRow): Athlete {
+  const { athlete_categories, ...rest } = row;
+  const categories = (athlete_categories ?? [])
+    .map((ac) => ac.categories)
+    .filter((c): c is Category => c !== null)
+    .sort((a, b) => a.name.localeCompare(b.name));
+  return { ...rest, categories };
+}
+
+/** IDs dos atletas que estão em uma turma (para filtrar listas). */
+async function athleteIdsInCategory(categoryId: string): Promise<string[]> {
+  const { data, error } = await supabaseAdmin
+    .from("athlete_categories")
+    .select("athlete_id")
+    .eq("category_id", categoryId);
+  if (error) throw new Error(error.message);
+  return data.map((r) => r.athlete_id);
+}
+
+async function setAthleteCategories(athleteId: string, categoryIds: string[]) {
+  const { error: delError } = await supabaseAdmin
+    .from("athlete_categories")
+    .delete()
+    .eq("athlete_id", athleteId);
+  if (delError) throw new Error(delError.message);
+
+  if (categoryIds.length === 0) return;
+  const { error } = await supabaseAdmin
+    .from("athlete_categories")
+    .insert(categoryIds.map((category_id) => ({ athlete_id: athleteId, category_id })));
+  if (error) throw new Error(error.message);
+}
 
 export async function findAthleteByCpf(cpf: string): Promise<Athlete | null> {
   const digits = cpf.replace(/\D/g, "");
   const { data, error } = await supabaseAdmin
     .from("athletes")
-    .select("*")
+    .select(ATHLETE_SELECT)
     .eq("cpf", digits)
     .maybeSingle();
   if (error) throw new Error(error.message);
-  return data;
+  return data ? toAthlete(data as unknown as AthleteRow) : null;
 }
 
 export async function createAthlete(
@@ -28,7 +68,6 @@ export async function createAthlete(
       email: values.email,
       cpf: values.cpf.replace(/\D/g, ""),
       profession: values.profession,
-      category_id: values.category_id,
       emergency_name: values.emergency_name,
       emergency_phone: values.emergency_phone,
       continuous_med: values.continuous_med,
@@ -48,7 +87,9 @@ export async function createAthlete(
     .select("*")
     .single();
   if (error) throw new Error(error.message);
-  return data as Athlete;
+
+  await setAthleteCategories(data.id, values.category_ids);
+  return data as Omit<Athlete, "categories">;
 }
 
 export async function updateAthletePhoto(id: string, photoPath: string) {
@@ -57,26 +98,29 @@ export async function updateAthletePhoto(id: string, photoPath: string) {
 }
 
 export async function updateAthlete(id: string, values: Partial<AthleteFormValues>) {
-  const patch: Record<string, unknown> = { ...values };
-  if (values.cpf) patch.cpf = values.cpf.replace(/\D/g, "");
-  const { data, error } = await supabaseAdmin
-    .from("athletes")
-    .update(patch)
-    .eq("id", id)
-    .select("*")
-    .single();
-  if (error) throw new Error(error.message);
-  return data as Athlete;
+  const { category_ids, consent_lgpd, consent_terms, consent_image, ...rest } = values;
+  void consent_lgpd;
+  void consent_terms;
+  void consent_image;
+
+  const patch: Record<string, unknown> = { ...rest };
+  if (rest.cpf) patch.cpf = rest.cpf.replace(/\D/g, "");
+
+  if (Object.keys(patch).length > 0) {
+    const { error } = await supabaseAdmin.from("athletes").update(patch).eq("id", id);
+    if (error) throw new Error(error.message);
+  }
+  if (category_ids) await setAthleteCategories(id, category_ids);
 }
 
 export async function getAthlete(id: string): Promise<Athlete | null> {
   const { data, error } = await supabaseAdmin
     .from("athletes")
-    .select("*, categories(*)")
+    .select(ATHLETE_SELECT)
     .eq("id", id)
     .maybeSingle();
   if (error) throw new Error(error.message);
-  return data;
+  return data ? toAthlete(data as unknown as AthleteRow) : null;
 }
 
 export async function listAthletes(filters: {
@@ -84,18 +128,19 @@ export async function listAthletes(filters: {
   categoryId?: string | null;
   search?: string;
 } = {}): Promise<Athlete[]> {
-  let query = supabaseAdmin
-    .from("athletes")
-    .select("*, categories(*)")
-    .order("full_name");
+  let query = supabaseAdmin.from("athletes").select(ATHLETE_SELECT).order("full_name");
 
   if (filters.status) query = query.eq("status", filters.status);
-  if (filters.categoryId) query = query.eq("category_id", filters.categoryId);
   if (filters.search) query = query.ilike("full_name", `%${filters.search}%`);
+  if (filters.categoryId) {
+    const ids = await athleteIdsInCategory(filters.categoryId);
+    if (ids.length === 0) return [];
+    query = query.in("id", ids);
+  }
 
   const { data, error } = await query;
   if (error) throw new Error(error.message);
-  return data;
+  return (data as unknown as AthleteRow[]).map(toAthlete);
 }
 
 export async function countPendingAthletes(): Promise<number> {
@@ -129,21 +174,29 @@ export async function setAthleteStatus(id: string, status: AthleteStatus) {
 }
 
 export async function listActiveAthletesByCategory(categoryId: string | null): Promise<Athlete[]> {
-  let query = supabaseAdmin.from("athletes").select("*").eq("status", "ativo").order("full_name");
-  if (categoryId) query = query.eq("category_id", categoryId);
+  let query = supabaseAdmin
+    .from("athletes")
+    .select(ATHLETE_SELECT)
+    .eq("status", "ativo")
+    .order("full_name");
+  if (categoryId) {
+    const ids = await athleteIdsInCategory(categoryId);
+    if (ids.length === 0) return [];
+    query = query.in("id", ids);
+  }
   const { data, error } = await query;
   if (error) throw new Error(error.message);
-  return data;
+  return (data as unknown as AthleteRow[]).map(toAthlete);
 }
 
 export async function listBirthdaysInMonth(month: number): Promise<Athlete[]> {
   // birth_date é `date`; filtramos em memória pelo mês (poucas centenas de linhas, ok fazer client-side).
   const { data, error } = await supabaseAdmin
     .from("athletes")
-    .select("*")
+    .select(ATHLETE_SELECT)
     .eq("status", "ativo");
   if (error) throw new Error(error.message);
-  return (data as Athlete[]).filter((a) => {
+  return (data as unknown as AthleteRow[]).map(toAthlete).filter((a) => {
     const m = Number(a.birth_date.slice(5, 7));
     return m === month;
   });

@@ -22,7 +22,9 @@ export const athleteFormSchema = z
       .trim()
       .optional()
       .transform((v) => (v ? v : null)),
-    category_id: z.string().uuid("Selecione uma categoria"),
+    category_ids: z
+      .array(z.string().uuid())
+      .min(1, "Escolha pelo menos uma turma"),
     emergency_name: z.string().trim().min(2, "Informe o nome do contato de urgência"),
     emergency_phone: z.string().trim().min(10, "Telefone de urgência inválido"),
     continuous_med: z.boolean(),
@@ -101,7 +103,7 @@ export function parseAthleteFormData(formData: FormData) {
     email: String(formData.get("email") ?? ""),
     cpf: String(formData.get("cpf") ?? ""),
     profession: String(formData.get("profession") ?? ""),
-    category_id: String(formData.get("category_id") ?? ""),
+    category_ids: formData.getAll("category_ids").map(String),
     emergency_name: String(formData.get("emergency_name") ?? ""),
     emergency_phone: String(formData.get("emergency_phone") ?? ""),
     continuous_med: bool("continuous_med"),

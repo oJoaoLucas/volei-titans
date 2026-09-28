@@ -1,6 +1,7 @@
 import { Document, Page, View, Text } from "@react-pdf/renderer";
 import { styles, PdfHeader, PdfFooter } from "./shared";
 import type { Athlete } from "@/lib/types";
+import { categoryNames } from "@/lib/utils/format";
 
 export function BirthdaysPdf({
   athletes,
@@ -35,7 +36,7 @@ export function BirthdaysPdf({
                   {a.birth_date.slice(8, 10)}/{a.birth_date.slice(5, 7)}
                 </Text>
                 <Text style={styles.td}>{a.phone}</Text>
-                <Text style={styles.td}>{a.categories?.name ?? "—"}</Text>
+                <Text style={styles.td}>{categoryNames(a.categories)}</Text>
               </View>
             ))}
         </View>
