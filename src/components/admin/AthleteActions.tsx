@@ -24,7 +24,7 @@ import {
 import { whatsappChamarInscricao } from "@/lib/utils/whatsapp";
 import type { Athlete } from "@/lib/types";
 
-export function AthleteActions({ athlete }: { athlete: Athlete }) {
+export function AthleteActions({ athlete, whatsapp = true }: { athlete: Athlete; whatsapp?: boolean }) {
   const router = useRouter();
   const [rejectOpen, setRejectOpen] = useState(false);
   const [reason, setReason] = useState("");
@@ -32,9 +32,10 @@ export function AthleteActions({ athlete }: { athlete: Athlete }) {
 
   if (athlete.status === "pendente") {
     return (
-      <div className="flex flex-col gap-2">
+      <div className="flex gap-2">
         <ConfirmButton
           variant="default"
+          className="flex-1 px-3"
           title="Aprovar esse atleta?"
           description="O cadastro passa a ficar ativo imediatamente."
           confirmLabel="Aprovar"
@@ -44,13 +45,13 @@ export function AthleteActions({ athlete }: { athlete: Athlete }) {
             router.refresh();
           }}
         >
-          <Check className="size-5" /> Aprovar
+          <Check className="size-5" weight="bold" /> Aprovar
         </ConfirmButton>
 
         <Dialog open={rejectOpen} onOpenChange={setRejectOpen}>
           <DialogTrigger asChild>
-            <Button variant="destructive">
-              <X className="size-5" /> Recusar
+            <Button variant="destructive" className={whatsapp ? "px-3" : "flex-1 px-3"}>
+              <X className="size-5" weight="bold" /> Recusar
             </Button>
           </DialogTrigger>
           <DialogContent>
@@ -80,11 +81,19 @@ export function AthleteActions({ athlete }: { athlete: Athlete }) {
           </DialogContent>
         </Dialog>
 
-        <Button variant="whatsapp" asChild>
-          <a href={whatsappChamarInscricao(athlete.phone, athlete.full_name.split(" ")[0])} target="_blank" rel="noreferrer">
-            <WhatsappLogo className="size-5" /> Chamar no WhatsApp
-          </a>
-        </Button>
+        {whatsapp && (
+          <Button variant="whatsapp" size="icon" asChild>
+            <a
+              href={whatsappChamarInscricao(athlete.phone, athlete.full_name.split(" ")[0])}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={`Chamar ${athlete.full_name.split(" ")[0]} no WhatsApp`}
+              title="Chamar no WhatsApp"
+            >
+              <WhatsappLogo className="size-6" weight="fill" />
+            </a>
+          </Button>
+        )}
       </div>
     );
   }

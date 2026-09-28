@@ -107,72 +107,74 @@ export default async function AtletaDetailPage({ params }: { params: Promise<{ i
         </p>
       )}
 
-      {/* Mensalidade */}
-      <section>
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 className="text-4xl">Mensalidade</h2>
-            <p className="mt-1 text-lg">
-              <span className="font-bold">{formatCurrency(feeAmount)}</span> por mês, vence todo dia{" "}
-              <span className="font-bold">{feeDueDay}</span>
-              {!customFee && <span className="text-muted-foreground"> (padrão do time)</span>}
-            </p>
+      {/* Mensalidade: só quem já é atleta */}
+      {(athlete.status === "ativo" || athlete.status === "inativo") && (
+        <section>
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 className="text-4xl">Mensalidade</h2>
+              <p className="mt-1 text-lg">
+                <span className="font-bold">{formatCurrency(feeAmount)}</span> por mês, vence todo dia{" "}
+                <span className="font-bold">{feeDueDay}</span>
+                {!customFee && <span className="text-muted-foreground"> (padrão do time)</span>}
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Button variant="outline" size="sm" asChild>
+                <Link href={`/admin/atletas/${athlete.id}/editar#mensalidade`}>
+                  <PencilSimple className="size-4" /> Mudar valor e dia
+                </Link>
+              </Button>
+              <AthleteFeeDialog
+                athleteId={athlete.id}
+                athleteName={athlete.full_name}
+                defaultMonth={today.slice(0, 7)}
+                defaultAmount={feeAmount}
+                dueDay={feeDueDay}
+              />
+            </div>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <Button variant="outline" size="sm" asChild>
-              <Link href={`/admin/atletas/${athlete.id}/editar#mensalidade`}>
-                <PencilSimple className="size-4" /> Mudar valor e dia
-              </Link>
-            </Button>
-            <AthleteFeeDialog
-              athleteId={athlete.id}
-              athleteName={athlete.full_name}
-              defaultMonth={today.slice(0, 7)}
-              defaultAmount={feeAmount}
-              dueDay={feeDueDay}
-            />
-          </div>
-        </div>
 
-        {fees.length === 0 ? (
-          <p className="mt-3 text-muted-foreground">
-            Nenhuma mensalidade lançada ainda. Ela aparece aqui quando você gerar o mês em Mensalidades ou lançar por aqui.
-          </p>
-        ) : (
-          <>
+          {fees.length === 0 ? (
             <p className="mt-3 text-muted-foreground">
-              {paidCount} {paidCount === 1 ? "paga" : "pagas"}
-              {openFees.length > 0 && `, ${openFees.length} em aberto`}
-              {overdueCount > 0 && <span className="font-semibold text-destructive"> ({overdueCount} atrasada{overdueCount > 1 ? "s" : ""})</span>}
+              Nenhuma mensalidade lançada ainda. Ela aparece aqui quando você gerar o mês em Mensalidades ou lançar por aqui.
             </p>
-            <ul className="mt-2 divide-y divide-border">
-              {fees.map((fee) => {
-                const overdue = fee.status === "pendente" && fee.due_date < today;
-                const month = MONTH_NAMES[Number(fee.reference_month.slice(5, 7)) - 1];
-                return (
-                  <li key={fee.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
-                    <div className="min-w-0">
-                      <p className="flex flex-wrap items-center gap-2">
-                        <span className="font-heading text-3xl leading-none">
-                          {month} {fee.reference_month.slice(0, 4)}
-                        </span>
-                        <FeeStatusBadge status={fee.status} overdue={overdue} />
-                      </p>
-                      <p className="mt-1 text-sm text-muted-foreground">
-                        {formatCurrency(fee.amount)}
-                        {fee.status === "pago" && fee.paid_at
-                          ? `, pago em ${formatDate(fee.paid_at)}${fee.payment_method ? ` (${METHOD_LABEL[fee.payment_method]})` : ""}`
-                          : `, vence em ${formatDate(fee.due_date)}`}
-                      </p>
-                    </div>
-                    <FeeActions fee={{ ...fee, athletes: athlete }} />
-                  </li>
-                );
-              })}
-            </ul>
-          </>
-        )}
-      </section>
+          ) : (
+            <>
+              <p className="mt-3 text-muted-foreground">
+                {paidCount} {paidCount === 1 ? "paga" : "pagas"}
+                {openFees.length > 0 && `, ${openFees.length} em aberto`}
+                {overdueCount > 0 && <span className="font-semibold text-destructive"> ({overdueCount} atrasada{overdueCount > 1 ? "s" : ""})</span>}
+              </p>
+              <ul className="mt-2 divide-y divide-border">
+                {fees.map((fee) => {
+                  const overdue = fee.status === "pendente" && fee.due_date < today;
+                  const month = MONTH_NAMES[Number(fee.reference_month.slice(5, 7)) - 1];
+                  return (
+                    <li key={fee.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
+                      <div className="min-w-0">
+                        <p className="flex flex-wrap items-center gap-2">
+                          <span className="font-heading text-3xl leading-none">
+                            {month} {fee.reference_month.slice(0, 4)}
+                          </span>
+                          <FeeStatusBadge status={fee.status} overdue={overdue} />
+                        </p>
+                        <p className="mt-1 text-sm text-muted-foreground">
+                          {formatCurrency(fee.amount)}
+                          {fee.status === "pago" && fee.paid_at
+                            ? `, pago em ${formatDate(fee.paid_at)}${fee.payment_method ? ` (${METHOD_LABEL[fee.payment_method]})` : ""}`
+                            : `, vence em ${formatDate(fee.due_date)}`}
+                        </p>
+                      </div>
+                      <FeeActions fee={{ ...fee, athletes: athlete }} />
+                    </li>
+                  );
+                })}
+              </ul>
+            </>
+          )}
+        </section>
+      )}
 
       {/* Frequência */}
       <section>
