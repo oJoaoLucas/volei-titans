@@ -4,6 +4,7 @@ import {
   CalendarCheck,
   CaretRight,
   CheckCircle,
+  HandWaving,
   Tray,
   Warning,
   WhatsappLogo,
@@ -24,7 +25,7 @@ export default async function AdminHomePage() {
   const { received, pending, overdue } = data.feesSummary;
   const overdueTotal = overdue.reduce((sum, f) => sum + Number(f.amount), 0);
   const pendingNotOverdue = Math.max(pending - overdueTotal, 0);
-  const hasAttention = data.pendingCount > 0 || overdue.length > 0 || data.athletesOnAlert.length > 0;
+  const hasAttention = data.pendingCount > 0 || data.newTrialCount > 0 || overdue.length > 0 || data.athletesOnAlert.length > 0;
 
   return (
     <div className="flex flex-col gap-8">
@@ -86,6 +87,22 @@ export default async function AdminHomePage() {
                       {data.pendingCount} {data.pendingCount === 1 ? "inscrição esperando" : "inscrições esperando"}
                     </span>
                     <span className="text-sm text-muted-foreground">Toque para aprovar ou recusar</span>
+                  </span>
+                  <CaretRight className="size-5 text-muted-foreground" weight="bold" />
+                </Link>
+              </li>
+            )}
+            {data.newTrialCount > 0 && (
+              <li>
+                <Link href="/admin/experimentais" className="flex items-center gap-3 py-4">
+                  <span className="flex size-12 items-center justify-center rounded-2xl bg-header text-header-foreground">
+                    <HandWaving className="size-6" weight="fill" />
+                  </span>
+                  <span className="flex-1">
+                    <span className="block text-lg leading-tight font-bold">
+                      {data.newTrialCount} {data.newTrialCount === 1 ? "aula experimental esperando" : "aulas experimentais esperando"}
+                    </span>
+                    <span className="text-sm text-muted-foreground">Toque para chamar e agendar</span>
                   </span>
                   <CaretRight className="size-5 text-muted-foreground" weight="bold" />
                 </Link>

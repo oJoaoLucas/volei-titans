@@ -11,6 +11,11 @@ export function whatsappChamarInscricao(phone: string, firstName: string): strin
   return buildWhatsappLink(phone, message);
 }
 
+export function whatsappExperimental(phone: string, firstName: string): string {
+  const message = `Olá, ${firstName}! Aqui é da equipe do Titans Araras 🏐. Recebemos seu pedido de aula experimental. Vamos combinar o dia e a turma?`;
+  return buildWhatsappLink(phone, message);
+}
+
 export function whatsappCobranca(params: {
   phone: string;
   firstName: string;

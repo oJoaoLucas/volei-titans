@@ -4,6 +4,7 @@ import {
   ClockCounterClockwise,
   DownloadSimple,
   Gear,
+  HandWaving,
   House,
   Stack,
   Tray,
@@ -15,7 +16,8 @@ export const PRIMARY_NAV = [
   { href: "/admin", label: "Início", icon: House, exact: true },
   { href: "/admin/chamada", label: "Chamada", icon: CalendarCheck },
   { href: "/admin/atletas", label: "Atletas", icon: Users },
-  { href: "/admin/inscricoes", label: "Inscrições", icon: Tray, badge: true },
+  { href: "/admin/inscricoes", label: "Inscrições", icon: Tray, badge: "pending" },
+  { href: "/admin/experimentais", label: "Experimental", icon: HandWaving, badge: "trials" },
   { href: "/admin/mensalidades", label: "Mensalidades", icon: Wallet },
   { href: "/admin/relatorios", label: "Relatórios", icon: ChartBar },
 ] as const;

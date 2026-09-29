@@ -1,39 +1,27 @@
 "use client";
 
 import { useActionState, useRef, useState, useTransition } from "react";
+import { CaretDown } from "@phosphor-icons/react/dist/ssr";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { YesNoField } from "@/components/inscricao/YesNoField";
 import { PhotoField } from "@/components/inscricao/PhotoField";
+import { CategoryTiles, Field, FormSection } from "@/components/inscricao/form-parts";
 import { formatCpfInput, formatPhoneInput } from "@/lib/utils/format";
 import { UNIFORM_SIZE_OPTIONS } from "@/lib/validation/athlete";
 import type { Category, Athlete } from "@/lib/types";
 
 export type AthleteActionState = { error: string | null; ok: boolean };
 
-function FormSection({ id, title, hint, children }: { id?: string; title: string; hint?: string; children: React.ReactNode }) {
-  return (
-    <section id={id} className="flex scroll-mt-24 flex-col gap-4">
-      <div>
-        <h2 className="text-4xl">{title}</h2>
-        {hint && <p className="mt-1 text-muted-foreground">{hint}</p>}
-      </div>
-      {children}
-    </section>
-  );
-}
+const TOTAL_STEPS = 3;
 
-function Field({ label, htmlFor, children }: { label: string; htmlFor: string; children: React.ReactNode }) {
-  return (
-    <div className="flex flex-col gap-2">
-      <Label htmlFor={htmlFor}>{label}</Label>
-      {children}
-    </div>
-  );
-}
+const CONSENTS = [
+  { name: "consent_lgpd", text: "Concordo com o uso dos meus dados conforme a LGPD." },
+  { name: "consent_terms", text: "Li e aceito o termo de responsabilidade do Titans Araras." },
+  { name: "consent_image", text: "Autorizo o uso da minha imagem em fotos e vídeos do time." },
+];
 
 export function AthleteForm({
   mode,
@@ -43,6 +31,7 @@ export function AthleteForm({
   athlete,
   photoUrl,
   defaultFee,
+  prefill,
 }: {
   mode: "public" | "admin";
   categories: Category[];
@@ -52,20 +41,81 @@ export function AthleteForm({
   photoUrl?: string | null;
   /** padrão das configurações, mostrado como sugestão nos campos de mensalidade (só admin) */
   defaultFee?: { amount: number; dueDay: number };
+  /** dados iniciais para cadastrar alguém que veio de uma aula experimental (só admin) */
+  prefill?: { full_name?: string; phone?: string; category_ids?: string[] };
 }) {
   const initialState: AthleteActionState = { error: null, ok: false };
   const [state, formAction, isPending] = useActionState(action, initialState);
   const [, startTransition] = useTransition();
   const formRef = useRef<HTMLFormElement>(null);
   const [photoFile, setPhotoFile] = useState<File | null>(null);
-  const [fullName, setFullName] = useState(athlete?.full_name ?? "");
+  const [fullName, setFullName] = useState(athlete?.full_name ?? prefill?.full_name ?? "");
   const [cpf, setCpf] = useState(formatCpfInput(athlete?.cpf ?? ""));
-  const [phone, setPhone] = useState(formatPhoneInput(athlete?.phone ?? ""));
+  const [phone, setPhone] = useState(formatPhoneInput(athlete?.phone ?? prefill?.phone ?? ""));
   const [emergencyPhone, setEmergencyPhone] = useState(formatPhoneInput(athlete?.emergency_phone ?? ""));
+
+  // No link público a ficha é dividida em passos curtos; no painel ela fica numa página só.
+  const isPublic = mode === "public";
+  const [step, setStep] = useState(1);
+  const [stepError, setStepError] = useState<string | null>(null);
+  const step1Ref = useRef<HTMLDivElement>(null);
+  const step2Ref = useRef<HTMLDivElement>(null);
+  const step3Ref = useRef<HTMLDivElement>(null);
+  const stepRefs = [step1Ref, step2Ref, step3Ref];
+
+  /** Confere só os campos do passo. Os checkboxes do Radix são checados na mão (o balão nativo não aparece neles). */
+  function validateStep(n: number, report = true): boolean {
+    const el = stepRefs[n - 1].current;
+    const form = formRef.current;
+    if (!el || !form) return true;
+    const data = new FormData(form);
+    // as turmas aparecem antes dos campos do passo 2, então são conferidas primeiro
+    if (n === 2 && data.getAll("category_ids").length === 0) {
+      if (report) setStepError("Escolha pelo menos uma turma.");
+      return false;
+    }
+    const controls = el.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input, textarea");
+    for (const control of controls) {
+      if (control.getAttribute("aria-hidden") === "true" || control.type === "hidden") continue;
+      if (!control.checkValidity()) {
+        if (report) control.reportValidity();
+        return false;
+      }
+    }
+    if (n === 3 && !(data.get("consent_lgpd") && data.get("consent_terms") && data.get("consent_image"))) {
+      if (report) setStepError("Marque as três autorizações para enviar a inscrição.");
+      return false;
+    }
+    if (report) setStepError(null);
+    return true;
+  }
+
+  function goTo(n: number) {
+    setStep(n);
+    setStepError(null);
+    const top = formRef.current ? formRef.current.getBoundingClientRect().top + window.scrollY - 24 : 0;
+    window.scrollTo({ top, behavior: "smooth" });
+  }
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!formRef.current) return;
+    if (isPublic) {
+      // Enter num campo avança o passo em vez de tentar enviar
+      if (step < TOTAL_STEPS) {
+        if (validateStep(step)) goTo(step + 1);
+        return;
+      }
+      for (const n of [1, 2, 3]) {
+        if (!validateStep(n, n === step)) {
+          if (n !== step) {
+            goTo(n);
+            requestAnimationFrame(() => validateStep(n));
+          }
+          return;
+        }
+      }
+    }
     const formData = new FormData(formRef.current);
     if (photoFile) {
       formData.set("photo", photoFile, "foto.webp");
@@ -77,97 +127,100 @@ export function AthleteForm({
     });
   }
 
-  return (
-    <form ref={formRef} onSubmit={handleSubmit} className="flex flex-col gap-10">
-      {/* honeypot: invisível para pessoas, robôs costumam preencher todo campo */}
-      {mode === "public" && (
-        <div aria-hidden="true" className="absolute -left-[9999px]" tabIndex={-1}>
-          <label>
-            Deixe em branco
-            <input type="text" name="website" tabIndex={-1} autoComplete="off" />
-          </label>
-        </div>
-      )}
+  const photoField = <PhotoField athleteName={fullName} initialPreviewUrl={photoUrl} onFileChange={setPhotoFile} />;
 
-      <FormSection title="Seus dados">
-        <PhotoField athleteName={fullName} initialPreviewUrl={photoUrl} onFileChange={setPhotoFile} />
+  // e-mail, profissão e uniforme são opcionais: no link público ficam recolhidos
+  const optionalFields = (
+    <>
+      <Field label="E-mail (opcional)" htmlFor="email">
+        <Input id="email" name="email" type="email" defaultValue={athlete?.email ?? ""} />
+      </Field>
+      <Field label="Profissão (opcional)" htmlFor="profession">
+        <Input id="profession" name="profession" defaultValue={athlete?.profession ?? ""} />
+      </Field>
+      <Field label="Tamanho de uniforme (opcional)" htmlFor="uniform_size">
+        <Select name="uniform_size" defaultValue={athlete?.uniform_size ?? undefined}>
+          <SelectTrigger id="uniform_size" className="w-full">
+            <SelectValue placeholder="Escolha o tamanho" />
+          </SelectTrigger>
+          <SelectContent>
+            {UNIFORM_SIZE_OPTIONS.map((size) => (
+              <SelectItem key={size} value={size}>
+                {size}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </Field>
+    </>
+  );
 
-        <Field label="Nome completo" htmlFor="full_name">
+  const stepOne = (
+    <FormSection title="Seus dados">
+      {!isPublic && photoField}
+
+      <Field label="Nome completo" htmlFor="full_name">
+        <Input
+          id="full_name"
+          name="full_name"
+          required
+          value={fullName}
+          onChange={(e) => setFullName(e.target.value)}
+          autoComplete="name"
+        />
+      </Field>
+
+      <div className="grid gap-4 md:grid-cols-2">
+        <Field label="Data de nascimento" htmlFor="birth_date">
+          <Input id="birth_date" name="birth_date" type="date" required defaultValue={athlete?.birth_date} />
+        </Field>
+        <Field label="CPF" htmlFor="cpf">
           <Input
-            id="full_name"
-            name="full_name"
+            id="cpf"
+            name="cpf"
             required
-            value={fullName}
-            onChange={(e) => setFullName(e.target.value)}
-            autoComplete="name"
+            inputMode="numeric"
+            placeholder="000.000.000-00"
+            value={cpf}
+            onChange={(e) => setCpf(formatCpfInput(e.target.value))}
           />
         </Field>
+        <Field label="Telefone (WhatsApp)" htmlFor="phone">
+          <Input
+            id="phone"
+            name="phone"
+            required
+            inputMode="numeric"
+            placeholder="(19) 99999-9999"
+            value={phone}
+            onChange={(e) => setPhone(formatPhoneInput(e.target.value))}
+          />
+        </Field>
+        {!isPublic && optionalFields}
+      </div>
 
-        <div className="grid gap-4 md:grid-cols-2">
-          <Field label="Data de nascimento" htmlFor="birth_date">
-            <Input id="birth_date" name="birth_date" type="date" required defaultValue={athlete?.birth_date} />
-          </Field>
-          <Field label="CPF" htmlFor="cpf">
-            <Input
-              id="cpf"
-              name="cpf"
-              required
-              inputMode="numeric"
-              placeholder="000.000.000-00"
-              value={cpf}
-              onChange={(e) => setCpf(formatCpfInput(e.target.value))}
-            />
-          </Field>
-          <Field label="Telefone (WhatsApp)" htmlFor="phone">
-            <Input
-              id="phone"
-              name="phone"
-              required
-              inputMode="numeric"
-              placeholder="(19) 99999-9999"
-              value={phone}
-              onChange={(e) => setPhone(formatPhoneInput(e.target.value))}
-            />
-          </Field>
-          <Field label="E-mail (opcional)" htmlFor="email">
-            <Input id="email" name="email" type="email" defaultValue={athlete?.email ?? ""} />
-          </Field>
-          <Field label="Profissão (opcional)" htmlFor="profession">
-            <Input id="profession" name="profession" defaultValue={athlete?.profession ?? ""} />
-          </Field>
-          <Field label="Tamanho de uniforme (opcional)" htmlFor="uniform_size">
-            <Select name="uniform_size" defaultValue={athlete?.uniform_size ?? undefined}>
-              <SelectTrigger id="uniform_size" className="w-full">
-                <SelectValue placeholder="Escolha o tamanho" />
-              </SelectTrigger>
-              <SelectContent>
-                {UNIFORM_SIZE_OPTIONS.map((size) => (
-                  <SelectItem key={size} value={size}>
-                    {size}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </Field>
-        </div>
-      </FormSection>
+      {isPublic && (
+        <details className="group rounded-2xl border border-border">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 font-semibold [&::-webkit-details-marker]:hidden">
+            Foto e mais dados (opcional)
+            <CaretDown className="size-5 text-muted-foreground transition-transform group-open:rotate-180" />
+          </summary>
+          <div className="flex flex-col gap-4 px-4 pt-1 pb-4">
+            {photoField}
+            <div className="grid gap-4 md:grid-cols-2">{optionalFields}</div>
+          </div>
+        </details>
+      )}
+    </FormSection>
+  );
 
+  const stepTwo = (
+    <>
       <FormSection title="Turmas" hint="Marque todas em que você treina. Pode ser mais de uma.">
-        <div className="grid gap-2.5 md:grid-cols-2">
-          {categories.map((c) => (
-            <label
-              key={c.id}
-              className="flex min-h-14 cursor-pointer items-center gap-3 rounded-2xl border-2 border-input px-4 py-3 transition-colors has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-primary/10"
-            >
-              <Checkbox
-                name="category_ids"
-                value={c.id}
-                defaultChecked={athlete?.categories.some((ac) => ac.id === c.id)}
-              />
-              <span className="text-base leading-tight font-semibold">{c.name}</span>
-            </label>
-          ))}
-        </div>
+        <CategoryTiles
+          categories={categories}
+          defaultIds={athlete ? athlete.categories.map((c) => c.id) : (prefill?.category_ids ?? [])}
+        />
       </FormSection>
 
       <FormSection title="Em caso de emergência">
@@ -188,7 +241,11 @@ export function AthleteForm({
           </Field>
         </div>
       </FormSection>
+    </>
+  );
 
+  const stepThree = (
+    <>
       <FormSection title="Saúde">
         <YesNoField
           name="continuous_med"
@@ -245,35 +302,112 @@ export function AthleteForm({
         </FormSection>
       )}
 
-      {mode === "public" && (
+      {isPublic && (
         <FormSection title="Autorizações">
-          <div className="flex flex-col gap-3">
-            {[
-              { name: "consent_lgpd", text: "Concordo com o uso dos meus dados conforme a LGPD." },
-              { name: "consent_terms", text: "Li e aceito o termo de responsabilidade do Titans Araras." },
-              { name: "consent_image", text: "Autorizo o uso da minha imagem em fotos e vídeos do time." },
-            ].map((c) => (
-              <label
-                key={c.name}
-                className="flex min-h-14 cursor-pointer items-center gap-3 rounded-2xl border-2 border-input px-4 py-3 has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-primary/10"
-              >
-                <Checkbox name={c.name} required />
+          <div className="divide-y divide-border">
+            {CONSENTS.map((c) => (
+              <label key={c.name} className="flex cursor-pointer items-start gap-3 py-3.5">
+                <Checkbox name={c.name} required className="mt-0.5" />
                 <span className="leading-snug">{c.text}</span>
               </label>
             ))}
           </div>
         </FormSection>
       )}
+    </>
+  );
 
-      {state.error && (
+  return (
+    <form
+      ref={formRef}
+      onSubmit={handleSubmit}
+      noValidate={isPublic}
+      className={isPublic ? "flex flex-col gap-8" : "flex flex-col gap-10"}
+    >
+      {/* honeypot: invisível para pessoas, robôs costumam preencher todo campo */}
+      {isPublic && (
+        <div aria-hidden="true" className="absolute -left-[9999px]" tabIndex={-1}>
+          <label>
+            Deixe em branco
+            <input type="text" name="website" tabIndex={-1} autoComplete="off" />
+          </label>
+        </div>
+      )}
+
+      {isPublic ? (
+        <>
+          <div>
+            <p className="font-semibold">
+              Passo {step} de {TOTAL_STEPS}
+            </p>
+            <div
+              className="mt-2 h-1.5 overflow-hidden rounded-full bg-secondary"
+              role="progressbar"
+              aria-valuemin={1}
+              aria-valuemax={TOTAL_STEPS}
+              aria-valuenow={step}
+              aria-label="Progresso da inscrição"
+            >
+              <div
+                className="h-full rounded-full bg-gold transition-[width] duration-300 motion-reduce:transition-none"
+                style={{ width: `${(step / TOTAL_STEPS) * 100}%` }}
+              />
+            </div>
+          </div>
+
+          <div ref={step1Ref} hidden={step !== 1} className="flex flex-col gap-10">
+            {stepOne}
+          </div>
+          <div ref={step2Ref} hidden={step !== 2} className="flex flex-col gap-10">
+            {stepTwo}
+          </div>
+          <div ref={step3Ref} hidden={step !== 3} className="flex flex-col gap-10">
+            {stepThree}
+          </div>
+        </>
+      ) : (
+        <>
+          {stepOne}
+          {stepTwo}
+          {stepThree}
+        </>
+      )}
+
+      {(stepError || state.error) && (
         <p role="alert" className="rounded-2xl bg-destructive/10 px-4 py-3 text-base font-semibold text-destructive">
-          {state.error}
+          {stepError ?? state.error}
         </p>
       )}
 
-      <Button type="submit" size="lg" variant={mode === "public" ? "gold" : "default"} className="w-full" disabled={isPending}>
-        {isPending ? "Enviando..." : submitLabel}
-      </Button>
+      {isPublic ? (
+        <div className="flex gap-3">
+          {step > 1 && (
+            <Button type="button" variant="outline" size="lg" onClick={() => goTo(step - 1)}>
+              Voltar
+            </Button>
+          )}
+          {step < TOTAL_STEPS ? (
+            <Button
+              type="button"
+              size="lg"
+              className="flex-1"
+              onClick={() => {
+                if (validateStep(step)) goTo(step + 1);
+              }}
+            >
+              Continuar
+            </Button>
+          ) : (
+            <Button type="submit" size="lg" variant="gold" className="flex-1" disabled={isPending}>
+              {isPending ? "Enviando..." : submitLabel}
+            </Button>
+          )}
+        </div>
+      ) : (
+        <Button type="submit" size="lg" className="w-full" disabled={isPending}>
+          {isPending ? "Enviando..." : submitLabel}
+        </Button>
+      )}
     </form>
   );
 }

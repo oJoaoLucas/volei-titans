@@ -17,7 +17,7 @@ export function LiveRefresh({
   announceSignups = false,
 }: {
   topic: "admin-changes" | "public-changes";
-  /** mostra um aviso quando chega uma inscrição nova (só no painel) */
+  /** mostra um aviso quando chega inscrição ou pedido de aula experimental (só no painel) */
   announceSignups?: boolean;
 }) {
   const router = useRouter();
@@ -43,6 +43,11 @@ export function LiveRefresh({
         if (announceSignups && change.table === "athletes" && change.op === "INSERT" && change.status === "pendente") {
           toast("Nova inscrição recebida!", {
             action: { label: "Ver", onClick: () => router.push("/admin/inscricoes") },
+          });
+        }
+        if (announceSignups && change.table === "trial_requests" && change.op === "INSERT") {
+          toast("Nova aula experimental pedida!", {
+            action: { label: "Ver", onClick: () => router.push("/admin/experimentais") },
           });
         }
         refreshSoon();

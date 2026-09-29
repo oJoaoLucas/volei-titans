@@ -92,3 +92,18 @@ export type AuditLogEntry = {
   entity_id: string | null;
   created_at: string;
 };
+
+export type TrialStatus = "novo" | "agendada" | "compareceu" | "desistiu";
+
+/** Pedido de aula experimental feito pelo link público. */
+export type TrialRequest = {
+  id: string;
+  full_name: string;
+  phone: string;
+  category_ids: string[];
+  status: TrialStatus;
+  scheduled_date: string | null;
+  admin_note: string | null;
+  consent_contact_at: string;
+  created_at: string;
+};

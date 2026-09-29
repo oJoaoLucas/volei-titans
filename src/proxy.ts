@@ -4,6 +4,13 @@ import { jwtVerify } from "jose";
 
 const COOKIE_NAME = "titans_session";
 
+// Endereços do domínio próprio. Cada subdomínio abre só a sua parte do sistema; o domínio raiz
+// (voleititansararas.com.br) fica reservado para a landing page e hoje só redireciona para a
+// inscrição, direto na configuração de domínios da Vercel (não passa por aqui).
+const ROOT_DOMAIN = "voleititansararas.com.br";
+const SIGNUP_HOST = `inscricao.${ROOT_DOMAIN}`;
+const PANEL_HOST = `painel.${ROOT_DOMAIN}`;
+
 async function hasValidSession(request: NextRequest): Promise<boolean> {
   const token = request.cookies.get(COOKIE_NAME)?.value;
   if (!token) return false;
@@ -18,13 +25,40 @@ async function hasValidSession(request: NextRequest): Promise<boolean> {
 }
 
 /**
- * Checagem otimista de sessão para tudo em /admin/**. Cada server action
- * também valida a sessão de novo no servidor (ver requireSession em
- * src/lib/auth/session.ts) — o proxy só evita renderizar a tela pra quem
- * não está logado, ele não é a única barreira de segurança.
+ * 1) Roteamento por endereço: `inscricao.` mostra a ficha na raiz e manda /admin para o painel;
+ *    `painel.` abre direto o painel e manda /inscricao para a ficha. Em qualquer outro endereço
+ *    (localhost, *.vercel.app) tudo continua acessível como antes.
+ * 2) Checagem otimista de sessão para tudo em /admin/**. Cada server action também valida a
+ *    sessão de novo no servidor (ver requireSession em src/lib/auth/session.ts): o proxy só evita
+ *    renderizar a tela pra quem não está logado, ele não é a única barreira de segurança.
  */
 export async function proxy(request: NextRequest) {
-  const { pathname } = request.nextUrl;
+  const { pathname, search } = request.nextUrl;
+  const host = (request.headers.get("host") ?? "").toLowerCase().split(":")[0];
+
+  if (host === SIGNUP_HOST) {
+    if (pathname.startsWith("/admin")) {
+      return NextResponse.redirect(new URL(`${pathname}${search}`, `https://${PANEL_HOST}`));
+    }
+    if (pathname === "/") {
+      return NextResponse.rewrite(new URL(`/inscricao${search}`, request.url));
+    }
+    return NextResponse.next();
+  }
+
+  if (host === PANEL_HOST) {
+    if (pathname.startsWith("/inscricao")) {
+      return NextResponse.redirect(new URL(`${pathname}${search}`, `https://${SIGNUP_HOST}`));
+    }
+    if (pathname === "/") {
+      return NextResponse.redirect(new URL("/admin", request.url));
+    }
+  }
+
+  if (!pathname.startsWith("/admin")) {
+    return NextResponse.next();
+  }
+
   const isLoginPage = pathname === "/admin/entrar";
   const loggedIn = await hasValidSession(request);
 
@@ -44,5 +78,6 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*"],
+  // tudo, menos arquivos estáticos (o roteamento por endereço vale para qualquer página)
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|robots.txt|icons/|logo-titans.png).*)"],
 };

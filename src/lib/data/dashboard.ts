@@ -2,6 +2,7 @@ import "server-only";
 import { countPendingAthletes, listBirthdaysInMonth, listActiveAthletesByCategory } from "@/lib/data/athletes";
 import { countConsecutiveAbsences, listTrainingsWithCounts } from "@/lib/data/trainings";
 import { listCategories } from "@/lib/data/categories";
+import { countNewTrialRequests } from "@/lib/data/trials";
 import { getFeesSummaryForMonth } from "@/lib/data/fees";
 import { getMonthlyAttendanceReport } from "@/lib/data/attendance-report";
 import { todayInSaoPaulo } from "@/lib/utils/format";
@@ -13,9 +14,10 @@ export async function getDashboardData() {
   const day = Number(today.slice(8, 10));
   const weekday = new Date(`${today}T12:00:00Z`).getUTCDay();
 
-  const [categories, pendingCount, feesSummary, birthdays, activeAthletes, todayTrainings] = await Promise.all([
+  const [categories, pendingCount, newTrialCount, feesSummary, birthdays, activeAthletes, todayTrainings] = await Promise.all([
     listCategories({ onlyActive: true }),
     countPendingAthletes(),
+    countNewTrialRequests(),
     getFeesSummaryForMonth(yyyyMm),
     listBirthdaysInMonth(month),
     listActiveAthletesByCategory(null),
@@ -62,6 +64,7 @@ export async function getDashboardData() {
     todayCategories,
     doneToday,
     pendingCount,
+    newTrialCount,
     feesSummary,
     perCategory,
     avgAttendancePct,

@@ -20,7 +20,9 @@ function isActive(pathname: string, href: string, exact?: boolean) {
   return exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export function AdminHeader({ pendingCount }: { pendingCount: number }) {
+export type NavCounts = { pending: number; trials: number };
+
+export function AdminHeader({ counts }: { counts: NavCounts }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
@@ -53,9 +55,9 @@ export function AdminHeader({ pendingCount }: { pendingCount: number }) {
               >
                 <Icon className="size-5" weight={active ? "fill" : "regular"} />
                 {item.label}
-                {"badge" in item && item.badge && pendingCount > 0 && (
+                {"badge" in item && counts[item.badge] > 0 && (
                   <span className="rounded-full bg-gold px-1.5 text-xs font-bold text-gold-foreground">
-                    {pendingCount}
+                    {counts[item.badge]}
                   </span>
                 )}
               </Link>
@@ -131,9 +133,9 @@ export function AdminHeader({ pendingCount }: { pendingCount: number }) {
                     >
                       <Icon className="size-7" weight={active ? "fill" : "duotone"} />
                       <span className="flex-1">{item.label}</span>
-                      {"badge" in item && item.badge && pendingCount > 0 && (
+                      {"badge" in item && counts[item.badge] > 0 && (
                         <span className="rounded-full bg-gold px-2.5 py-0.5 text-sm font-bold text-gold-foreground">
-                          {pendingCount}
+                          {counts[item.badge]}
                         </span>
                       )}
                     </Link>

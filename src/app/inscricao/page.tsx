@@ -1,12 +1,11 @@
-import { ArrowDown, CalendarBlank, CheckCircle, LockKey } from "@phosphor-icons/react/dist/ssr";
+import { CalendarBlank, CaretDown, CheckCircle, LockKey } from "@phosphor-icons/react/dist/ssr";
 import { Logo } from "@/components/brand/Logo";
-import { AthleteForm } from "@/components/inscricao/AthleteForm";
-import { Button } from "@/components/ui/button";
+import { SignupChooser } from "@/components/inscricao/SignupChooser";
 import { LiveRefresh } from "@/components/realtime/LiveRefresh";
 import { listCategories } from "@/lib/data/categories";
 import { WEEKDAY_NAMES } from "@/lib/utils/format";
 import type { Category } from "@/lib/types";
-import { publicSignupAction } from "./actions";
+import { publicSignupAction, publicTrialAction } from "./actions";
 
 export const metadata = {
   title: "Inscrição no Titans Araras",
@@ -23,13 +22,24 @@ function scheduleLabel(c: Category): string {
   return c.training_time ? `${list}, ${c.training_time.slice(0, 5)}` : list;
 }
 
-const STEPS = [
-  "Preencha a ficha ao lado com os seus dados.",
-  "A comissão técnica confere e confirma o seu cadastro.",
-  "Depois da confirmação, entramos em contato com você.",
-];
+function TurmasList({ categories }: { categories: Category[] }) {
+  return (
+    <ul className="divide-y divide-border">
+      {categories.map((c) => (
+        <li key={c.id} className="flex items-baseline justify-between gap-4 py-3">
+          <span className="font-semibold">{c.name}</span>
+          <span className="text-right text-muted-foreground">{scheduleLabel(c)}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 const FAQ = [
+  {
+    q: "Como funciona a aula experimental?",
+    a: "Você deixa seu nome e WhatsApp e a equipe entra em contato para combinar o dia e a turma.",
+  },
   {
     q: "Posso entrar em mais de uma turma?",
     a: "Pode. Na ficha, marque todas as turmas em que você quer treinar.",
@@ -44,71 +54,51 @@ const FAQ = [
   },
 ];
 
-export default async function InscricaoPage() {
+export default async function InscricaoPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
+  const params = await searchParams;
   const categories = await listCategories({ onlyActive: true });
+  const initialMode = params.tipo === "experimental" ? "experimental" : "inscricao";
 
   return (
     <div className="dark min-h-dvh bg-background text-foreground">
       <LiveRefresh topic="public-changes" />
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-6 lg:grid-cols-[24rem_minmax(0,1fr)] lg:gap-16 lg:px-8 lg:py-12">
-        {/* Apresentação: no desktop fica fixa ao lado da ficha */}
+      <div className="mx-auto grid max-w-6xl gap-6 px-4 py-4 lg:grid-cols-[24rem_minmax(0,1fr)] lg:gap-16 lg:px-8 lg:py-12">
+        {/* Apresentação: no celular é uma faixa enxuta; no computador fica fixa ao lado da ficha */}
         <aside className="flex flex-col gap-8 lg:sticky lg:top-12 lg:self-start">
-          <section className="relative overflow-hidden rounded-3xl bg-header px-6 pt-8 pb-7 text-header-foreground animate-in fade-in slide-in-from-bottom-2 duration-700 motion-reduce:animate-none">
+          <section className="relative overflow-hidden rounded-3xl bg-header px-5 py-5 text-header-foreground animate-in fade-in slide-in-from-bottom-2 duration-700 motion-reduce:animate-none lg:px-6 lg:pt-8 lg:pb-7">
             <div className="pointer-events-none absolute -top-24 -right-24 size-72 rounded-full bg-primary/50 blur-3xl" />
-            <Logo size={132} className="relative drop-shadow-xl" />
-            <h1 className="relative mt-5 text-7xl leading-[0.9] sm:text-8xl">
-              Entre pro
-              <br />
-              time
-            </h1>
-            <p className="relative mt-3 max-w-[30ch] text-lg text-header-foreground/85">
-              Ficha de inscrição do Titans Araras, time de vôlei amador.
-            </p>
-            <Button asChild variant="gold" size="lg" className="relative mt-6 w-full lg:hidden">
-              <a href="#ficha">
-                Preencher a ficha <ArrowDown className="size-5" weight="bold" />
-              </a>
-            </Button>
+            <div className="relative flex items-center gap-4 lg:block">
+              <Logo size={132} className="h-auto w-[72px] drop-shadow-xl lg:w-[132px]" />
+              <h1 className="text-5xl leading-[0.92] lg:mt-5 lg:text-8xl">
+                Entre pro <br className="hidden lg:block" />
+                time
+              </h1>
+            </div>
           </section>
 
           {categories.length > 0 && (
-            <section>
+            <section className="hidden lg:block">
               <h2 className="flex items-center gap-2 text-4xl">
                 <CalendarBlank className="size-7 text-gold" weight="fill" /> Turmas e horários
               </h2>
-              <ul className="mt-2 divide-y divide-border">
-                {categories.map((c) => (
-                  <li key={c.id} className="flex items-baseline justify-between gap-4 py-3">
-                    <span className="font-semibold">{c.name}</span>
-                    <span className="text-right text-muted-foreground">{scheduleLabel(c)}</span>
-                  </li>
-                ))}
-              </ul>
+              <div className="mt-2">
+                <TurmasList categories={categories} />
+              </div>
             </section>
           )}
-
-          <section>
-            <h2 className="text-4xl">Como funciona</h2>
-            <ol className="mt-3 flex flex-col gap-3">
-              {STEPS.map((step, i) => (
-                <li key={step} className="flex items-start gap-3">
-                  <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-gold font-heading text-2xl leading-none text-gold-foreground">
-                    {i + 1}
-                  </span>
-                  <span className="pt-1 leading-snug">{step}</span>
-                </li>
-              ))}
-            </ol>
-          </section>
         </aside>
 
         {/* Ficha */}
         <main id="ficha" className="scroll-mt-6 min-w-0">
-          <AthleteForm
-            mode="public"
+          <SignupChooser
             categories={categories}
-            action={publicSignupAction}
-            submitLabel="Enviar inscrição"
+            initialMode={initialMode}
+            signupAction={publicSignupAction}
+            trialAction={publicTrialAction}
           />
 
           <p className="mt-6 flex items-start gap-2 text-sm text-muted-foreground">
@@ -116,8 +106,23 @@ export default async function InscricaoPage() {
             Seus dados ficam guardados com a comissão técnica e não aparecem para outros atletas.
           </p>
 
-          <section className="mt-12">
-            <h2 className="text-4xl">Dúvidas</h2>
+          {/* no celular as turmas ficam recolhidas aqui embaixo (os nomes já aparecem no formulário) */}
+          {categories.length > 0 && (
+            <details className="group mt-10 border-y border-border lg:hidden">
+              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 text-lg font-semibold [&::-webkit-details-marker]:hidden">
+                <span className="flex items-center gap-2">
+                  <CalendarBlank className="size-6 text-gold" weight="fill" /> Turmas e horários
+                </span>
+                <CaretDown className="size-5 text-muted-foreground transition-transform group-open:rotate-180" />
+              </summary>
+              <div className="pb-2">
+                <TurmasList categories={categories} />
+              </div>
+            </details>
+          )}
+
+          <section className="mt-10 lg:mt-12">
+            <h2 className="text-3xl md:text-4xl">Dúvidas</h2>
             <div className="mt-2 divide-y divide-border">
               {FAQ.map((item) => (
                 <details key={item.q} className="group py-4">

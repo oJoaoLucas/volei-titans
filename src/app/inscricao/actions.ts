@@ -6,6 +6,9 @@ import { createAthlete, findAthleteByCpf, updateAthletePhoto } from "@/lib/data/
 import { uploadAthletePhoto } from "@/lib/storage/photos";
 import { checkRateLimit, getClientIp, registerAttempt } from "@/lib/auth/rate-limit";
 import { logAction } from "@/lib/data/audit";
+import { listCategories } from "@/lib/data/categories";
+import { createTrialRequest, findOpenTrialRequestByPhone } from "@/lib/data/trials";
+import { parseTrialFormData, trialFormSchema } from "@/lib/validation/trial";
 import type { AthleteActionState } from "@/components/inscricao/AthleteForm";
 
 const MAX_ATTEMPTS = 8;
@@ -64,4 +67,52 @@ export async function publicSignupAction(
   });
 
   redirect("/inscricao/recebido");
+}
+
+/** Pedido de aula experimental: guarda nome, WhatsApp e turmas e a equipe chama depois. */
+export async function publicTrialAction(
+  _prev: AthleteActionState,
+  formData: FormData
+): Promise<AthleteActionState> {
+  // honeypot: campo invisível que só um robô preencheria
+  if (String(formData.get("website") ?? "").trim().length > 0) {
+    redirect("/inscricao/experimental/recebido");
+  }
+
+  const ip = await getClientIp();
+  const rateLimit = await checkRateLimit("signup_attempts", ip, {
+    maxAttempts: MAX_ATTEMPTS,
+    windowMinutes: WINDOW_MINUTES,
+  });
+  if (rateLimit.blocked) {
+    return {
+      error: `Muitos envios daqui. Aguarde ${rateLimit.retryAfterMinutes} minutos e tente de novo.`,
+      ok: false,
+    };
+  }
+  await registerAttempt("signup_attempts", ip);
+
+  const parsed = trialFormSchema.safeParse(parseTrialFormData(formData));
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message ?? "Confira os dados do formulário.", ok: false };
+  }
+
+  // toque duplo no botão ou reenvio: se já tem pedido aberto com esse WhatsApp, não duplica
+  const existing = await findOpenTrialRequestByPhone(parsed.data.phone);
+  if (!existing) {
+    const activeIds = new Set((await listCategories({ onlyActive: true })).map((c) => c.id));
+    const trial = await createTrialRequest({
+      full_name: parsed.data.full_name,
+      phone: parsed.data.phone,
+      category_ids: parsed.data.category_ids.filter((id) => activeIds.has(id)),
+    });
+    await logAction({
+      actorName: "inscrição pública",
+      action: "pedido_experimental",
+      entity: "trial_requests",
+      entityId: trial.id,
+    });
+  }
+
+  redirect("/inscricao/experimental/recebido");
 }
