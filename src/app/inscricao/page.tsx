@@ -103,7 +103,17 @@ export default async function InscricaoPage({
 
           <p className="mt-6 flex items-start gap-2 text-sm text-muted-foreground">
             <LockKey className="mt-0.5 size-4 shrink-0" weight="fill" />
-            Seus dados ficam guardados com a comissão técnica e não aparecem para outros atletas.
+            <span>
+              Seus dados ficam guardados com a comissão técnica e não aparecem para outros atletas. Veja os{" "}
+              <a href="/termos" className="font-semibold text-foreground underline">
+                Termos de uso
+              </a>{" "}
+              e a{" "}
+              <a href="/privacidade" className="font-semibold text-foreground underline">
+                Política de privacidade
+              </a>
+              .
+            </span>
           </p>
 
           {/* no celular as turmas ficam recolhidas aqui embaixo (os nomes já aparecem no formulário) */}

@@ -1,0 +1,91 @@
+import { LegalPage, LegalSection } from "@/components/legal/LegalPage";
+
+export const metadata = {
+  title: "Política de privacidade do Titans Araras",
+  alternates: { canonical: "/privacidade" },
+};
+
+export default function PrivacidadePage() {
+  return (
+    <LegalPage
+      title="Política de privacidade"
+      intro="Que dados o Titans Araras guarda, para quê, quem vê e como você pode pedir para corrigir ou apagar."
+    >
+      <LegalSection title="Quem cuida dos seus dados">
+        <p>
+          A Associação Esportiva Titans Araras, por meio da sua comissão técnica, decide como os dados são usados e responde
+          por eles, conforme a Lei Geral de Proteção de Dados (LGPD).
+        </p>
+      </LegalSection>
+
+      <LegalSection title="Que dados guardamos">
+        <ul className="list-disc space-y-1.5 pl-5">
+          <li>Na inscrição: nome, data de nascimento, CPF, telefone e, se você quiser, e-mail, profissão, tamanho de uniforme e foto.</li>
+          <li>Contato de emergência: nome, telefone e parentesco.</li>
+          <li>Saúde: se toma medicamento contínuo, se tem alergia a remédio e se tem alguma doença, com o que você descrever.</li>
+          <li>Menores de 18 anos: nome, CPF, RG e telefone do pai, mãe ou responsável.</li>
+          <li>No dia a dia do time: turmas, presença nos treinos e mensalidades.</li>
+          <li>Na aula experimental: nome, WhatsApp e turma de interesse.</li>
+        </ul>
+      </LegalSection>
+
+      <LegalSection title="Para que usamos">
+        <p>
+          Para fazer seu cadastro, montar as turmas e chamadas, controlar mensalidades, falar com você pelo WhatsApp e,
+          principalmente, saber como agir e quem chamar se você passar mal ou se machucar durante os treinos.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="Base legal">
+        <p>
+          Tratamos seus dados com o seu consentimento, dado ao marcar as autorizações da ficha. Os dados de saúde são dados
+          sensíveis e também dependem desse consentimento específico. No caso de menores, quem consente é o responsável legal.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="Quem vê seus dados">
+        <p>
+          Só a comissão técnica, com acesso protegido por senha. Outros atletas não veem seus dados. Não vendemos nem
+          compartilhamos seus dados para fins comerciais ou de publicidade.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="Onde ficam guardados">
+        <p>
+          Os dados ficam em serviços de infraestrutura que usamos para o site funcionar: o Supabase (banco de dados e
+          armazenamento das fotos, que ficam privadas) e a Vercel (hospedagem do site). Eles tratam os dados apenas para
+          nos prestar esse serviço.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="Segurança">
+        <p>
+          A comunicação com o site é criptografada (HTTPS), o acesso ao banco de dados é bloqueado para o público, as fotos só
+          abrem por links temporários e a área de gestão exige senha. Nenhum sistema é totalmente livre de riscos, mas
+          cuidamos para reduzir esses riscos.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="Por quanto tempo">
+        <p>
+          Guardamos seus dados enquanto forem necessários para as atividades do time, ou até você pedir para apagá-los,
+          respeitando obrigações legais que possam exigir guardar algum registro por mais tempo.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="Seus direitos">
+        <p>
+          Você pode pedir à comissão técnica, a qualquer momento: confirmar se guardamos dados seus, ver uma cópia, corrigir o
+          que estiver errado, apagar seus dados, tirar seu consentimento e saber com quem eles são compartilhados. Para isso,
+          fale com a comissão pelo mesmo WhatsApp usado no contato com o time.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="Mudanças">
+        <p>
+          Esta política pode ser atualizada. A versão em vigor e a data da última atualização aparecem no topo desta página.
+        </p>
+      </LegalSection>
+    </LegalPage>
+  );
+}

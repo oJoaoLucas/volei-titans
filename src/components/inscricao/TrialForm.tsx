@@ -74,7 +74,13 @@ export function TrialForm({
 
       <label className="flex cursor-pointer items-start gap-3 border-y border-border py-3.5">
         <Checkbox name="consent_contact" required className="mt-0.5" />
-        <span className="leading-snug">Autorizo a equipe do Titans Araras a entrar em contato comigo pelo WhatsApp.</span>
+        <span className="leading-snug">
+          Autorizo a equipe do Titans Araras a entrar em contato comigo pelo WhatsApp e concordo com a{" "}
+          <a href="/privacidade" target="_blank" rel="noreferrer" className="font-semibold text-gold underline">
+            Política de privacidade
+          </a>
+          .
+        </span>
       </label>
 
       {state.error && (

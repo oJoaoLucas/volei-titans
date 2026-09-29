@@ -19,7 +19,7 @@ export type AthleteActionState = { error: string | null; ok: boolean };
 const TOTAL_STEPS = 3;
 
 const CONSENTS = [
-  { name: "consent_lgpd", text: "Concordo com o uso dos meus dados conforme a LGPD." },
+  { name: "consent_lgpd", text: "Concordo com o uso dos meus dados conforme a LGPD e a Política de privacidade." },
   { name: "consent_terms", text: "Li e aceito o termo de responsabilidade acima e assumo os riscos da prática esportiva." },
   { name: "consent_image", text: "Autorizo o uso da minha imagem em fotos e vídeos do time." },
 ];
@@ -385,6 +385,15 @@ export function AthleteForm({
                 </p>
               ))}
             </div>
+            <p className="mt-3 text-sm">
+              <a href="/termos" target="_blank" rel="noreferrer" className="font-semibold text-gold underline">
+                Termos de uso
+              </a>
+              {" · "}
+              <a href="/privacidade" target="_blank" rel="noreferrer" className="font-semibold text-gold underline">
+                Política de privacidade
+              </a>
+            </p>
           </div>
           <div className="divide-y divide-border">
             {isAdult && (
