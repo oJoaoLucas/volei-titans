@@ -4,7 +4,6 @@ import { SignupChooser } from "@/components/inscricao/SignupChooser";
 import { LiveRefresh } from "@/components/realtime/LiveRefresh";
 import { listCategories } from "@/lib/data/categories";
 import { CONTACT_EMAIL } from "@/lib/contact";
-import { WEEKDAY_NAMES } from "@/lib/utils/format";
 import type { Category } from "@/lib/types";
 import { publicSignupAction, publicTrialAction } from "./actions";
 
@@ -16,20 +15,12 @@ export const metadata = {
 // as turmas mudam no banco, então a página não pode ser fixada no build
 export const dynamic = "force-dynamic";
 
-function scheduleLabel(c: Category): string {
-  if (c.training_days.length === 0) return "Sem dia fixo";
-  const days = [...c.training_days].sort().map((d) => WEEKDAY_NAMES[d].slice(0, 3));
-  const list = days.length > 1 ? `${days.slice(0, -1).join(", ")} e ${days.at(-1)}` : days[0];
-  return c.training_time ? `${list}, ${c.training_time.slice(0, 5)}` : list;
-}
-
 function TurmasList({ categories }: { categories: Category[] }) {
   return (
     <ul className="divide-y divide-border">
       {categories.map((c) => (
-        <li key={c.id} className="flex items-baseline justify-between gap-4 py-3">
-          <span className="font-semibold">{c.name}</span>
-          <span className="text-right text-muted-foreground">{scheduleLabel(c)}</span>
+        <li key={c.id} className="py-3 font-semibold">
+          {c.name}
         </li>
       ))}
     </ul>
@@ -84,7 +75,7 @@ export default async function InscricaoPage({
           {categories.length > 0 && (
             <section className="hidden lg:block">
               <h2 className="flex items-center gap-2 text-4xl">
-                <CalendarBlank className="size-7 text-gold" weight="fill" /> Turmas e horários
+                <CalendarBlank className="size-7 text-gold" weight="fill" /> Turmas
               </h2>
               <div className="mt-2">
                 <TurmasList categories={categories} />
@@ -126,7 +117,7 @@ export default async function InscricaoPage({
             <details className="group mt-10 border-y border-border lg:hidden">
               <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 text-lg font-semibold [&::-webkit-details-marker]:hidden">
                 <span className="flex items-center gap-2">
-                  <CalendarBlank className="size-6 text-gold" weight="fill" /> Turmas e horários
+                  <CalendarBlank className="size-6 text-gold" weight="fill" /> Turmas
                 </span>
                 <CaretDown className="size-5 text-muted-foreground transition-transform group-open:rotate-180" />
               </summary>
