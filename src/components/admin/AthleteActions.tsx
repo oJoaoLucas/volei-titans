@@ -1,21 +1,9 @@
 "use client";
 
-import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { toast } from "sonner";
 import { Check, UserCheck, UserMinus, WhatsappLogo, X } from "@phosphor-icons/react/dist/ssr";
 import { Button } from "@/components/ui/button";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
 import {
   approveAthleteAction,
   rejectAthleteAction,
@@ -26,9 +14,6 @@ import type { Athlete } from "@/lib/types";
 
 export function AthleteActions({ athlete, whatsapp = true }: { athlete: Athlete; whatsapp?: boolean }) {
   const router = useRouter();
-  const [rejectOpen, setRejectOpen] = useState(false);
-  const [reason, setReason] = useState("");
-  const [isPending, startTransition] = useTransition();
 
   if (athlete.status === "pendente") {
     return (
@@ -48,38 +33,21 @@ export function AthleteActions({ athlete, whatsapp = true }: { athlete: Athlete;
           <Check className="size-5" weight="bold" /> Aprovar
         </ConfirmButton>
 
-        <Dialog open={rejectOpen} onOpenChange={setRejectOpen}>
-          <DialogTrigger asChild>
-            <Button variant="destructive" className={whatsapp ? "px-3" : "flex-1 px-3"}>
-              <X className="size-5" weight="bold" /> Recusar
-            </Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Recusar inscrição</DialogTitle>
-            </DialogHeader>
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="reason">Motivo (opcional)</Label>
-              <Textarea id="reason" value={reason} onChange={(e) => setReason(e.target.value)} />
-            </div>
-            <DialogFooter>
-              <Button
-                variant="destructive"
-                disabled={isPending}
-                onClick={() => {
-                  startTransition(async () => {
-                    await rejectAthleteAction(athlete.id, reason || null);
-                    toast.success("Inscrição recusada.");
-                    setRejectOpen(false);
-                    router.refresh();
-                  });
-                }}
-              >
-                {isPending ? "Aguarde..." : "Confirmar recusa"}
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+        <ConfirmButton
+          variant="destructive"
+          className={whatsapp ? "px-2.5" : "flex-1 px-2.5"}
+          title={`Recusar a inscrição de ${athlete.full_name.split(" ")[0]}?`}
+          description="Os dados dessa pessoa são apagados de vez do sistema. Não dá pra desfazer."
+          confirmLabel="Recusar e apagar"
+          successMessage="Inscrição recusada e dados apagados."
+          onConfirm={async () => {
+            await rejectAthleteAction(athlete.id);
+            router.push("/admin/inscricoes");
+            router.refresh();
+          }}
+        >
+          <X className="size-5" weight="bold" /> Recusar
+        </ConfirmButton>
 
         {whatsapp && (
           <Button variant="whatsapp" size="icon" asChild>

@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireSession } from "@/lib/auth/session";
-import { approveAthlete, deleteAthlete, rejectAthlete, setAthleteStatus } from "@/lib/data/athletes";
+import { approveAthlete, deleteAthlete, setAthleteStatus } from "@/lib/data/athletes";
 import { logAction } from "@/lib/data/audit";
 
 export async function approveAthleteAction(id: string) {
@@ -14,12 +14,13 @@ export async function approveAthleteAction(id: string) {
   revalidatePath("/admin/inscricoes");
 }
 
-export async function rejectAthleteAction(id: string, reason: string | null) {
+/** Recusar apaga a inscrição de vez (dados e foto), sem guardar nada da pessoa. */
+export async function rejectAthleteAction(id: string) {
   const session = await requireSession();
-  await rejectAthlete(id, reason);
+  await deleteAthlete(id);
   await logAction({ actorName: session.actorName, action: "recusar_atleta", entity: "athletes", entityId: id });
+  revalidatePath("/admin");
   revalidatePath("/admin/atletas");
-  revalidatePath(`/admin/atletas/${id}`);
   revalidatePath("/admin/inscricoes");
 }
 

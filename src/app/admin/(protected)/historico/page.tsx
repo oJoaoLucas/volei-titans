@@ -23,7 +23,7 @@ const ACTION_LABELS: Record<string, string> = {
   reinscricao: "Nova inscrição de quem tinha sido recusado",
   editar_atleta: "Editou atleta",
   aprovar_atleta: "Aprovou inscrição",
-  recusar_atleta: "Recusou inscrição",
+  recusar_atleta: "Recusou a inscrição e apagou os dados",
   inativar_atleta: "Inativou atleta",
   reativar_atleta: "Reativou atleta",
   criar_treino: "Criou treino",
