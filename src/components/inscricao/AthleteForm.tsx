@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { YesNoField } from "@/components/inscricao/YesNoField";
 import { PhotoField } from "@/components/inscricao/PhotoField";
 import { CategoryTiles, Field, FormSection } from "@/components/inscricao/form-parts";
+import { TERMO_PARAGRAFOS, TERMO_TITULO } from "@/lib/terms";
 import { calculateAge, formatCpfInput, formatPhoneInput } from "@/lib/utils/format";
 import { ADULT_AGE, RELATIONSHIP_OPTIONS, UNIFORM_SIZE_OPTIONS } from "@/lib/validation/athlete";
 import type { Category, Athlete } from "@/lib/types";
@@ -19,7 +20,7 @@ const TOTAL_STEPS = 3;
 
 const CONSENTS = [
   { name: "consent_lgpd", text: "Concordo com o uso dos meus dados conforme a LGPD." },
-  { name: "consent_terms", text: "Li e aceito o termo de responsabilidade do Titans Araras." },
+  { name: "consent_terms", text: "Li e aceito o termo de responsabilidade acima e assumo os riscos da prática esportiva." },
   { name: "consent_image", text: "Autorizo o uso da minha imagem em fotos e vídeos do time." },
 ];
 
@@ -375,6 +376,16 @@ export function AthleteForm({
 
       {isPublic && (
         <FormSection title="Autorizações">
+          <div className="rounded-2xl border border-border bg-secondary/40 p-4">
+            <h3 className="font-semibold">{TERMO_TITULO}</h3>
+            <div className="mt-2 flex max-h-56 flex-col gap-2.5 overflow-y-auto pr-1 text-sm leading-relaxed text-muted-foreground">
+              {TERMO_PARAGRAFOS.map((paragraph, i) => (
+                <p key={i}>
+                  <span className="font-semibold text-foreground">{i + 1}.</span> {paragraph}
+                </p>
+              ))}
+            </div>
+          </div>
           <div className="divide-y divide-border">
             {isAdult && (
               <label className="flex cursor-pointer items-start gap-3 py-3.5">
