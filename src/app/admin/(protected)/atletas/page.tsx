@@ -16,6 +16,7 @@ const TABS: { value: AthleteStatus; label: string }[] = [
   { value: "ativo", label: "Ativos" },
   { value: "pendente", label: "Pendentes" },
   { value: "inativo", label: "Inativos" },
+  { value: "recusado", label: "Recusados" },
 ];
 
 export default async function AtletasPage({

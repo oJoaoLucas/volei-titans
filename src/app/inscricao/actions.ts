@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { publicAthleteFormSchema, parseAthleteFormData } from "@/lib/validation/athlete";
-import { createAthlete, findAthleteByCpf, updateAthletePhoto } from "@/lib/data/athletes";
+import { createAthlete, deleteAthlete, findAthleteByCpf, updateAthletePhoto } from "@/lib/data/athletes";
 import { uploadAthletePhoto } from "@/lib/storage/photos";
 import { checkRateLimit, getClientIp, registerAttempt } from "@/lib/auth/rate-limit";
 import { logAction } from "@/lib/data/audit";
@@ -45,8 +45,16 @@ export async function publicSignupAction(
   }
 
   const existing = await findAthleteByCpf(parsed.data.cpf);
-  if (existing) {
+  if (existing?.status === "pendente") {
+    return { error: "Esse CPF já tem uma inscrição esperando aprovação da comissão.", ok: false };
+  }
+  if (existing && existing.status !== "recusado") {
     return { error: "Esse CPF já tem cadastro. Fale com a comissão.", ok: false };
+  }
+  // inscrição recusada antes: quem tenta de novo faz uma inscrição nova, o registro antigo sai do caminho
+  if (existing?.status === "recusado") {
+    await deleteAthlete(existing.id);
+    await logAction({ actorName: "inscrição pública", action: "reinscricao", entity: "athletes", entityId: existing.id });
   }
 
   const athlete = await createAthlete(parsed.data, {

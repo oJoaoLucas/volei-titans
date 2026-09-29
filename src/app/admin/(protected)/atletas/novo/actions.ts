@@ -22,7 +22,10 @@ export async function adminCreateAthleteAction(
 
   const existing = await findAthleteByCpf(parsed.data.cpf);
   if (existing) {
-    return { error: "Já existe um atleta cadastrado com esse CPF.", ok: false };
+    return {
+      error: `Já existe um cadastro com esse CPF: ${existing.full_name} (${existing.status}). Procure na aba correspondente de Atletas.`,
+      ok: false,
+    };
   }
 
   const athlete = await createAthlete(parsed.data, {
