@@ -67,8 +67,9 @@ export default async function InscricaoPage({
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   const params = await searchParams;
-  // a Comissão Técnica não é uma turma para escolher na inscrição
-  const categories = (await listCategories({ onlyActive: true })).filter((c) => !/comiss/i.test(c.name));
+  // a Comissão Técnica aparece só no formulário de inscrição; fica fora da lista e da aula experimental
+  const allCategories = await listCategories({ onlyActive: true });
+  const categories = allCategories.filter((c) => !/comiss/i.test(c.name));
   const initialMode = params.tipo === "experimental" ? "experimental" : "inscricao";
 
   return (
@@ -108,7 +109,8 @@ export default async function InscricaoPage({
         {/* Ficha */}
         <main id="ficha" className="scroll-mt-6 min-w-0">
           <SignupChooser
-            categories={categories}
+            categories={allCategories}
+            trialCategories={categories}
             initialMode={initialMode}
             signupAction={publicSignupAction}
             trialAction={publicTrialAction}
