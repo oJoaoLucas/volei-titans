@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { calculateAge, isValidCpf } from "@/lib/utils/format";
 
-const UNIFORM_SIZES = ["PP", "P", "M", "G", "GG", "XG"] as const;
+const UNIFORM_SIZES = ["PP", "P", "M", "G", "GG", "XG", "XG2", "XG3", "XG4", "XG5"] as const;
 
 /** Campos da ficha do atleta — usado tanto no /inscricao público quanto no cadastro do admin. */
 export const athleteFormSchema = z
