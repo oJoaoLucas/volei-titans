@@ -18,6 +18,12 @@ export const metadata = {
     siteName: "Titans Araras",
     type: "website",
     locale: "pt_BR",
+    images: [{ url: "/opengraph-image.jpg", width: 1200, height: 630, alt: "Titans Araras" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Inscrição no Titans Araras",
+    images: ["/opengraph-image.jpg"],
   },
 };
 
