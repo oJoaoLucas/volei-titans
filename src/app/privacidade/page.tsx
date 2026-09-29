@@ -1,4 +1,5 @@
 import { LegalPage, LegalSection } from "@/components/legal/LegalPage";
+import { CONTACT_EMAIL } from "@/lib/contact";
 
 export const metadata = {
   title: "Política de privacidade do Titans Araras",
@@ -14,7 +15,10 @@ export default function PrivacidadePage() {
       <LegalSection title="Quem cuida dos seus dados">
         <p>
           A Associação Esportiva Titans Araras, por meio da sua comissão técnica, decide como os dados são usados e responde
-          por eles, conforme a Lei Geral de Proteção de Dados (LGPD).
+          por eles, conforme a Lei Geral de Proteção de Dados (LGPD). Contato do responsável pelos dados:{" "}
+          <a href={`mailto:${CONTACT_EMAIL}`} className="font-semibold text-gold underline">
+            {CONTACT_EMAIL}
+          </a>.
         </p>
       </LegalSection>
 
@@ -77,7 +81,9 @@ export default function PrivacidadePage() {
         <p>
           Você pode pedir à comissão técnica, a qualquer momento: confirmar se guardamos dados seus, ver uma cópia, corrigir o
           que estiver errado, apagar seus dados, tirar seu consentimento e saber com quem eles são compartilhados. Para isso,
-          fale com a comissão pelo mesmo WhatsApp usado no contato com o time.
+          escreva para <a href={`mailto:${CONTACT_EMAIL}`} className="font-semibold text-gold underline">
+            {CONTACT_EMAIL}
+          </a> ou fale com a comissão pelo WhatsApp usado no contato com o time.
         </p>
       </LegalSection>
 

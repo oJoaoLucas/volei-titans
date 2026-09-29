@@ -3,6 +3,7 @@ import { Logo } from "@/components/brand/Logo";
 import { SignupChooser } from "@/components/inscricao/SignupChooser";
 import { LiveRefresh } from "@/components/realtime/LiveRefresh";
 import { listCategories } from "@/lib/data/categories";
+import { CONTACT_EMAIL } from "@/lib/contact";
 import { WEEKDAY_NAMES } from "@/lib/utils/format";
 import type { Category } from "@/lib/types";
 import { publicSignupAction, publicTrialAction } from "./actions";
@@ -111,6 +112,10 @@ export default async function InscricaoPage({
               e a{" "}
               <a href="/privacidade" className="font-semibold text-foreground underline">
                 Política de privacidade
+              </a>
+              . Dúvidas:{" "}
+              <a href={`mailto:${CONTACT_EMAIL}`} className="font-semibold text-foreground underline">
+                {CONTACT_EMAIL}
               </a>
               .
             </span>

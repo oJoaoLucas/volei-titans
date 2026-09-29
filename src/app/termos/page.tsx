@@ -1,5 +1,6 @@
 import { LegalPage, LegalSection } from "@/components/legal/LegalPage";
 import { TERMO_PARAGRAFOS, TERMO_TITULO } from "@/lib/terms";
+import { CONTACT_EMAIL } from "@/lib/contact";
 
 export const metadata = {
   title: "Termos de uso do Titans Araras",
@@ -59,6 +60,14 @@ export default function TermosPage() {
             Política de privacidade
           </a>
           .
+        </p>
+      </LegalSection>
+
+      <LegalSection title="Contato">
+        <p>
+          Dúvidas sobre estes termos ou sobre o time: <a href={`mailto:${CONTACT_EMAIL}`} className="font-semibold text-gold underline">
+            {CONTACT_EMAIL}
+          </a>.
         </p>
       </LegalSection>
 
