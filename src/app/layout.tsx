@@ -44,7 +44,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
         {children}
-        <Toaster richColors position="top-center" />
+        {/* embaixo para nunca cobrir o menu do topo */}
+        <Toaster richColors position="bottom-center" duration={3500} />
       </body>
     </html>
   );
