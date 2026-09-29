@@ -24,7 +24,7 @@ export default function PrivacidadePage() {
 
       <LegalSection title="Que dados guardamos">
         <ul className="list-disc space-y-1.5 pl-5">
-          <li>Na inscrição: nome, data de nascimento, CPF, telefone e, se você quiser, e-mail, profissão, tamanho de uniforme e foto.</li>
+          <li>Na inscrição: nome, data de nascimento, CPF, telefone, e-mail, tamanho de uniforme e, se você quiser, profissão e foto.</li>
           <li>Contato de emergência: nome, telefone e parentesco.</li>
           <li>Saúde: se toma medicamento contínuo, se tem alergia a remédio e se tem alguma doença, com o que você descrever.</li>
           <li>Menores de 18 anos: nome, CPF, RG e telefone do pai, mãe ou responsável.</li>

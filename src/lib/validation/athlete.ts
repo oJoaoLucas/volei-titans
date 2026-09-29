@@ -112,6 +112,12 @@ export const athleteFormSchema = z
 
 /** No formulário público, os 3 consentimentos são obrigatórios. */
 export const publicAthleteFormSchema = athleteFormSchema.superRefine((data, ctx) => {
+  if (!data.email) {
+    ctx.addIssue({ code: "custom", path: ["email"], message: "Informe o seu e-mail" });
+  }
+  if (!data.uniform_size) {
+    ctx.addIssue({ code: "custom", path: ["uniform_size"], message: "Escolha o tamanho do uniforme" });
+  }
   if (data.birth_date && calculateAge(data.birth_date) >= 18 && !data.adult_declaration) {
     ctx.addIssue({ code: "custom", path: ["adult_declaration"], message: "Declare que você é maior de idade" });
   }

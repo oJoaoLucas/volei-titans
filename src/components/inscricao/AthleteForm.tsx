@@ -1,7 +1,6 @@
 "use client";
 
 import { useActionState, useRef, useState, useTransition } from "react";
-import { CaretDown } from "@phosphor-icons/react/dist/ssr";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
@@ -78,6 +77,10 @@ export function AthleteForm({
     const form = formRef.current;
     if (!el || !form) return true;
     const data = new FormData(form);
+    if (n === 1 && isPublic && !data.get("uniform_size")) {
+      if (report) setStepError("Escolha o tamanho do uniforme.");
+      return false;
+    }
     // as turmas aparecem antes dos campos do passo 2, então são conferidas primeiro
     if (n === 2 && data.getAll("category_ids").length === 0) {
       if (report) setStepError("Escolha pelo menos uma turma.");
@@ -142,17 +145,24 @@ export function AthleteForm({
 
   const photoField = <PhotoField athleteName={fullName} initialPreviewUrl={photoUrl} onFileChange={setPhotoFile} />;
 
-  // e-mail, profissão e uniforme são opcionais: no link público ficam recolhidos
+  // no link público e-mail e uniforme são obrigatórios; profissão e foto continuam opcionais
   const optionalFields = (
     <>
-      <Field label="E-mail (opcional)" htmlFor="email">
-        <Input id="email" name="email" type="email" defaultValue={athlete?.email ?? ""} />
+      <Field label={isPublic ? "E-mail" : "E-mail (opcional)"} htmlFor="email">
+        <Input
+          id="email"
+          name="email"
+          type="email"
+          required={isPublic}
+          autoComplete="email"
+          defaultValue={athlete?.email ?? ""}
+        />
       </Field>
       <Field label="Profissão (opcional)" htmlFor="profession">
         <Input id="profession" name="profession" defaultValue={athlete?.profession ?? ""} />
       </Field>
-      <Field label="Tamanho de uniforme (opcional)" htmlFor="uniform_size">
-        <Select name="uniform_size" defaultValue={athlete?.uniform_size ?? undefined}>
+      <Field label={isPublic ? "Tamanho de uniforme" : "Tamanho de uniforme (opcional)"} htmlFor="uniform_size">
+        <Select name="uniform_size" required={isPublic} defaultValue={athlete?.uniform_size ?? undefined}>
           <SelectTrigger id="uniform_size" className="w-full">
             <SelectValue placeholder="Escolha o tamanho" />
           </SelectTrigger>
@@ -170,7 +180,7 @@ export function AthleteForm({
 
   const stepOne = (
     <FormSection title="Seus dados">
-      {!isPublic && photoField}
+      {photoField}
 
       <Field label="Nome completo" htmlFor="full_name">
         <Input
@@ -216,21 +226,8 @@ export function AthleteForm({
             onChange={(e) => setPhone(formatPhoneInput(e.target.value))}
           />
         </Field>
-        {!isPublic && optionalFields}
+        {optionalFields}
       </div>
-
-      {isPublic && (
-        <details className="group rounded-2xl border border-border">
-          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 font-semibold [&::-webkit-details-marker]:hidden">
-            Foto e mais dados (opcional)
-            <CaretDown className="size-5 text-muted-foreground transition-transform group-open:rotate-180" />
-          </summary>
-          <div className="flex flex-col gap-4 px-4 pt-1 pb-4">
-            {photoField}
-            <div className="grid gap-4 md:grid-cols-2">{optionalFields}</div>
-          </div>
-        </details>
-      )}
     </FormSection>
   );
 
