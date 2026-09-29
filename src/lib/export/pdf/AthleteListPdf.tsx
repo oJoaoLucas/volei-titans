@@ -31,6 +31,7 @@ export function AthleteListPdf({
             <Text style={styles.td}>Nome</Text>
             <Text style={styles.td}>Telefone</Text>
             <Text style={styles.td}>Turmas</Text>
+            <Text style={styles.td}>Uniforme</Text>
             <Text style={styles.td}>Status</Text>
             <Text style={styles.td}>Inscrito em</Text>
           </View>
@@ -39,6 +40,7 @@ export function AthleteListPdf({
               <Text style={styles.td}>{a.full_name}</Text>
               <Text style={styles.td}>{a.phone}</Text>
               <Text style={styles.td}>{categoryNames(a.categories)}</Text>
+              <Text style={styles.td}>{a.uniform_size ?? "-"}</Text>
               <Text style={styles.td}>{STATUS_LABEL[a.status]}</Text>
               <Text style={styles.td}>{formatDate(a.created_at)}</Text>
             </View>

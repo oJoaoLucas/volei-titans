@@ -27,11 +27,12 @@ export async function GET(request: NextRequest) {
   const filterLabel = status ? `Status: ${STATUS_LABEL[status]}` : "Todos os status";
   const filename = `titans_atletas_${todayInSaoPaulo().slice(0, 7)}`;
 
-  const headers = ["Nome", "Telefone", "Categoria", "Status", "Inscrito em"];
+  const headers = ["Nome", "Telefone", "Categoria", "Uniforme", "Status", "Inscrito em"];
   const rows = athletes.map((a) => [
     a.full_name,
     a.phone,
     categoryNames(a.categories),
+    a.uniform_size ?? "",
     STATUS_LABEL[a.status],
     formatDate(a.created_at),
   ]);
