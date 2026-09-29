@@ -34,7 +34,9 @@ async function hasValidSession(request: NextRequest): Promise<boolean> {
  */
 export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
-  const host = (request.headers.get("host") ?? "").toLowerCase().split(":")[0];
+  // a Vercel manda o endereço original em x-forwarded-host; o "host" fica como reserva
+  const rawHost = request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? "";
+  const host = rawHost.split(",")[0].trim().toLowerCase().split(":")[0];
 
   if (host === SIGNUP_HOST) {
     if (pathname.startsWith("/admin")) {
@@ -48,7 +50,9 @@ export async function proxy(request: NextRequest) {
 
   if (host === PANEL_HOST) {
     if (pathname.startsWith("/inscricao")) {
-      return NextResponse.redirect(new URL(`${pathname}${search}`, `https://${SIGNUP_HOST}`));
+      // /inscricao vira a raiz do endereço da ficha; as telas de "recebido" seguem como estão
+      const rest = pathname === "/inscricao" || pathname === "/inscricao/" ? "/" : pathname;
+      return NextResponse.redirect(new URL(`${rest}${search}`, `https://${SIGNUP_HOST}`));
     }
     if (pathname === "/") {
       return NextResponse.redirect(new URL("/admin", request.url));
