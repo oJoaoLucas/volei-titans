@@ -233,6 +233,7 @@ export default async function AtletaDetailPage({ params }: { params: Promise<{ i
             <h2 className="text-4xl">Urgência</h2>
             <dl className="mt-1 divide-y divide-border">
               <Row label="Contato" value={athlete.emergency_name} />
+              <Row label="Parentesco" value={athlete.emergency_relationship} />
               <Row label="Telefone" value={athlete.emergency_phone} />
             </dl>
           </section>

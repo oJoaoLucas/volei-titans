@@ -69,6 +69,7 @@ export async function createAthlete(
       cpf: values.cpf.replace(/\D/g, ""),
       profession: values.profession,
       emergency_name: values.emergency_name,
+      emergency_relationship: values.emergency_relationship,
       emergency_phone: values.emergency_phone,
       continuous_med: values.continuous_med,
       continuous_med_desc: values.continuous_med_desc,

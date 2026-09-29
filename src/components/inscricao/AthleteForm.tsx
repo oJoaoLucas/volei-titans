@@ -10,7 +10,7 @@ import { YesNoField } from "@/components/inscricao/YesNoField";
 import { PhotoField } from "@/components/inscricao/PhotoField";
 import { CategoryTiles, Field, FormSection } from "@/components/inscricao/form-parts";
 import { formatCpfInput, formatPhoneInput } from "@/lib/utils/format";
-import { UNIFORM_SIZE_OPTIONS } from "@/lib/validation/athlete";
+import { RELATIONSHIP_OPTIONS, UNIFORM_SIZE_OPTIONS } from "@/lib/validation/athlete";
 import type { Category, Athlete } from "@/lib/types";
 
 export type AthleteActionState = { error: string | null; ok: boolean };
@@ -227,6 +227,20 @@ export function AthleteForm({
         <div className="grid gap-4 md:grid-cols-2">
           <Field label="Nome do contato" htmlFor="emergency_name">
             <Input id="emergency_name" name="emergency_name" required defaultValue={athlete?.emergency_name} />
+          </Field>
+          <Field label="Parentesco (opcional)" htmlFor="emergency_relationship">
+            <Select name="emergency_relationship" defaultValue={athlete?.emergency_relationship ?? undefined}>
+              <SelectTrigger id="emergency_relationship" className="w-full">
+                <SelectValue placeholder="Escolha" />
+              </SelectTrigger>
+              <SelectContent>
+                {RELATIONSHIP_OPTIONS.map((option) => (
+                  <SelectItem key={option} value={option}>
+                    {option}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </Field>
           <Field label="Telefone do contato" htmlFor="emergency_phone">
             <Input

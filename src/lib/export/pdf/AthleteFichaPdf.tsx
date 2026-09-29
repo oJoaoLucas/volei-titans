@@ -56,6 +56,7 @@ export function AthleteFichaPdf({ athlete, generatedAt }: { athlete: Athlete; ge
           <Text style={local.sectionTitle}>Contato de urgência</Text>
           <View style={local.row}>
             <Field label="Nome" value={athlete.emergency_name} />
+            <Field label="Parentesco" value={athlete.emergency_relationship ?? ""} />
             <Field label="Telefone" value={athlete.emergency_phone} />
           </View>
         </View>

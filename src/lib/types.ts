@@ -22,6 +22,7 @@ export type Athlete = {
   cpf: string;
   profession: string | null;
   emergency_name: string;
+  emergency_relationship: string | null;
   emergency_phone: string;
   continuous_med: boolean;
   continuous_med_desc: string | null;

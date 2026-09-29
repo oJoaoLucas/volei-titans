@@ -26,6 +26,11 @@ export const athleteFormSchema = z
       .array(z.string().uuid())
       .min(1, "Escolha pelo menos uma turma"),
     emergency_name: z.string().trim().min(2, "Informe o nome do contato de urgência"),
+    emergency_relationship: z
+      .string()
+      .trim()
+      .optional()
+      .transform((v) => (v ? v : null)),
     emergency_phone: z.string().trim().min(10, "Telefone de urgência inválido"),
     continuous_med: z.boolean(),
     continuous_med_desc: z
@@ -102,6 +107,8 @@ export type AthleteFormValues = z.infer<typeof athleteFormSchema>;
 
 export const UNIFORM_SIZE_OPTIONS = UNIFORM_SIZES;
 
+export const RELATIONSHIP_OPTIONS = ["Pai", "Mãe", "Cônjuge", "Filho(a)", "Irmão(ã)", "Amigo(a)", "Outro"] as const;
+
 export function parseAthleteFormData(formData: FormData) {
   const bool = (name: string) => formData.get(name) === "on" || formData.get(name) === "true";
   return {
@@ -113,6 +120,7 @@ export function parseAthleteFormData(formData: FormData) {
     profession: String(formData.get("profession") ?? ""),
     category_ids: formData.getAll("category_ids").map(String),
     emergency_name: String(formData.get("emergency_name") ?? ""),
+    emergency_relationship: String(formData.get("emergency_relationship") ?? ""),
     emergency_phone: String(formData.get("emergency_phone") ?? ""),
     continuous_med: bool("continuous_med"),
     continuous_med_desc: String(formData.get("continuous_med_desc") ?? ""),
