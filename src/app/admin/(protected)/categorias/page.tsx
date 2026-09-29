@@ -1,12 +1,13 @@
-import { Stack } from "@phosphor-icons/react/dist/ssr";
+import { Stack, Users } from "@phosphor-icons/react/dist/ssr";
 import { listCategories } from "@/lib/data/categories";
+import { countActiveAthletesByCategory } from "@/lib/data/athletes";
 import { CategoryDialog } from "@/components/admin/CategoryDialog";
 import { EmptyState } from "@/components/brand/EmptyState";
 import { ActiveToggle } from "@/components/admin/ActiveToggle";
 import { WEEKDAY_NAMES } from "@/lib/utils/format";
 
 export default async function CategoriasPage() {
-  const categories = await listCategories();
+  const [categories, counts] = await Promise.all([listCategories(), countActiveAthletesByCategory()]);
 
   return (
     <div className="flex flex-col gap-5">
@@ -27,6 +28,10 @@ export default async function CategoriasPage() {
                 <p className="text-lg font-bold">
                   {category.name}
                   {!category.active && <span className="ml-2 text-sm font-semibold text-muted-foreground">(desativada)</span>}
+                </p>
+                <p className="mt-0.5 flex items-center gap-1.5 font-semibold">
+                  <Users className="size-4 text-primary" weight="fill" />
+                  {counts[category.id] ?? 0} {(counts[category.id] ?? 0) === 1 ? "atleta" : "atletas"}
                 </p>
                 <p className="text-muted-foreground">
                   {category.training_days.length > 0
