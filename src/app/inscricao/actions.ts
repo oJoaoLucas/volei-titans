@@ -1,11 +1,13 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { publicAthleteFormSchema, parseAthleteFormData } from "@/lib/validation/athlete";
 import { createAthlete, findAthleteByCpf, updateAthletePhoto } from "@/lib/data/athletes";
 import { uploadAthletePhoto } from "@/lib/storage/photos";
 import { checkRateLimit, getClientIp, registerAttempt } from "@/lib/auth/rate-limit";
 import { logAction } from "@/lib/data/audit";
+import { notifyAdmins } from "@/lib/push";
 import { listCategories } from "@/lib/data/categories";
 import { createTrialRequest, findOpenTrialRequestByPhone } from "@/lib/data/trials";
 import { parseTrialFormData, trialFormSchema } from "@/lib/validation/trial";
@@ -66,6 +68,10 @@ export async function publicSignupAction(
     entityId: athlete.id,
   });
 
+  // avisa o celular da comissão sem atrasar a resposta para quem se inscreveu
+  const firstName = parsed.data.full_name.split(" ")[0];
+  after(() => notifyAdmins({ title: "Nova inscrição", body: `${firstName} quer entrar no time.`, url: "/admin/inscricoes" }));
+
   redirect("/inscricao/recebido");
 }
 
@@ -112,6 +118,10 @@ export async function publicTrialAction(
       entity: "trial_requests",
       entityId: trial.id,
     });
+    const firstName = parsed.data.full_name.split(" ")[0];
+    after(() =>
+      notifyAdmins({ title: "Nova aula experimental", body: `${firstName} pediu uma aula experimental.`, url: "/admin/experimentais" })
+    );
   }
 
   redirect("/inscricao/experimental/recebido");

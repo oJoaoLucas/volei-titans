@@ -83,5 +83,5 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   // tudo, menos arquivos estáticos (o roteamento por endereço vale para qualquer página)
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|robots.txt|icons/|logo-titans.png).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|robots.txt|sw.js|icons/|logo-titans.png).*)"],
 };
