@@ -1,12 +1,15 @@
 import { ReceivedScreen } from "@/components/inscricao/ReceivedScreen";
 
+export const viewport = { themeColor: "#001854" };
+
 export const metadata = { title: "Pedido de aula experimental recebido" };
 
 export default function ExperimentalRecebidaPage() {
   return (
     <ReceivedScreen
-      title="Pedido recebido"
-      message="A equipe do Titans Araras vai entrar em contato com você pelo WhatsApp para combinar a sua aula experimental."
+      kind="experimental"
+      title="Solicitação recebida!"
+      message="Recebemos seus dados para a aula experimental. A equipe do Titans entrará em contato pelo WhatsApp para passar as próximas informações."
     />
   );
 }

@@ -177,6 +177,16 @@
     @apply bg-background text-foreground;
   }
 
+  /* Telas públicas escuras: o fundo vale para a página inteira, senão aparece branco ao puxar a tela */
+  html:has(.public-shell),
+  body:has(.public-shell) {
+    background-color: #0a0d19;
+  }
+  html:has(.public-shell-navy),
+  body:has(.public-shell-navy) {
+    background-color: #001854;
+  }
+
   h1,
   h2,
   h3,
@@ -191,5 +201,52 @@
   /* Alvo mínimo de toque de 48px exigido pelo UI/UX do sistema */
   .tap-target {
     min-height: 48px;
+  }
+}
+
+
+/* Movimento da inscrição pública: curvas fortes, 150-300ms, só transform e opacity */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+@keyframes motion-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes motion-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+/* troca de passo e de formulário (o elemento sai de display:none e a animação toca) */
+.step-enter {
+  animation: motion-enter 240ms var(--ease-out);
+}
+/* campo que aparece (pergunta de saúde "sim", bloco do responsável) */
+.reveal {
+  animation: motion-enter 200ms var(--ease-out);
+}
+/* ✓ de passo concluído */
+.check-pop {
+  animation: motion-pop 220ms var(--ease-out);
+}
+/* lista que entra em sequência: cada item espera 40ms a mais (--i) */
+.stagger-item {
+  animation: motion-enter 300ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 40ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step-enter,
+  .reveal,
+  .check-pop,
+  .stagger-item {
+    animation: none;
   }
 }

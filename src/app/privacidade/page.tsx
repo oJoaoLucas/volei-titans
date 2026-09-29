@@ -1,6 +1,8 @@
 import { LegalPage, LegalSection } from "@/components/legal/LegalPage";
 import { CONTACT_EMAIL } from "@/lib/contact";
 
+export const viewport = { themeColor: "#0a0d19" };
+
 export const metadata = {
   title: "Política de privacidade do Titans Araras",
   alternates: { canonical: "/privacidade" },

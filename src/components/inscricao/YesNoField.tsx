@@ -48,7 +48,7 @@ export function YesNoField({
         </button>
       </div>
       {checked && (
-        <div className="flex flex-col gap-2">
+        <div className="reveal flex flex-col gap-2">
           <Label htmlFor={id}>Qual?</Label>
           <Textarea id={id} name={`${name}_desc`} defaultValue={defaultDescription ?? ""} required />
         </div>

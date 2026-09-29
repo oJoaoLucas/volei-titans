@@ -2,6 +2,8 @@ import { LegalPage, LegalSection } from "@/components/legal/LegalPage";
 import { TERMO_PARAGRAFOS, TERMO_TITULO } from "@/lib/terms";
 import { CONTACT_EMAIL } from "@/lib/contact";
 
+export const viewport = { themeColor: "#0a0d19" };
+
 export const metadata = {
   title: "Termos de uso do Titans Araras",
   alternates: { canonical: "/termos" },

@@ -7,6 +7,8 @@ import { CONTACT_EMAIL } from "@/lib/contact";
 import type { Category } from "@/lib/types";
 import { publicSignupAction, publicTrialAction } from "./actions";
 
+export const viewport = { themeColor: "#0a0d19" };
+
 export const metadata = {
   title: "Inscrição no Titans Araras",
   description: "Preencha a ficha e entre para o time de vôlei Titans Araras. A comissão técnica confirma o seu cadastro.",
@@ -18,8 +20,8 @@ export const dynamic = "force-dynamic";
 function TurmasList({ categories }: { categories: Category[] }) {
   return (
     <ul className="divide-y divide-border">
-      {categories.map((c) => (
-        <li key={c.id} className="py-3 font-semibold">
+      {categories.map((c, i) => (
+        <li key={c.id} className="stagger-item py-2.5 font-semibold lg:py-2" style={{ "--i": i } as React.CSSProperties}>
           {c.name}
         </li>
       ))}
@@ -52,23 +54,29 @@ export default async function InscricaoPage({
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   const params = await searchParams;
-  const categories = await listCategories({ onlyActive: true });
+  // a Comissão Técnica não é uma turma para escolher na inscrição
+  const categories = (await listCategories({ onlyActive: true })).filter((c) => !/comiss/i.test(c.name));
   const initialMode = params.tipo === "experimental" ? "experimental" : "inscricao";
 
   return (
-    <div className="dark min-h-dvh bg-background text-foreground">
+    <div className="public-shell dark min-h-dvh bg-background text-foreground">
       <LiveRefresh topic="public-changes" />
       <div className="mx-auto grid max-w-6xl gap-6 px-4 py-4 lg:grid-cols-[24rem_minmax(0,1fr)] lg:gap-16 lg:px-8 lg:py-12">
         {/* Apresentação: no celular é uma faixa enxuta; no computador fica fixa ao lado da ficha */}
         <aside className="flex flex-col gap-8 lg:sticky lg:top-12 lg:self-start">
-          <section className="relative overflow-hidden rounded-3xl bg-header px-5 py-5 text-header-foreground animate-in fade-in slide-in-from-bottom-2 duration-700 motion-reduce:animate-none lg:px-6 lg:pt-8 lg:pb-7">
+          <section className="relative overflow-hidden rounded-3xl bg-header px-5 py-5 text-header-foreground animate-in fade-in slide-in-from-bottom-2 duration-700 motion-reduce:animate-none lg:px-5 lg:py-5">
             <div className="pointer-events-none absolute -top-24 -right-24 size-72 rounded-full bg-primary/50 blur-3xl" />
-            <div className="relative flex items-center gap-4 lg:block">
-              <Logo size={132} className="h-auto w-[72px] drop-shadow-xl lg:w-[132px]" />
-              <h1 className="text-5xl leading-[0.92] lg:mt-5 lg:text-8xl">
-                Entre pro <br className="hidden lg:block" />
-                time
-              </h1>
+            {/* linhas de quadra, bem discretas */}
+            <div className="pointer-events-none absolute inset-y-0 right-6 hidden w-px bg-header-foreground/10 sm:block" />
+            <div className="pointer-events-none absolute inset-x-0 bottom-4 h-px bg-header-foreground/10" />
+            <div className="relative flex items-center gap-4">
+              <Logo size={132} className="h-auto w-[72px] drop-shadow-xl" />
+              <div>
+                <h1 className="text-5xl leading-[0.92] lg:text-6xl">
+                  Entre pro time
+                </h1>
+                <p className="mt-1 text-sm font-semibold text-header-foreground/75">Inscrição Titans Araras</p>
+              </div>
             </div>
           </section>
 
