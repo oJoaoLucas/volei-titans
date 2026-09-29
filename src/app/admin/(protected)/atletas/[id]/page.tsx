@@ -12,6 +12,7 @@ import { AthleteStatusBadge, FeeStatusBadge } from "@/components/brand/StatusBad
 import { FeeActions } from "@/components/admin/FeeActions";
 import { AthleteFeeDialog } from "@/components/admin/AthleteFeeDialog";
 import { AthleteActions } from "@/components/admin/AthleteActions";
+import { DeleteAthleteButton } from "@/components/admin/DeleteAthleteButton";
 import { Button } from "@/components/ui/button";
 import { MONTH_NAMES, calculateAge, formatCurrency, formatDate, maskCpf, todayInSaoPaulo } from "@/lib/utils/format";
 
@@ -263,6 +264,17 @@ export default async function AtletaDetailPage({ params }: { params: Promise<{ i
           </section>
         </div>
       </div>
+
+      {/* exclusão definitiva */}
+      <section className="border-t border-border pt-6">
+        <h2 className="text-3xl">Excluir atleta</h2>
+        <p className="mt-1 max-w-prose text-muted-foreground">
+          Apaga de vez o cadastro, a foto, a presença e as mensalidades. Se ele só saiu do time, prefira Inativar.
+        </p>
+        <div className="mt-3">
+          <DeleteAthleteButton athleteId={athlete.id} name={athlete.full_name} />
+        </div>
+      </section>
     </div>
   );
 }

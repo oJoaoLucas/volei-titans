@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireSession } from "@/lib/auth/session";
-import { approveAthlete, rejectAthlete, setAthleteStatus } from "@/lib/data/athletes";
+import { approveAthlete, deleteAthlete, rejectAthlete, setAthleteStatus } from "@/lib/data/athletes";
 import { logAction } from "@/lib/data/audit";
 
 export async function approveAthleteAction(id: string) {
@@ -34,4 +34,14 @@ export async function setAthleteStatusAction(id: string, status: "ativo" | "inat
   });
   revalidatePath("/admin/atletas");
   revalidatePath(`/admin/atletas/${id}`);
+}
+
+/** Exclusão definitiva: apaga o atleta e tudo que é dele. O histórico guarda só que houve exclusão, sem dados pessoais. */
+export async function deleteAthleteAction(id: string) {
+  const session = await requireSession();
+  await deleteAthlete(id);
+  await logAction({ actorName: session.actorName, action: "excluir_atleta", entity: "athletes", entityId: id });
+  for (const path of ["/admin", "/admin/atletas", "/admin/inscricoes", "/admin/mensalidades", "/admin/chamada", "/admin/relatorios", "/admin/categorias"]) {
+    revalidatePath(path);
+  }
 }

@@ -19,6 +19,7 @@ const ACTION_LABELS: Record<string, string> = {
   experimental_desistiu: "Encerrou pedido de aula experimental",
   excluir_experimental: "Excluiu pedido de aula experimental",
   cadastrar_atleta: "Cadastrou atleta",
+  excluir_atleta: "Excluiu atleta de vez",
   editar_atleta: "Editou atleta",
   aprovar_atleta: "Aprovou inscrição",
   recusar_atleta: "Recusou inscrição",

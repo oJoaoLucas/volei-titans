@@ -1,4 +1,5 @@
 import "server-only";
+import { deleteAthletePhoto } from "@/lib/storage/photos";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import type { Athlete, AthleteSource, AthleteStatus, Category } from "@/lib/types";
 import type { AthleteFormValues } from "@/lib/validation/athlete";
@@ -222,4 +223,18 @@ export async function countActiveAthletesByCategory(): Promise<Record<string, nu
   const counts: Record<string, number> = {};
   for (const row of data) counts[row.category_id] = (counts[row.category_id] ?? 0) + 1;
   return counts;
+}
+
+/**
+ * Exclui o atleta de vez: presença, mensalidades e vínculos com turmas saem junto (cascade no banco)
+ * e a foto é apagada do armazenamento. Não tem volta.
+ */
+export async function deleteAthlete(id: string) {
+  const { data, error } = await supabaseAdmin.from("athletes").select("photo_path").eq("id", id).maybeSingle();
+  if (error) throw new Error(error.message);
+
+  const { error: deleteError } = await supabaseAdmin.from("athletes").delete().eq("id", id);
+  if (deleteError) throw new Error(deleteError.message);
+
+  if (data?.photo_path) await deleteAthletePhoto(data.photo_path);
 }
