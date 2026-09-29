@@ -78,7 +78,12 @@ export async function publicSignupAction(
 
   // avisa o celular da comissão sem atrasar a resposta para quem se inscreveu
   const firstName = parsed.data.full_name.split(" ")[0];
-  after(() => notifyAdmins({ title: "Nova inscrição", body: `${firstName} quer entrar no time.`, url: "/admin/inscricoes" }));
+  const chosen = new Set(parsed.data.category_ids);
+  const turmas = (await listCategories()).filter((c) => chosen.has(c.id)).map((c) => c.name);
+  const where = turmas.length > 0 ? `na turma ${turmas.join(" e ")}` : "no time";
+  after(() =>
+    notifyAdmins({ title: "Nova inscrição", body: `${firstName} quer entrar ${where}. Toque para conferir.`, url: "/admin/inscricoes" })
+  );
 
   redirect("/inscricao/recebido");
 }
@@ -114,7 +119,8 @@ export async function publicTrialAction(
   // toque duplo no botão ou reenvio: se já tem pedido aberto com esse WhatsApp, não duplica
   const existing = await findOpenTrialRequestByPhone(parsed.data.phone);
   if (!existing) {
-    const activeIds = new Set((await listCategories({ onlyActive: true })).map((c) => c.id));
+    const categories = await listCategories({ onlyActive: true });
+    const activeIds = new Set(categories.map((c) => c.id));
     const trial = await createTrialRequest({
       full_name: parsed.data.full_name,
       phone: parsed.data.phone,
@@ -127,8 +133,15 @@ export async function publicTrialAction(
       entityId: trial.id,
     });
     const firstName = parsed.data.full_name.split(" ")[0];
+    const wanted = new Set(parsed.data.category_ids.filter((id) => activeIds.has(id)));
+    const turmas = categories.filter((c) => wanted.has(c.id)).map((c) => c.name);
+    const where = turmas.length > 0 ? ` na turma ${turmas.join(" ou ")}` : "";
     after(() =>
-      notifyAdmins({ title: "Nova aula experimental", body: `${firstName} pediu uma aula experimental.`, url: "/admin/experimentais" })
+      notifyAdmins({
+        title: "Pedido de aula experimental",
+        body: `${firstName} quer fazer uma aula experimental${where}. Toque para chamar.`,
+        url: "/admin/experimentais",
+      })
     );
   }
 

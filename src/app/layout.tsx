@@ -20,6 +20,7 @@ export const metadata: Metadata = {
   title: "Titans Araras",
   description: "Sistema de gestão da Associação Esportiva Titans Araras",
   manifest: "/manifest.webmanifest",
+  appleWebApp: { title: "Titans Araras", capable: true },
   icons: {
     icon: [
       { url: "/icons/favicon-32.png", sizes: "32x32", type: "image/png" },

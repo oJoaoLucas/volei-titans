@@ -3,7 +3,7 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Titans Araras",
-    short_name: "Titans",
+    short_name: "Titans Araras",
     description: "Sistema de gestão da Associação Esportiva Titans Araras",
     start_url: "/admin",
     display: "standalone",
