@@ -23,6 +23,11 @@ export type Athlete = {
   profession: string | null;
   emergency_name: string;
   emergency_relationship: string | null;
+  adult_declared_at: string | null;
+  guardian_name: string | null;
+  guardian_cpf: string | null;
+  guardian_rg: string | null;
+  guardian_phone: string | null;
   emergency_phone: string;
   continuous_med: boolean;
   continuous_med_desc: string | null;

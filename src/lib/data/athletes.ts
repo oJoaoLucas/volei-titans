@@ -70,6 +70,11 @@ export async function createAthlete(
       profession: values.profession,
       emergency_name: values.emergency_name,
       emergency_relationship: values.emergency_relationship,
+      guardian_name: values.guardian_name,
+      guardian_cpf: values.guardian_cpf ? values.guardian_cpf.replace(/\D/g, "") : null,
+      guardian_rg: values.guardian_rg,
+      guardian_phone: values.guardian_phone,
+      adult_declared_at: opts.withConsents && values.adult_declaration ? now : null,
       emergency_phone: values.emergency_phone,
       continuous_med: values.continuous_med,
       continuous_med_desc: values.continuous_med_desc,
@@ -101,13 +106,15 @@ export async function updateAthletePhoto(id: string, photoPath: string) {
 }
 
 export async function updateAthlete(id: string, values: Partial<AthleteFormValues>) {
-  const { category_ids, consent_lgpd, consent_terms, consent_image, ...rest } = values;
+  const { category_ids, consent_lgpd, consent_terms, consent_image, adult_declaration, ...rest } = values;
+  void adult_declaration;
   void consent_lgpd;
   void consent_terms;
   void consent_image;
 
   const patch: Record<string, unknown> = { ...rest };
   if (rest.cpf) patch.cpf = rest.cpf.replace(/\D/g, "");
+  if (rest.guardian_cpf) patch.guardian_cpf = rest.guardian_cpf.replace(/\D/g, "");
 
   if (Object.keys(patch).length > 0) {
     const { error } = await supabaseAdmin.from("athletes").update(patch).eq("id", id);

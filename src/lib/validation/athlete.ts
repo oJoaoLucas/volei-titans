@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { isValidCpf } from "@/lib/utils/format";
+import { calculateAge, isValidCpf } from "@/lib/utils/format";
 
 const UNIFORM_SIZES = ["PP", "P", "M", "G", "GG", "XG"] as const;
 
@@ -62,11 +62,31 @@ export const athleteFormSchema = z
       .union([z.coerce.number().int().min(1, "Dia de vencimento entre 1 e 28").max(28, "Dia de vencimento entre 1 e 28"), z.literal("")])
       .optional()
       .transform((v) => (typeof v === "number" ? v : null)),
+    adult_declaration: z.boolean(),
+    guardian_name: z.string().trim().optional().transform((v) => (v ? v : null)),
+    guardian_cpf: z.string().trim().optional().transform((v) => (v ? v : null)),
+    guardian_rg: z.string().trim().optional().transform((v) => (v ? v : null)),
+    guardian_phone: z.string().trim().optional().transform((v) => (v ? v : null)),
     consent_lgpd: z.boolean(),
     consent_terms: z.boolean(),
     consent_image: z.boolean(),
   })
   .superRefine((data, ctx) => {
+    // menor de 18 anos: os dados do pai, mãe ou responsável são obrigatórios
+    if (data.birth_date && calculateAge(data.birth_date) < 18) {
+      if (!data.guardian_name || data.guardian_name.length < 3) {
+        ctx.addIssue({ code: "custom", path: ["guardian_name"], message: "Informe o nome do pai, mãe ou responsável" });
+      }
+      if (!data.guardian_cpf || !isValidCpf(data.guardian_cpf)) {
+        ctx.addIssue({ code: "custom", path: ["guardian_cpf"], message: "CPF do responsável inválido" });
+      }
+      if (!data.guardian_rg || data.guardian_rg.length < 5) {
+        ctx.addIssue({ code: "custom", path: ["guardian_rg"], message: "Informe o RG do responsável" });
+      }
+      if (!data.guardian_phone || data.guardian_phone.replace(/\D/g, "").length < 10) {
+        ctx.addIssue({ code: "custom", path: ["guardian_phone"], message: "Telefone do responsável inválido" });
+      }
+    }
     if (data.continuous_med && !data.continuous_med_desc) {
       ctx.addIssue({
         code: "custom",
@@ -92,6 +112,9 @@ export const athleteFormSchema = z
 
 /** No formulário público, os 3 consentimentos são obrigatórios. */
 export const publicAthleteFormSchema = athleteFormSchema.superRefine((data, ctx) => {
+  if (data.birth_date && calculateAge(data.birth_date) >= 18 && !data.adult_declaration) {
+    ctx.addIssue({ code: "custom", path: ["adult_declaration"], message: "Declare que você é maior de idade" });
+  }
   if (!data.consent_lgpd) {
     ctx.addIssue({ code: "custom", path: ["consent_lgpd"], message: "Obrigatório" });
   }
@@ -106,6 +129,8 @@ export const publicAthleteFormSchema = athleteFormSchema.superRefine((data, ctx)
 export type AthleteFormValues = z.infer<typeof athleteFormSchema>;
 
 export const UNIFORM_SIZE_OPTIONS = UNIFORM_SIZES;
+
+export const ADULT_AGE = 18;
 
 export const RELATIONSHIP_OPTIONS = ["Pai", "Mãe", "Cônjuge", "Filho(a)", "Irmão(ã)", "Amigo(a)", "Outro"] as const;
 
@@ -131,6 +156,11 @@ export function parseAthleteFormData(formData: FormData) {
     uniform_size: String(formData.get("uniform_size") ?? ""),
     fee_amount: String(formData.get("fee_amount") ?? "").replace(",", "."),
     fee_due_day: String(formData.get("fee_due_day") ?? ""),
+    adult_declaration: bool("adult_declaration"),
+    guardian_name: String(formData.get("guardian_name") ?? ""),
+    guardian_cpf: String(formData.get("guardian_cpf") ?? ""),
+    guardian_rg: String(formData.get("guardian_rg") ?? ""),
+    guardian_phone: String(formData.get("guardian_phone") ?? ""),
     consent_lgpd: bool("consent_lgpd"),
     consent_terms: bool("consent_terms"),
     consent_image: bool("consent_image"),

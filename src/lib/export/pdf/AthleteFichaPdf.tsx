@@ -61,6 +61,18 @@ export function AthleteFichaPdf({ athlete, generatedAt }: { athlete: Athlete; ge
           </View>
         </View>
 
+        {athlete.guardian_name && (
+          <View style={local.section}>
+            <Text style={local.sectionTitle}>Responsável (menor de idade)</Text>
+            <View style={local.row}>
+              <Field label="Nome" value={athlete.guardian_name} />
+              <Field label="CPF" value={athlete.guardian_cpf ?? ""} />
+              <Field label="RG" value={athlete.guardian_rg ?? ""} />
+              <Field label="Telefone" value={athlete.guardian_phone ?? ""} />
+            </View>
+          </View>
+        )}
+
         <View style={local.section}>
           <Text style={local.sectionTitle}>Saúde</Text>
           <View style={local.row}>

@@ -9,8 +9,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { YesNoField } from "@/components/inscricao/YesNoField";
 import { PhotoField } from "@/components/inscricao/PhotoField";
 import { CategoryTiles, Field, FormSection } from "@/components/inscricao/form-parts";
-import { formatCpfInput, formatPhoneInput } from "@/lib/utils/format";
-import { RELATIONSHIP_OPTIONS, UNIFORM_SIZE_OPTIONS } from "@/lib/validation/athlete";
+import { calculateAge, formatCpfInput, formatPhoneInput } from "@/lib/utils/format";
+import { ADULT_AGE, RELATIONSHIP_OPTIONS, UNIFORM_SIZE_OPTIONS } from "@/lib/validation/athlete";
 import type { Category, Athlete } from "@/lib/types";
 
 export type AthleteActionState = { error: string | null; ok: boolean };
@@ -53,6 +53,14 @@ export function AthleteForm({
   const [cpf, setCpf] = useState(formatCpfInput(athlete?.cpf ?? ""));
   const [phone, setPhone] = useState(formatPhoneInput(athlete?.phone ?? prefill?.phone ?? ""));
   const [emergencyPhone, setEmergencyPhone] = useState(formatPhoneInput(athlete?.emergency_phone ?? ""));
+  const [birthDate, setBirthDate] = useState(athlete?.birth_date ?? "");
+  const [guardianCpf, setGuardianCpf] = useState(formatCpfInput(athlete?.guardian_cpf ?? ""));
+  const [guardianPhone, setGuardianPhone] = useState(formatPhoneInput(athlete?.guardian_phone ?? ""));
+
+  // menor de 18 anos precisa dos dados do responsável; maior de idade faz uma declaração
+  const age = /^\d{4}-\d{2}-\d{2}$/.test(birthDate) ? calculateAge(birthDate) : null;
+  const isMinor = age !== null && age < ADULT_AGE;
+  const isAdult = age !== null && age >= ADULT_AGE;
 
   // No link público a ficha é dividida em passos curtos; no painel ela fica numa página só.
   const isPublic = mode === "public";
@@ -81,6 +89,10 @@ export function AthleteForm({
         if (report) control.reportValidity();
         return false;
       }
+    }
+    if (n === 3 && isAdult && isPublic && !data.get("adult_declaration")) {
+      if (report) setStepError("Marque a declaração de que você é maior de idade.");
+      return false;
     }
     if (n === 3 && !(data.get("consent_lgpd") && data.get("consent_terms") && data.get("consent_image"))) {
       if (report) setStepError("Marque as três autorizações para enviar a inscrição.");
@@ -172,7 +184,14 @@ export function AthleteForm({
 
       <div className="grid gap-4 md:grid-cols-2">
         <Field label="Data de nascimento" htmlFor="birth_date">
-          <Input id="birth_date" name="birth_date" type="date" required defaultValue={athlete?.birth_date} />
+          <Input
+            id="birth_date"
+            name="birth_date"
+            type="date"
+            required
+            value={birthDate}
+            onChange={(e) => setBirthDate(e.target.value)}
+          />
         </Field>
         <Field label="CPF" htmlFor="cpf">
           <Input
@@ -281,6 +300,44 @@ export function AthleteForm({
         />
       </FormSection>
 
+      {isMinor && (
+        <FormSection
+          title="Responsável"
+          hint="Você é menor de 18 anos. Informe os dados do pai, mãe ou responsável legal, que também dá as autorizações abaixo."
+        >
+          <Field label="Nome do pai, mãe ou responsável" htmlFor="guardian_name">
+            <Input id="guardian_name" name="guardian_name" required defaultValue={athlete?.guardian_name ?? ""} />
+          </Field>
+          <div className="grid gap-4 md:grid-cols-2">
+            <Field label="CPF do responsável" htmlFor="guardian_cpf">
+              <Input
+                id="guardian_cpf"
+                name="guardian_cpf"
+                required
+                inputMode="numeric"
+                placeholder="000.000.000-00"
+                value={guardianCpf}
+                onChange={(e) => setGuardianCpf(formatCpfInput(e.target.value))}
+              />
+            </Field>
+            <Field label="RG do responsável" htmlFor="guardian_rg">
+              <Input id="guardian_rg" name="guardian_rg" required defaultValue={athlete?.guardian_rg ?? ""} />
+            </Field>
+            <Field label="Telefone do responsável" htmlFor="guardian_phone">
+              <Input
+                id="guardian_phone"
+                name="guardian_phone"
+                required
+                inputMode="numeric"
+                placeholder="(19) 99999-9999"
+                value={guardianPhone}
+                onChange={(e) => setGuardianPhone(formatPhoneInput(e.target.value))}
+              />
+            </Field>
+          </div>
+        </FormSection>
+      )}
+
       {mode === "admin" && (
         <FormSection
           id="mensalidade"
@@ -319,6 +376,12 @@ export function AthleteForm({
       {isPublic && (
         <FormSection title="Autorizações">
           <div className="divide-y divide-border">
+            {isAdult && (
+              <label className="flex cursor-pointer items-start gap-3 py-3.5">
+                <Checkbox name="adult_declaration" required className="mt-0.5" />
+                <span className="leading-snug">Declaro que sou maior de idade (18 anos ou mais).</span>
+              </label>
+            )}
             {CONSENTS.map((c) => (
               <label key={c.name} className="flex cursor-pointer items-start gap-3 py-3.5">
                 <Checkbox name={c.name} required className="mt-0.5" />

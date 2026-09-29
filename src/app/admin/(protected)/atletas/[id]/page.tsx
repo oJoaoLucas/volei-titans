@@ -237,6 +237,22 @@ export default async function AtletaDetailPage({ params }: { params: Promise<{ i
               <Row label="Telefone" value={athlete.emergency_phone} />
             </dl>
           </section>
+          {athlete.guardian_name && (
+            <section>
+              <h2 className="text-4xl">Responsável</h2>
+              <dl className="mt-1 divide-y divide-border">
+                <Row label="Nome" value={athlete.guardian_name} />
+                <Row label="CPF" value={athlete.guardian_cpf ? maskCpf(athlete.guardian_cpf) : null} />
+                <Row label="RG" value={athlete.guardian_rg} />
+                <Row label="Telefone" value={athlete.guardian_phone} />
+              </dl>
+            </section>
+          )}
+          {athlete.adult_declared_at && (
+            <p className="text-sm text-muted-foreground">
+              Declarou ser maior de idade em {formatDate(athlete.adult_declared_at)}.
+            </p>
+          )}
           <section>
             <h2 className="text-4xl">Saúde</h2>
             <dl className="mt-1 divide-y divide-border">
