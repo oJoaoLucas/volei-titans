@@ -17,6 +17,7 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://inscricao.voleititansararas.com.br"),
   title: "Titans Araras",
   description: "Sistema de gestão da Associação Esportiva Titans Araras",
   manifest: "/manifest.webmanifest",

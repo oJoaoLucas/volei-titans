@@ -12,6 +12,13 @@ export const viewport = { themeColor: "#0a0d19" };
 export const metadata = {
   title: "Inscrição no Titans Araras",
   description: "Preencha a ficha e entre para o time de vôlei Titans Araras. A comissão técnica confirma o seu cadastro.",
+  openGraph: {
+    title: "Inscrição no Titans Araras",
+    description: "Faça sua inscrição ou peça uma aula experimental no time de vôlei Titans Araras.",
+    siteName: "Titans Araras",
+    type: "website",
+    locale: "pt_BR",
+  },
 };
 
 // as turmas mudam no banco, então a página não pode ser fixada no build
