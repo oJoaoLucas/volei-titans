@@ -59,8 +59,11 @@ export type Training = {
   category_id: string | null;
   canceled: boolean;
   notes: string | null;
+  /** técnico (opcional) da chamada: um atleta da turma Comissão Técnica */
+  coach_athlete_id: string | null;
   created_at: string;
   categories?: Category | null;
+  coach?: { full_name: string } | null;
 };
 
 export type Attendance = {
@@ -111,5 +114,19 @@ export type TrialRequest = {
   scheduled_date: string | null;
   admin_note: string | null;
   consent_contact_at: string;
+  created_at: string;
+};
+
+export type NoticeKind = "aviso" | "lembrete" | "reuniao";
+
+/** Item do quadro da equipe. Sem data fica até alguém remover; com data some depois dela. */
+export type TeamNotice = {
+  id: string;
+  kind: NoticeKind;
+  title: string;
+  body: string | null;
+  event_date: string | null;
+  event_time: string | null;
+  created_by: string | null;
   created_at: string;
 };

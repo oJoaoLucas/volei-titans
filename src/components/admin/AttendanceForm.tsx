@@ -1,10 +1,10 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { cn } from "cn";
-import { CheckCircle, Prohibit, Note, MagnifyingGlass } from "@phosphor-icons/react/dist/ssr";
+import { CheckCircle, Prohibit, Note, MagnifyingGlass, PencilSimpleLine } from "@phosphor-icons/react/dist/ssr";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { AthleteAvatar } from "@/components/brand/AthleteAvatar";
@@ -30,11 +30,14 @@ export function AttendanceForm({
   athletes,
   photoUrls,
   initial,
+  alreadySaved,
 }: {
   trainingId: string;
   athletes: Athlete[];
   photoUrls: (string | null)[];
   initial: Record<string, { status: AttendanceStatus; reason: string | null }>;
+  /** já existe presença gravada para essa chamada */
+  alreadySaved: boolean;
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -47,6 +50,37 @@ export function AttendanceForm({
     }
     return map;
   });
+
+  // última versão gravada: serve para saber se há alterações ainda não salvas
+  const [saved, setSaved] = useState<{ snapshot: string; done: boolean }>(() => ({
+    snapshot: JSON.stringify(rows),
+    done: alreadySaved,
+  }));
+  const dirty = JSON.stringify(rows) !== saved.snapshot;
+
+  // avisa antes de sair da página com alterações não salvas (fechar aba, recarregar ou tocar num link do painel)
+  useEffect(() => {
+    if (!dirty) return;
+    const message = "Você tem alterações não salvas na chamada. Sair mesmo assim?";
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = message;
+    };
+    const onClick = (e: MouseEvent) => {
+      const link = (e.target as HTMLElement | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!link || link.target === "_blank" || e.defaultPrevented) return;
+      if (link.origin === window.location.origin && link.pathname !== window.location.pathname && !window.confirm(message)) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    };
+    window.addEventListener("beforeunload", onBeforeUnload);
+    document.addEventListener("click", onClick, true);
+    return () => {
+      window.removeEventListener("beforeunload", onBeforeUnload);
+      document.removeEventListener("click", onClick, true);
+    };
+  }, [dirty]);
 
   const counts = useMemo(() => {
     const c = { presente: 0, faltou: 0, justificada: 0 };
@@ -75,6 +109,7 @@ export function AttendanceForm({
     startTransition(async () => {
       try {
         await saveAttendanceAction(trainingId, entries);
+        setSaved({ snapshot: JSON.stringify(rows), done: true });
         toast.success("Chamada salva!");
         router.refresh();
       } catch {
@@ -89,13 +124,35 @@ export function AttendanceForm({
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="grid grid-cols-3 gap-2 text-center">
-        {OPTIONS.map((opt) => (
-          <div key={opt.value} className="rounded-2xl bg-secondary py-3">
-            <p className="font-heading text-4xl leading-none">{counts[opt.value]}</p>
-            <p className="mt-1 text-xs font-semibold text-muted-foreground">{opt.label === "Justificou" ? "Justificadas" : `${opt.label}s`}</p>
-          </div>
-        ))}
+      {/* resumo fixo no topo enquanto rola a lista */}
+      <div className="sticky top-16 z-20 -mx-4 bg-background/95 px-4 pt-1 pb-2 backdrop-blur-sm min-[1000px]:top-0">
+        <div className="grid grid-cols-3 gap-2 text-center">
+          {OPTIONS.map((opt) => (
+            <div key={opt.value} className="rounded-2xl bg-secondary py-2.5">
+              <p className="font-heading text-3xl leading-none">{counts[opt.value]}</p>
+              <p className="mt-1 text-xs font-semibold text-muted-foreground">{opt.label === "Justificou" ? "Justificadas" : `${opt.label}s`}</p>
+            </div>
+          ))}
+        </div>
+        <p
+          role="status"
+          className={cn(
+            "mt-2 flex items-center gap-1.5 text-sm font-semibold",
+            dirty ? "text-gold-text" : saved.done ? "text-success" : "text-muted-foreground"
+          )}
+        >
+          {dirty ? (
+            <>
+              <PencilSimpleLine className="size-4" weight="fill" /> Alterações não salvas
+            </>
+          ) : saved.done ? (
+            <>
+              <CheckCircle className="size-4" weight="fill" /> Chamada salva
+            </>
+          ) : (
+            <>Ainda não salva. Todos começam como presentes: marque quem faltou.</>
+          )}
+        </p>
       </div>
 
       <div className="flex flex-wrap gap-2">
@@ -133,7 +190,7 @@ export function AttendanceForm({
                       onClick={() => setStatus(athlete.id, opt.value)}
                       aria-pressed={active}
                       className={cn(
-                        "flex h-14 flex-col items-center justify-center gap-0.5 rounded-2xl border text-sm font-semibold transition-colors active:scale-[0.97]",
+                        "flex h-14 flex-col items-center justify-center gap-0.5 rounded-2xl border text-sm font-semibold transition-[transform,background-color,border-color,color] duration-150 ease-out active:scale-[0.97]",
                         active ? ACTIVE_STYLE[opt.value] : "border-input bg-background text-muted-foreground hover:bg-secondary"
                       )}
                     >
@@ -158,7 +215,7 @@ export function AttendanceForm({
       </ul>
 
       <Button size="lg" onClick={handleSave} disabled={isPending} className="sticky bottom-4 shadow-lg">
-        {isPending ? "Salvando..." : `Salvar chamada (${counts.presente} presentes)`}
+        {isPending ? "Salvando..." : dirty || !saved.done ? `Salvar chamada (${counts.presente} presentes)` : "Salvo. Toque para salvar de novo"}
       </Button>
     </div>
   );

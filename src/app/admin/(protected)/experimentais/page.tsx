@@ -7,6 +7,7 @@ import { DeleteTrialButton, TrialActions } from "@/components/admin/TrialActions
 import { ScheduleTrialDialog } from "@/components/admin/ScheduleTrialDialog";
 import { EmptyState } from "@/components/brand/EmptyState";
 import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/admin/PageHeader";
 import { WEEKDAY_NAMES, formatDate, todayInSaoPaulo } from "@/lib/utils/format";
 import { whatsappExperimental } from "@/lib/utils/whatsapp";
 import type { TrialRequest } from "@/lib/types";
@@ -41,6 +42,24 @@ const EMPTY: Record<TabKey, { title: string; description: string }> = {
 
 const STATUS_LABEL: Record<string, string> = { compareceu: "Fez a aula", desistiu: "Não fez a aula" };
 
+function dateHeading(date: string, today: string) {
+  const tomorrow = new Date(`${today}T12:00:00Z`);
+  tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
+  if (date === today) return "Hoje";
+  if (date === tomorrow.toISOString().slice(0, 10)) return "Amanhã";
+  return weekdayAndDate(date);
+}
+
+/** Agrupa as aulas marcadas por dia (a lista já vem na ordem da data). */
+function groupByDate(list: TrialRequest[]): [string, TrialRequest[]][] {
+  const groups = new Map<string, TrialRequest[]>();
+  for (const t of list) {
+    const key = t.scheduled_date ?? "sem-data";
+    groups.set(key, [...(groups.get(key) ?? []), t]);
+  }
+  return [...groups.entries()];
+}
+
 function weekdayAndDate(date: string) {
   const weekday = WEEKDAY_NAMES[new Date(`${date}T12:00:00Z`).getUTCDay()];
   return `${weekday}, ${formatDate(date).slice(0, 5)}`;
@@ -72,44 +91,8 @@ export default async function ExperimentaisPage({
           : b.created_at.localeCompare(a.created_at)
     );
 
-  return (
-    <div className="flex flex-col gap-5">
-      <div>
-        <h1 className="text-5xl md:text-6xl">Aula experimental</h1>
-        {counts.novas > 0 && (
-          <p className="mt-1 text-lg text-muted-foreground">
-            {counts.novas} {counts.novas === 1 ? "pessoa esperando" : "pessoas esperando"} contato
-          </p>
-        )}
-      </div>
-
-      <nav className="grid grid-cols-3 gap-1 rounded-full bg-secondary p-1.5 md:flex md:w-fit" aria-label="Situação dos pedidos">
-        {TABS.map((t) => (
-          <Link
-            key={t.key}
-            href={t.key === "novas" ? "/admin/experimentais" : `/admin/experimentais?aba=${t.key}`}
-            aria-current={tab === t.key ? "page" : undefined}
-            className={cn(
-              "relative flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-full px-2 text-[0.95rem] font-semibold transition-colors md:px-5 md:text-base",
-              tab === t.key ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
-            )}
-          >
-            {t.label}
-            {counts[t.key] > 0 && (
-              // no celular o contador fica no cantinho da aba para não apertar o nome
-              <span className="absolute -top-1 right-0.5 flex min-w-5 items-center justify-center rounded-full bg-gold px-1 text-[11px] font-bold text-gold-foreground md:static md:px-1.5 md:text-xs">
-                {counts[t.key]}
-              </span>
-            )}
-          </Link>
-        ))}
-      </nav>
-
-      {visible.length === 0 ? (
-        <EmptyState icon={HandWaving} title={EMPTY[tab].title} description={EMPTY[tab].description} />
-      ) : (
-        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {visible.map((trial) => {
+  function renderCards(list: TrialRequest[]) {
+    return list.map((trial) => {
             const interests = trial.category_ids.map((id) => categoryName.get(id)).filter(Boolean) as string[];
             const firstName = trial.full_name.split(" ")[0];
             return (
@@ -178,8 +161,61 @@ export default async function ExperimentaisPage({
                 <TrialActions trial={trial} today={today} />
               </li>
             );
-          })}
-        </ul>
+    });
+  }
+
+  return (
+    <div className="flex flex-col gap-5">
+      <PageHeader
+        title="Aula experimental"
+        description={
+          counts.novas > 0
+            ? `${counts.novas} ${counts.novas === 1 ? "pessoa esperando" : "pessoas esperando"} contato, a mais antiga primeiro.`
+            : "Pedidos feitos pelo link público de inscrição."
+        }
+      />
+
+      <nav className="grid grid-cols-3 gap-1 rounded-full bg-secondary p-1.5 md:flex md:w-fit" aria-label="Situação dos pedidos">
+        {TABS.map((t) => (
+          <Link
+            key={t.key}
+            href={t.key === "novas" ? "/admin/experimentais" : `/admin/experimentais?aba=${t.key}`}
+            aria-current={tab === t.key ? "page" : undefined}
+            className={cn(
+              "relative flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-full px-2 text-[0.95rem] font-semibold transition-colors md:px-5 md:text-base",
+              tab === t.key ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+            )}
+          >
+            {t.label}
+            {counts[t.key] > 0 && (
+              // no celular o contador fica no cantinho da aba para não apertar o nome
+              <span className="absolute -top-1 right-0.5 flex min-w-5 items-center justify-center rounded-full bg-gold px-1 text-[11px] font-bold text-gold-foreground md:static md:px-1.5 md:text-xs">
+                {counts[t.key]}
+              </span>
+            )}
+          </Link>
+        ))}
+      </nav>
+
+      {visible.length === 0 ? (
+        <EmptyState icon={HandWaving} title={EMPTY[tab].title} description={EMPTY[tab].description} />
+      ) : (
+        tab === "agendadas" ? (
+          <div className="flex flex-col gap-6">
+            {groupByDate(visible).map(([date, list]) => (
+              <section key={date} aria-label={dateHeading(date, today)}>
+                <h2 className="mb-3 flex items-center gap-2 text-2xl">
+                  <CalendarBlank className="size-6 text-primary" weight="fill" />
+                  {dateHeading(date, today)}
+                  <span className="rounded-full bg-secondary px-2 text-sm font-bold text-muted-foreground">{list.length}</span>
+                </h2>
+                <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">{renderCards(list)}</ul>
+              </section>
+            ))}
+          </div>
+        ) : (
+          <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">{renderCards(visible)}</ul>
+        )
       )}
     </div>
   );

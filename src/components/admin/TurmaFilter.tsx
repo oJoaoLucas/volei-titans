@@ -5,7 +5,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import type { Category } from "@/lib/types";
 
 /** Filtro de turma que guarda a escolha na URL (?categoria=) mantendo os outros filtros. */
-export function TurmaFilter({ categories }: { categories: Category[] }) {
+export function TurmaFilter({ categories, className }: { categories: Category[]; className?: string }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -15,12 +15,13 @@ export function TurmaFilter({ categories }: { categories: Category[] }) {
       defaultValue={searchParams.get("categoria") ?? "todas"}
       onValueChange={(value) => {
         const params = new URLSearchParams(searchParams.toString());
+        params.delete("pagina"); // a lista recomeça na primeira página
         if (value === "todas") params.delete("categoria");
         else params.set("categoria", value);
         router.push(`${pathname}?${params.toString()}`);
       }}
     >
-      <SelectTrigger className="w-full sm:w-72" aria-label="Turma">
+      <SelectTrigger className={className ?? "w-full sm:w-72"} aria-label="Turma">
         <SelectValue placeholder="Turma" />
       </SelectTrigger>
       <SelectContent>

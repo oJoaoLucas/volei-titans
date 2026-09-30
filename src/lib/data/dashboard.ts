@@ -1,11 +1,97 @@
 import "server-only";
 import { countPendingAthletes, listBirthdaysInMonth, listActiveAthletesByCategory } from "@/lib/data/athletes";
-import { countConsecutiveAbsences, listTrainingsWithCounts } from "@/lib/data/trainings";
+import { listTrainingsWithCounts } from "@/lib/data/trainings";
 import { listCategories } from "@/lib/data/categories";
-import { countNewTrialRequests } from "@/lib/data/trials";
+import { countNewTrialRequests, countScheduledTrials } from "@/lib/data/trials";
+import { listActiveNotices } from "@/lib/data/notices";
 import { getFeesSummaryForMonth } from "@/lib/data/fees";
-import { getMonthlyAttendanceReport } from "@/lib/data/attendance-report";
+import { supabaseAdmin } from "@/lib/supabase/admin";
+import type { Athlete, AttendanceStatus, Category } from "@/lib/types";
 import { todayInSaoPaulo } from "@/lib/utils/format";
+
+type WindowRow = { athlete_id: string; status: AttendanceStatus; training_id: string; trainings: { date: string; category_id: string | null } };
+
+/**
+ * Presença dos últimos 60 dias em poucas consultas (treinos + presenças, em páginas de 1000), em vez de
+ * uma consulta por turma e por atleta. Daí saem a presença do mês por turma e o alerta de faltas seguidas.
+ */
+async function loadAttendanceWindow(today: string) {
+  const from = new Date(`${today}T12:00:00Z`);
+  from.setUTCDate(from.getUTCDate() - 60);
+  const fromDate = from.toISOString().slice(0, 10);
+
+  const trainingsQuery = supabaseAdmin.from("trainings").select("id, date, category_id").gte("date", fromDate).lte("date", today);
+  const attendance: WindowRow[] = [];
+  const fetchAttendance = async () => {
+    for (let start = 0; ; start += 1000) {
+      const { data, error } = await supabaseAdmin
+        .from("attendance")
+        .select("athlete_id, status, training_id, trainings!inner(date, category_id)")
+        .gte("trainings.date", fromDate)
+        .lte("trainings.date", today)
+        .range(start, start + 999);
+      if (error) throw new Error(error.message);
+      attendance.push(...(data as unknown as WindowRow[]));
+      if (data.length < 1000) break;
+    }
+  };
+
+  const [{ data: trainings, error }] = await Promise.all([trainingsQuery, fetchAttendance()]);
+  if (error) throw new Error(error.message);
+  return { trainings: trainings as { id: string; date: string; category_id: string | null }[], attendance };
+}
+
+/** Mesma conta do relatório mensal: presenças / (chamadas da turma no mês - justificadas), média dos atletas da turma. */
+function monthlyAttendanceByCategory(
+  categories: Category[],
+  athletes: Athlete[],
+  window: Awaited<ReturnType<typeof loadAttendanceWindow>>,
+  yyyyMm: string
+) {
+  const monthTrainings = window.trainings.filter((t) => t.date.startsWith(yyyyMm));
+  const monthAttendance = new Map<string, AttendanceStatus>(); // "treino|atleta" -> situação
+  for (const a of window.attendance) {
+    if (a.trainings.date.startsWith(yyyyMm)) monthAttendance.set(`${a.training_id}|${a.athlete_id}`, a.status);
+  }
+
+  return categories.map((category) => {
+    const trainings = monthTrainings.filter((t) => t.category_id === category.id || t.category_id === null);
+    const members = athletes.filter((a) => a.categories.some((c) => c.id === category.id));
+    const values: number[] = [];
+    for (const athlete of members) {
+      let presences = 0;
+      let justified = 0;
+      for (const t of trainings) {
+        const status = monthAttendance.get(`${t.id}|${athlete.id}`);
+        if (status === "presente") presences++;
+        else if (status === "justificada") justified++;
+      }
+      const denominator = trainings.length - justified;
+      if (denominator > 0) values.push(Math.round((presences / denominator) * 100));
+    }
+    const pct = values.length ? Math.round(values.reduce((a, b) => a + b, 0) / values.length) : null;
+    return { category, pct, sessions: trainings.length };
+  });
+}
+
+/** Atletas com 3 faltas seguidas nas chamadas mais recentes (justificada ou presença interrompe a sequência). */
+function athletesWithAbsenceStreak(athletes: Athlete[], window: Awaited<ReturnType<typeof loadAttendanceWindow>>, min = 3) {
+  const byAthlete = new Map<string, { date: string; status: AttendanceStatus }[]>();
+  for (const a of window.attendance) {
+    const list = byAthlete.get(a.athlete_id) ?? [];
+    list.push({ date: a.trainings.date, status: a.status });
+    byAthlete.set(a.athlete_id, list);
+  }
+  return athletes.filter((athlete) => {
+    const rows = (byAthlete.get(athlete.id) ?? []).sort((x, y) => (x.date < y.date ? 1 : -1));
+    let streak = 0;
+    for (const row of rows) {
+      if (row.status === "faltou") streak++;
+      else break;
+    }
+    return streak >= min;
+  });
+}
 
 export async function getDashboardData() {
   const today = todayInSaoPaulo();
@@ -14,36 +100,24 @@ export async function getDashboardData() {
   const day = Number(today.slice(8, 10));
   const weekday = new Date(`${today}T12:00:00Z`).getUTCDay();
 
-  const [categories, pendingCount, newTrialCount, feesSummary, birthdays, activeAthletes, todayTrainings] = await Promise.all([
+  const [categories, pendingCount, newTrialCount, scheduledTrialCount, notices, feesSummary, birthdays, activeAthletes, todayTrainings] = await Promise.all([
     listCategories({ onlyActive: true }),
     countPendingAthletes(),
     countNewTrialRequests(),
+    countScheduledTrials(),
+    listActiveNotices(),
     getFeesSummaryForMonth(yyyyMm),
     listBirthdaysInMonth(month),
     listActiveAthletesByCategory(null),
     listTrainingsWithCounts({ from: today, to: today }),
   ]);
 
-  // presença média por turma no mês
-  const perCategory = await Promise.all(
-    categories.map(async (category) => {
-      const { rows, trainings } = await getMonthlyAttendanceReport(yyyyMm, category.id);
-      const values = rows.map((r) => r.pct).filter((p): p is number => p !== null);
-      const pct = values.length ? Math.round(values.reduce((a, b) => a + b, 0) / values.length) : null;
-      return { category, pct, sessions: trainings.length };
-    })
-  );
+  // presença do mês por turma e alerta de faltas seguidas, calculados juntos a partir de uma única leitura
+  const attendanceWindow = await loadAttendanceWindow(today);
+  const perCategory = monthlyAttendanceByCategory(categories, activeAthletes, attendanceWindow, yyyyMm);
   const avgValues = perCategory.map((c) => c.pct).filter((p): p is number => p !== null);
   const avgAttendancePct = avgValues.length ? Math.round(avgValues.reduce((a, b) => a + b, 0) / avgValues.length) : null;
-
-  // alerta de 3 faltas seguidas (limita a checagem pra não estourar em times muito grandes)
-  const streaks = await Promise.all(
-    activeAthletes.slice(0, 100).map(async (athlete) => ({
-      athlete,
-      streak: await countConsecutiveAbsences(athlete.id),
-    }))
-  );
-  const athletesOnAlert = streaks.filter((s) => s.streak >= 3).map((s) => s.athlete);
+  const athletesOnAlert = athletesWithAbsenceStreak(activeAthletes, attendanceWindow);
 
   const todayCategories = categories.filter((c) => c.training_days.includes(weekday));
   const doneToday = new Set(
@@ -65,6 +139,8 @@ export async function getDashboardData() {
     doneToday,
     pendingCount,
     newTrialCount,
+    scheduledTrialCount,
+    notices,
     feesSummary,
     perCategory,
     avgAttendancePct,

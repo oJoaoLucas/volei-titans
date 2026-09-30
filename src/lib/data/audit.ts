@@ -27,3 +27,17 @@ export async function listAuditLog(limit = 200) {
   if (error) throw new Error(error.message);
   return data;
 }
+
+/** Registros de auditoria em páginas, do mais recente ao mais antigo; só leitura (nada aqui altera o histórico). */
+export async function listAuditPage(params: { actions?: string[]; page: number; pageSize: number }) {
+  const start = (params.page - 1) * params.pageSize;
+  let query = supabaseAdmin
+    .from("audit_log")
+    .select("*", { count: "exact" })
+    .order("created_at", { ascending: false })
+    .range(start, start + params.pageSize - 1);
+  if (params.actions && params.actions.length > 0) query = query.in("action", params.actions);
+  const { data, error, count } = await query;
+  if (error) throw new Error(error.message);
+  return { entries: data, total: count ?? 0 };
+}

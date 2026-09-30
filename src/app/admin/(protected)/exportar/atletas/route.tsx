@@ -22,8 +22,9 @@ export async function GET(request: NextRequest) {
   const format = searchParams.get("format") ?? "csv";
   const status = (searchParams.get("status") as AthleteStatus | null) ?? undefined;
   const categoryId = searchParams.get("categoria") ?? undefined;
+  const search = searchParams.get("q") ?? undefined;
 
-  const athletes = await listAthletes({ status, categoryId });
+  const athletes = await listAthletes({ status, categoryId, search });
   const filterLabel = status ? `Status: ${STATUS_LABEL[status]}` : "Todos os status";
   const filename = `titans_atletas_${todayInSaoPaulo().slice(0, 7)}`;
 

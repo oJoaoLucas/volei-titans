@@ -31,6 +31,11 @@ export function todayInSaoPaulo(): string {
   return formatter.format(new Date());
 }
 
+/** Hora atual em São Paulo (HH:MM), para comparar com horários guardados no banco. */
+export function nowTimeInSaoPaulo(): string {
+  return new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date());
+}
+
 export function maskCpf(cpf: string, { full = false }: { full?: boolean } = {}): string {
   const digits = cpf.replace(/\D/g, "").padStart(11, "0");
   if (full) {

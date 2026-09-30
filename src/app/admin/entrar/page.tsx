@@ -3,7 +3,7 @@ import { LoginForm } from "@/components/admin/LoginForm";
 
 export default function LoginPage() {
   return (
-    <div className="flex min-h-dvh flex-col bg-header text-header-foreground md:flex-row">
+    <div className="public-shell-navy flex min-h-dvh flex-col bg-header text-header-foreground md:flex-row">
       {/* Marca */}
       <section className="relative flex flex-1 flex-col items-center justify-center overflow-hidden px-6 pt-12 pb-10 text-center md:pb-12">
         <div className="pointer-events-none absolute top-1/2 left-1/2 size-[36rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/40 blur-3xl" />

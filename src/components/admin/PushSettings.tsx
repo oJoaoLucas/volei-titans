@@ -97,9 +97,8 @@ export function PushSettings() {
   }
 
   return (
-    <section>
-      <h2 className="text-4xl">Avisos no celular</h2>
-      <p className="mt-1 text-muted-foreground">
+    <div>
+      <p className="text-muted-foreground">
         Receba uma notificação neste aparelho quando chegar uma inscrição nova ou um pedido de aula experimental.
       </p>
 
@@ -140,6 +139,6 @@ export function PushSettings() {
           </p>
         )}
       </div>
-    </section>
+    </div>
   );
 }

@@ -5,7 +5,10 @@ import { TurmaAthletesDialog } from "@/components/admin/TurmaAthletesDialog";
 import { CategoryDialog } from "@/components/admin/CategoryDialog";
 import { EmptyState } from "@/components/brand/EmptyState";
 import { ActiveToggle } from "@/components/admin/ActiveToggle";
+import { PageHeader } from "@/components/admin/PageHeader";
+import { Panel } from "@/components/admin/Panel";
 import { WEEKDAY_NAMES } from "@/lib/utils/format";
+import type { Category } from "@/lib/types";
 
 export default async function CategoriasPage() {
   const [categories, activeAthletes] = await Promise.all([listCategories(), listAthletes({ status: "ativo" })]);
@@ -20,28 +23,19 @@ export default async function CategoriasPage() {
     }
   }
 
-  return (
-    <div className="flex flex-col gap-5">
-      <h1 className="text-5xl md:text-6xl">Turmas</h1>
-      <CategoryDialog />
+  const active = categories.filter((c) => c.active);
+  const inactive = categories.filter((c) => !c.active);
 
-      {categories.length === 0 ? (
-        <EmptyState
-          icon={Stack}
-          title="Nenhuma categoria ainda"
-          description='Toque em "Nova categoria" para criar a primeira turma (ex: 30+ Feminino Sexta).'
-        />
-      ) : (
-        <ul className="divide-y divide-border">
-          {categories.map((category) => (
-            <li key={category.id} className="flex items-center justify-between gap-3 py-4">
-              <div className={category.active ? "" : "opacity-60"}>
-                <p className="text-lg font-bold">
-                  {category.name}
-                  {!category.active && <span className="ml-2 text-sm font-semibold text-muted-foreground">(desativada)</span>}
-                </p>
-                <TurmaAthletesDialog turmaName={category.name} athletes={byTurma.get(category.id) ?? []} />
-                <p className="text-muted-foreground">
+  const renderRows = (list: Category[]) => {
+    return (
+      <ul className="divide-y divide-border">
+        {list.map((category) => {
+          const members = byTurma.get(category.id) ?? [];
+          return (
+            <li key={category.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-3.5 first:pt-0 last:pb-0">
+              <div className={category.active ? "min-w-0" : "min-w-0 opacity-70"}>
+                <p className="text-lg leading-tight font-bold">{category.name}</p>
+                <p className="mt-0.5 text-muted-foreground">
                   {category.training_days.length > 0
                     ? category.training_days
                         .slice()
@@ -50,15 +44,48 @@ export default async function CategoriasPage() {
                         .join(", ")
                     : "Sem dias definidos"}
                   {category.training_time ? `, ${category.training_time.slice(0, 5)}` : ""}
+                  {" · "}
+                  {members.length} {members.length === 1 ? "integrante" : "integrantes"}
                 </p>
+                <TurmaAthletesDialog turmaName={category.name} athletes={members} />
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-3">
+                <span className="text-sm font-semibold text-muted-foreground">{category.active ? "Ativa" : "Desativada"}</span>
                 <ActiveToggle categoryId={category.id} active={category.active} />
                 <CategoryDialog category={category} />
               </div>
             </li>
-          ))}
-        </ul>
+          );
+        })}
+      </ul>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-5">
+      <PageHeader
+        title="Turmas"
+        description={`${active.length} ${active.length === 1 ? "ativa" : "ativas"}${inactive.length > 0 ? ` e ${inactive.length} ${inactive.length === 1 ? "desativada" : "desativadas"}` : ""}. Turma desativada some da chamada e do formulário de inscrição, mas os atletas continuam cadastrados.`}
+        actions={<CategoryDialog />}
+      />
+
+      {categories.length === 0 ? (
+        <EmptyState
+          icon={Stack}
+          title="Nenhuma turma ainda"
+          description='Toque em "Nova categoria" para criar a primeira turma (ex: 30+ Feminino Sexta).'
+        />
+      ) : (
+        <>
+          <Panel title="Ativas">
+            {active.length > 0 ? renderRows(active) : <p className="text-muted-foreground">Nenhuma turma ativa.</p>}
+          </Panel>
+          {inactive.length > 0 && (
+            <Panel title="Desativadas">
+              renderRows(inactive)
+            </Panel>
+          )}
+        </>
       )}
     </div>
   );

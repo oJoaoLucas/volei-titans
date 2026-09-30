@@ -34,3 +34,20 @@ export async function getAthletePhotoUrl(
   }
   return data.signedUrl;
 }
+
+/** Várias fotos de uma vez (uma chamada ao storage em vez de uma por atleta). Mantém a ordem; sem foto vira null. */
+export async function getAthletePhotoUrls(
+  paths: (string | null)[],
+  expiresInSeconds = 60 * 60
+): Promise<(string | null)[]> {
+  const wanted = [...new Set(paths.filter((p): p is string => Boolean(p)))];
+  if (wanted.length === 0) return paths.map(() => null);
+
+  const { data, error } = await supabaseAdmin.storage.from(BUCKET).createSignedUrls(wanted, expiresInSeconds);
+  if (error || !data) {
+    console.error("[storage] falha ao gerar signed URLs:", error?.message);
+    return paths.map(() => null);
+  }
+  const byPath = new Map(data.map((d) => [d.path, d.signedUrl]));
+  return paths.map((p) => (p ? (byPath.get(p) ?? null) : null));
+}

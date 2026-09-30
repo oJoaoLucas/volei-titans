@@ -1,51 +1,66 @@
 import { Cake, ChartBar, Users, Wallet } from "@phosphor-icons/react/dist/ssr";
 import { DownloadMenu } from "@/components/admin/DownloadMenu";
-import { todayInSaoPaulo } from "@/lib/utils/format";
+import { PageHeader } from "@/components/admin/PageHeader";
+import { MONTH_NAMES, todayInSaoPaulo } from "@/lib/utils/format";
 
 export default function ExportarPage() {
   const yyyyMm = todayInSaoPaulo().slice(0, 7);
+  const monthLabel = `${MONTH_NAMES[Number(yyyyMm.slice(5, 7)) - 1]} de ${yyyyMm.slice(0, 4)}`;
 
   const items = [
-    { icon: Users, title: "Atletas", description: "Todos os ativos", href: "/admin/exportar/atletas?status=ativo" },
+    {
+      icon: Users,
+      title: "Atletas ativos",
+      content: "Nome, telefone, turma, uniforme, situação e data de inscrição.",
+      scope: "Todos os atletas ativos, de todas as turmas.",
+      href: "/admin/exportar/atletas?status=ativo",
+    },
     {
       icon: ChartBar,
       title: "Presença do mês",
-      description: yyyyMm,
+      content: "Presente, falta e justificada de cada atleta em cada chamada, com o percentual.",
+      scope: `Período: ${monthLabel}, todas as turmas.`,
       href: `/admin/exportar/presenca?mes=${yyyyMm}`,
     },
     {
       icon: Wallet,
       title: "Mensalidades do mês",
-      description: yyyyMm,
+      content: "Atleta, valor, vencimento e situação do pagamento.",
+      scope: `Período: ${monthLabel}.`,
       href: `/admin/exportar/mensalidades?mes=${yyyyMm}`,
     },
     {
       icon: Cake,
       title: "Aniversariantes do mês",
-      description: yyyyMm,
+      content: "Nome, data de nascimento e telefone de quem faz aniversário.",
+      scope: `Período: ${monthLabel}.`,
       href: `/admin/exportar/aniversariantes?mes=${yyyyMm.slice(5, 7)}`,
     },
   ];
 
   return (
     <div className="flex flex-col gap-5">
-      <h1 className="text-5xl md:text-6xl">Exportar</h1>
-      <p className="text-muted-foreground">
-        Baixe os dados em CSV, Excel ou PDF. Nas telas de Atletas, Presença e Mensalidades, o botão
-        &quot;Baixar&quot; já respeita os filtros que você escolheu ali.
-      </p>
+      <PageHeader
+        title="Exportar"
+        description="Baixe os dados em CSV, Excel ou PDF. Para outro período ou turma, use o botão Baixar dentro das telas de Atletas, Relatórios e Mensalidades: ele segue os filtros que você escolheu ali."
+      />
 
-      <ul className="divide-y divide-border">
+      <ul className="grid gap-4 md:grid-cols-2">
         {items.map((item) => (
-          <li key={item.title} className="flex items-center justify-between gap-3 py-4">
-            <div className="flex items-center gap-3">
-              <item.icon className="size-7 text-primary" weight="duotone" />
-              <div>
-                <p className="text-lg font-bold">{item.title}</p>
-                <p className="text-muted-foreground">{item.description}</p>
+          <li key={item.title} className="flex min-w-0 flex-col gap-4 rounded-2xl border border-border bg-card p-4 md:p-5">
+            <div className="flex items-start gap-3">
+              <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <item.icon className="size-7" weight="duotone" />
+              </span>
+              <div className="min-w-0">
+                <h2 className="text-2xl">{item.title}</h2>
+                <p className="mt-1 text-muted-foreground">{item.content}</p>
+                <p className="mt-1 text-sm font-semibold">{item.scope}</p>
               </div>
             </div>
-            <DownloadMenu baseHref={item.href} />
+            <div className="mt-auto">
+              <DownloadMenu baseHref={item.href} />
+            </div>
           </li>
         ))}
       </ul>

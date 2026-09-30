@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { CheckCircle, Tray, Warning, WhatsappLogo } from "@phosphor-icons/react/dist/ssr";
 import { listAthletes } from "@/lib/data/athletes";
-import { getAthletePhotoUrl } from "@/lib/storage/photos";
+import { getAthletePhotoUrls } from "@/lib/storage/photos";
 import { AthleteAvatar } from "@/components/brand/AthleteAvatar";
 import { AthleteActions } from "@/components/admin/AthleteActions";
 import { EmptyState } from "@/components/brand/EmptyState";
 import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/admin/PageHeader";
 import { whatsappChamarInscricao } from "@/lib/utils/whatsapp";
 import { calculateAge, formatDate } from "@/lib/utils/format";
 import type { Athlete } from "@/lib/types";
@@ -20,19 +21,20 @@ function healthFlags(a: Athlete): string[] {
 }
 
 export default async function InscricoesPage() {
-  const pendentes = await listAthletes({ status: "pendente" });
-  const photoUrls = await Promise.all(pendentes.map((a) => getAthletePhotoUrl(a.photo_path)));
+  // quem espera há mais tempo aparece primeiro
+  const pendentes = (await listAthletes({ status: "pendente" })).sort((a, b) => a.created_at.localeCompare(b.created_at));
+  const photoUrls = await getAthletePhotoUrls(pendentes.map((a) => a.photo_path));
 
   return (
     <div className="flex flex-col gap-5">
-      <div>
-        <h1 className="text-5xl md:text-6xl">Inscrições</h1>
-        {pendentes.length > 0 && (
-          <p className="mt-1 text-lg text-muted-foreground">
-            {pendentes.length} {pendentes.length === 1 ? "pessoa aguardando" : "pessoas aguardando"} aprovação
-          </p>
-        )}
-      </div>
+      <PageHeader
+        title="Inscrições"
+        description={
+          pendentes.length > 0
+            ? `${pendentes.length} ${pendentes.length === 1 ? "pessoa aguardando" : "pessoas aguardando"} aprovação, a mais antiga primeiro.`
+            : "Cadastros feitos pelo link público esperando a decisão da comissão."
+        }
+      />
 
       {pendentes.length === 0 ? (
         <EmptyState

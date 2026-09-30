@@ -15,6 +15,8 @@ import { Button } from "@/components/ui/button";
 import { Donut } from "@/components/admin/Donut";
 import { AthleteAvatar } from "@/components/brand/AthleteAvatar";
 import { Logo } from "@/components/brand/Logo";
+import { Panel } from "@/components/admin/Panel";
+import { TeamBoard } from "@/components/admin/TeamBoard";
 import { formatCurrency, MONTH_NAMES, WEEKDAY_NAMES } from "@/lib/utils/format";
 import { whatsappAniversario, whatsappCobranca, whatsappFaltas } from "@/lib/utils/whatsapp";
 
@@ -27,8 +29,46 @@ export default async function AdminHomePage() {
   const pendingNotOverdue = Math.max(pending - overdueTotal, 0);
   const hasAttention = data.pendingCount > 0 || data.newTrialCount > 0 || overdue.length > 0 || data.athletesOnAlert.length > 0;
 
+  const feesCount = data.feesSummary.all.length;
+  const monthLower = monthLabel.toLowerCase();
+
+  const tiles = [
+    {
+      key: "inscricoes",
+      href: "/admin/inscricoes",
+      label: "Inscrições",
+      value: String(data.pendingCount),
+      sub: data.pendingCount > 0 ? "esperando aprovação" : "nenhuma pendente",
+      highlight: data.pendingCount > 0,
+    },
+    {
+      key: "experimental",
+      href: "/admin/experimentais",
+      label: "Aula experimental",
+      value: String(data.newTrialCount),
+      sub: `${data.newTrialCount === 1 ? "nova" : "novas"}, ${data.scheduledTrialCount} ${data.scheduledTrialCount === 1 ? "agendada" : "agendadas"}`,
+      highlight: data.newTrialCount > 0,
+    },
+    {
+      key: "mensalidades",
+      href: "/admin/mensalidades",
+      label: `Recebido em ${monthLower}`,
+      value: feesCount > 0 ? formatCurrency(received) : "-",
+      sub: feesCount > 0 ? `${formatCurrency(pending)} a receber` : "sem mensalidades lançadas",
+      highlight: false,
+    },
+    {
+      key: "presenca",
+      href: "/admin/relatorios",
+      label: "Presença do mês",
+      value: data.avgAttendancePct !== null ? `${data.avgAttendancePct}%` : "-",
+      sub: data.avgAttendancePct !== null ? `${data.activeAthleteCount} atletas ativos` : "sem chamada neste mês",
+      highlight: false,
+    },
+  ];
+
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-5">
       {/* Abertura: o que fazer hoje */}
       <section className="relative overflow-hidden rounded-3xl bg-header px-5 py-6 text-header-foreground md:px-8 md:py-8">
         <div className="pointer-events-none absolute -right-6 -bottom-8 opacity-90 md:right-6 md:bottom-auto md:top-1/2 md:-translate-y-1/2">
@@ -36,7 +76,7 @@ export default async function AdminHomePage() {
         </div>
         <div className="relative max-w-md">
           <h1 className="text-5xl md:text-6xl">
-            {WEEKDAY_NAMES[data.weekday]}, {d} de {monthLabel.toLowerCase()}
+            {WEEKDAY_NAMES[data.weekday]}, {d} de {monthLower}
           </h1>
 
           {data.todayCategories.length > 0 ? (
@@ -71,14 +111,34 @@ export default async function AdminHomePage() {
         </div>
       </section>
 
+      {/* Indicadores: cada um abre a lista correspondente */}
+      <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {tiles.map((tile) => (
+          <li key={tile.key}>
+            <Link
+              href={tile.href}
+              className={cn(
+                "flex h-full flex-col gap-0.5 rounded-2xl border p-4 transition-[transform,background-color,border-color] duration-150 ease-out outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.98] [@media(hover:hover)]:hover:border-primary/50",
+                tile.highlight ? "border-gold bg-gold/15" : "border-border bg-card"
+              )}
+            >
+              <span className="text-sm font-semibold text-muted-foreground">{tile.label}</span>
+              <span className="font-heading text-4xl leading-none">{tile.value}</span>
+              <span className="text-sm leading-snug text-muted-foreground">{tile.sub}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+
+      <TeamBoard notices={data.notices} today={data.today} />
+
       {/* Precisa de atenção */}
       {hasAttention && (
-        <section>
-          <h2 className="text-4xl">Precisa de atenção</h2>
-          <ul className="mt-2 divide-y divide-border">
+        <Panel title="Precisa de atenção">
+          <ul className="divide-y divide-border">
             {data.pendingCount > 0 && (
               <li>
-                <Link href="/admin/inscricoes" className="flex items-center gap-3 py-4">
+                <Link href="/admin/inscricoes" className="flex items-center gap-3 py-3.5 first:pt-0 last:pb-0">
                   <span className="flex size-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
                     <Tray className="size-6" weight="fill" />
                   </span>
@@ -94,7 +154,7 @@ export default async function AdminHomePage() {
             )}
             {data.newTrialCount > 0 && (
               <li>
-                <Link href="/admin/experimentais" className="flex items-center gap-3 py-4">
+                <Link href="/admin/experimentais" className="flex items-center gap-3 py-3.5 first:pt-0 last:pb-0">
                   <span className="flex size-12 items-center justify-center rounded-2xl bg-header text-header-foreground">
                     <HandWaving className="size-6" weight="fill" />
                   </span>
@@ -112,7 +172,7 @@ export default async function AdminHomePage() {
               const athlete = fee.athletes;
               if (!athlete) return null;
               return (
-                <li key={fee.id} className="flex items-center gap-3 py-4">
+                <li key={fee.id} className="flex items-center gap-3 py-3.5 first:pt-0 last:pb-0">
                   <span className="flex size-12 items-center justify-center rounded-2xl bg-destructive text-white">
                     <Warning className="size-6" weight="fill" />
                   </span>
@@ -140,7 +200,7 @@ export default async function AdminHomePage() {
               );
             })}
             {data.athletesOnAlert.map((athlete) => (
-              <li key={athlete.id} className="flex items-center gap-3 py-4">
+              <li key={athlete.id} className="flex items-center gap-3 py-3.5 first:pt-0 last:pb-0">
                 <span className="flex size-12 items-center justify-center rounded-2xl bg-gold text-gold-foreground">
                   <Warning className="size-6" weight="fill" />
                 </span>
@@ -156,19 +216,20 @@ export default async function AdminHomePage() {
               </li>
             ))}
           </ul>
-        </section>
+        </Panel>
       )}
 
-      <div className="grid gap-8 lg:grid-cols-2">
+      <div className="grid gap-5 lg:grid-cols-2">
         {/* Mensalidades */}
-        <section>
-          <div className="flex items-end justify-between">
-            <h2 className="text-4xl">Mensalidades de {monthLabel.toLowerCase()}</h2>
-            <Link href="/admin/mensalidades" className="shrink-0 pb-1 text-sm font-semibold whitespace-nowrap text-primary">
+        <Panel
+          title={`Mensalidades de ${monthLower}`}
+          action={
+            <Link href="/admin/mensalidades" className="-my-2 flex min-h-11 shrink-0 items-center px-1 text-sm font-semibold whitespace-nowrap text-primary">
               Ver tudo
             </Link>
-          </div>
-          <div className="mt-4 flex flex-wrap items-center gap-6">
+          }
+        >
+          <div className="flex flex-wrap items-center gap-6">
             <Donut
               className="mx-auto sm:mx-0"
               segments={[
@@ -192,17 +253,18 @@ export default async function AdminHomePage() {
               ))}
             </ul>
           </div>
-        </section>
+        </Panel>
 
         {/* Presença por turma */}
-        <section>
-          <div className="flex items-end justify-between">
-            <h2 className="text-4xl">Presença do mês</h2>
-            <Link href="/admin/relatorios" className="shrink-0 pb-1 text-sm font-semibold whitespace-nowrap text-primary">
+        <Panel
+          title="Presença por turma"
+          action={
+            <Link href="/admin/relatorios" className="-my-2 flex min-h-11 shrink-0 items-center px-1 text-sm font-semibold whitespace-nowrap text-primary">
               Relatórios
             </Link>
-          </div>
-          <p className="mt-1 text-muted-foreground">
+          }
+        >
+          <p className="text-muted-foreground">
             Média geral{" "}
             <span className="font-heading text-3xl text-foreground">
               {data.avgAttendancePct !== null ? `${data.avgAttendancePct}%` : "-"}
@@ -227,19 +289,22 @@ export default async function AdminHomePage() {
                 </li>
               ))}
             {data.perCategory.every((c) => c.sessions === 0) && (
-              <li className="text-muted-foreground">Ainda não teve chamada esse mês.</li>
+              <li className="rounded-xl bg-secondary px-4 py-3 text-muted-foreground">Ainda não teve chamada neste mês.</li>
             )}
           </ul>
-        </section>
+        </Panel>
       </div>
 
       {/* Aniversariantes */}
       {(data.birthdaysToday.length > 0 || data.birthdaysRest.length > 0) && (
-        <section>
-          <h2 className="flex items-center gap-2 text-4xl">
-            <Cake className="size-8 text-primary" weight="duotone" /> Aniversariantes
-          </h2>
-          <ul className="mt-3 flex gap-3 overflow-x-auto pb-2">
+        <Panel
+          title={
+            <span className="flex items-center gap-2">
+              <Cake className="size-7 text-primary" weight="duotone" /> Aniversariantes
+            </span>
+          }
+        >
+          <ul className="flex gap-3 overflow-x-auto pb-2">
             {[...data.birthdaysToday.map((a) => ({ a, today: true })), ...data.birthdaysRest.map((a) => ({ a, today: false }))].map(
               ({ a, today }) => (
                 <li
@@ -267,7 +332,7 @@ export default async function AdminHomePage() {
               )
             )}
           </ul>
-        </section>
+        </Panel>
       )}
     </div>
   );

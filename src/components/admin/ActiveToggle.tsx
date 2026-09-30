@@ -10,6 +10,7 @@ export function ActiveToggle({ categoryId, active }: { categoryId: string; activ
 
   return (
     <Switch
+      className="after:-inset-y-3"
       checked={active}
       disabled={isPending}
       aria-label={active ? "Categoria ativa" : "Categoria inativa"}

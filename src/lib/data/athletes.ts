@@ -134,12 +134,22 @@ export async function getAthlete(id: string): Promise<Athlete | null> {
   return data ? toAthlete(data as unknown as AthleteRow) : null;
 }
 
+export type AthleteSort = "nome" | "recentes" | "idade";
+
 export async function listAthletes(filters: {
   status?: AthleteStatus;
   categoryId?: string | null;
   search?: string;
+  sort?: AthleteSort;
 } = {}): Promise<Athlete[]> {
-  let query = supabaseAdmin.from("athletes").select(ATHLETE_SELECT).order("full_name");
+  let query = supabaseAdmin.from("athletes").select(ATHLETE_SELECT);
+  // recentes: quem se cadastrou por último primeiro; idade: do mais velho (nascimento mais antigo) ao mais novo
+  query =
+    filters.sort === "recentes"
+      ? query.order("created_at", { ascending: false })
+      : filters.sort === "idade"
+        ? query.order("birth_date", { ascending: true })
+        : query.order("full_name");
 
   if (filters.status) query = query.eq("status", filters.status);
   if (filters.search) query = query.ilike("full_name", `%${filters.search}%`);
@@ -152,6 +162,15 @@ export async function listAthletes(filters: {
   const { data, error } = await query;
   if (error) throw new Error(error.message);
   return (data as unknown as AthleteRow[]).map(toAthlete);
+}
+
+/** Quantos atletas em cada situação (para os contadores das abas). */
+export async function countAthletesByStatus(): Promise<Record<AthleteStatus, number>> {
+  const { data, error } = await supabaseAdmin.from("athletes").select("status");
+  if (error) throw new Error(error.message);
+  const counts: Record<AthleteStatus, number> = { pendente: 0, ativo: 0, inativo: 0, recusado: 0 };
+  for (const row of data as { status: AthleteStatus }[]) counts[row.status]++;
+  return counts;
 }
 
 export async function countPendingAthletes(): Promise<number> {
@@ -237,4 +256,20 @@ export async function deleteAthlete(id: string) {
   if (deleteError) throw new Error(deleteError.message);
 
   if (data?.photo_path) await deleteAthletePhoto(data.photo_path);
+}
+
+/**
+ * Possíveis técnicos de uma chamada: por enquanto, os atletas ativos da turma "Comissão Técnica"
+ * (qualquer turma com "comiss" no nome).
+ */
+export async function listCoaches(): Promise<Pick<Athlete, "id" | "full_name">[]> {
+  const { data: categories, error } = await supabaseAdmin.from("categories").select("id, name");
+  if (error) throw new Error(error.message);
+  const ids = categories.filter((c) => /comiss/i.test(c.name)).map((c) => c.id);
+  if (ids.length === 0) return [];
+
+  const lists = await Promise.all(ids.map((id) => listActiveAthletesByCategory(id)));
+  const seen = new Map<string, Pick<Athlete, "id" | "full_name">>();
+  for (const a of lists.flat()) seen.set(a.id, { id: a.id, full_name: a.full_name });
+  return [...seen.values()].sort((a, b) => a.full_name.localeCompare(b.full_name));
 }

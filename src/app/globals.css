@@ -182,6 +182,11 @@
   body:has(.public-shell) {
     background-color: #0a0d19;
   }
+  /* Painel: o topo (celular) e a barra lateral (computador) são azul-marinho; ao puxar a tela o fundo
+     que aparece também é azul-marinho, nunca branco. O conteúdo continua cinza claro (body). */
+  html:has(.admin-shell) {
+    background-color: #001854;
+  }
   html:has(.public-shell-navy),
   body:has(.public-shell-navy) {
     background-color: #001854;
@@ -242,7 +247,42 @@
   animation-delay: calc(var(--i, 0) * 40ms);
 }
 
+/* troca de página do painel: entra rápido e discreto (é usado várias vezes ao dia) */
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.page-enter {
+  animation: page-enter 180ms var(--ease-out);
+}
+
+/* skeleton: bloco cinza com um brilho que desliza (só transform); sem movimento para quem pediu menos animação */
+@keyframes skeleton-shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--muted);
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.6), transparent);
+  animation: skeleton-shimmer 1.4s var(--ease-in-out) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .skeleton::after {
+    animation: none;
+  }
+  .page-enter,
   .step-enter,
   .reveal,
   .check-pop,

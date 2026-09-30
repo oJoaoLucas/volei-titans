@@ -19,7 +19,7 @@ export async function createTraining(input: {
 
 export async function updateTraining(
   id: string,
-  input: Partial<{ date: string; category_id: string | null; notes: string | null }>
+  input: Partial<{ date: string; category_id: string | null; notes: string | null; coach_athlete_id: string | null }>
 ) {
   const { data, error } = await supabaseAdmin
     .from("trainings")
@@ -34,7 +34,7 @@ export async function updateTraining(
 export async function getTraining(id: string): Promise<Training | null> {
   const { data, error } = await supabaseAdmin
     .from("trainings")
-    .select("*, categories(*)")
+    .select("*, categories(*), coach:athletes!coach_athlete_id(full_name)")
     .eq("id", id)
     .maybeSingle();
   if (error) throw new Error(error.message);
@@ -110,25 +110,6 @@ export async function saveAttendance(
   if (error) throw new Error(error.message);
 }
 
-export async function countConsecutiveAbsences(athleteId: string): Promise<number> {
-  const { data, error } = await supabaseAdmin
-    .from("attendance")
-    .select("status, trainings!inner(date)")
-    .eq("athlete_id", athleteId)
-    .limit(30);
-  if (error) throw new Error(error.message);
-
-  const rows = data as unknown as { status: AttendanceStatus; trainings: { date: string } }[];
-  rows.sort((a, b) => (a.trainings.date < b.trainings.date ? 1 : -1));
-
-  let streak = 0;
-  for (const row of rows) {
-    if (row.status === "faltou") streak++;
-    else break;
-  }
-  return streak;
-}
-
 /** Acha a chamada daquela data + turma; se ainda não existir, cria. */
 export async function getOrCreateTraining(date: string, categoryId: string): Promise<Training> {
   const { data: existing, error } = await supabaseAdmin
@@ -154,29 +135,16 @@ export type AttendanceCounts = { presente: number; faltou: number; justificada: 
 
 const EMPTY_COUNTS: AttendanceCounts = { presente: 0, faltou: 0, justificada: 0 };
 
-/** Chamadas de um intervalo de datas com a contagem de presença de cada uma. */
-export async function listTrainingsWithCounts(params: {
-  from: string;
-  to: string;
-  categoryId?: string | null;
-}): Promise<(Training & { counts: AttendanceCounts })[]> {
-  let query = supabaseAdmin
-    .from("trainings")
-    .select("*, categories(*)")
-    .gte("date", params.from)
-    .lte("date", params.to)
-    .order("date", { ascending: false });
-  if (params.categoryId) query = query.eq("category_id", params.categoryId);
+type TrainingWithCounts = Training & { counts: AttendanceCounts };
 
-  const { data: trainings, error } = await query;
-  if (error) throw new Error(error.message);
+/** Junta a contagem de presença (presentes, faltas, justificadas) a cada chamada, numa consulta só. */
+async function attachCounts(trainings: Training[]): Promise<TrainingWithCounts[]> {
   if (trainings.length === 0) return [];
-
-  const { data: rows, error: attError } = await supabaseAdmin
+  const { data: rows, error } = await supabaseAdmin
     .from("attendance")
     .select("training_id, status")
     .in("training_id", trainings.map((t) => t.id));
-  if (attError) throw new Error(attError.message);
+  if (error) throw new Error(error.message);
 
   const byTraining = new Map<string, AttendanceCounts>();
   for (const r of rows) {
@@ -184,11 +152,67 @@ export async function listTrainingsWithCounts(params: {
     c[r.status as AttendanceStatus]++;
     byTraining.set(r.training_id, c);
   }
+  return trainings.map((t) => ({ ...t, counts: byTraining.get(t.id) ?? { ...EMPTY_COUNTS } }));
+}
 
-  return (trainings as Training[]).map((t) => ({
-    ...t,
-    counts: byTraining.get(t.id) ?? { ...EMPTY_COUNTS },
-  }));
+const TRAINING_SELECT = "*, categories(*), coach:athletes!coach_athlete_id(full_name)";
+
+/** Chamadas de um intervalo de datas com a contagem de presença de cada uma. */
+export async function listTrainingsWithCounts(params: {
+  from: string;
+  to: string;
+  categoryId?: string | null;
+}): Promise<TrainingWithCounts[]> {
+  let query = supabaseAdmin
+    .from("trainings")
+    .select(TRAINING_SELECT)
+    .gte("date", params.from)
+    .lte("date", params.to)
+    .order("date", { ascending: false });
+  if (params.categoryId) query = query.eq("category_id", params.categoryId);
+
+  const { data: trainings, error } = await query;
+  if (error) throw new Error(error.message);
+  return attachCounts(trainings as Training[]);
+}
+
+/** Chamadas de qualquer época, mais recentes primeiro, em páginas (para consultar chamadas antigas). */
+export async function listTrainingsPage(params: {
+  from?: string;
+  to?: string;
+  categoryId?: string | null;
+  page: number;
+  pageSize: number;
+}): Promise<{ items: TrainingWithCounts[]; total: number }> {
+  const start = (params.page - 1) * params.pageSize;
+  let query = supabaseAdmin
+    .from("trainings")
+    .select(TRAINING_SELECT, { count: "exact" })
+    .order("date", { ascending: false })
+    .order("created_at", { ascending: false })
+    .range(start, start + params.pageSize - 1);
+  if (params.from) query = query.gte("date", params.from);
+  if (params.to) query = query.lte("date", params.to);
+  if (params.categoryId) query = query.eq("category_id", params.categoryId);
+
+  const { data, error, count } = await query;
+  if (error) throw new Error(error.message);
+  return { items: await attachCounts(data as Training[]), total: count ?? 0 };
+}
+
+/** Exclui a chamada; as presenças marcadas nela saem junto (cascade no banco). Não tem volta. */
+export async function deleteTraining(id: string) {
+  const { error } = await supabaseAdmin.from("trainings").delete().eq("id", id);
+  if (error) throw new Error(error.message);
+}
+
+/** Já existe outra chamada dessa turma nesse dia? (evita duas chamadas iguais ao mudar a data) */
+export async function findTrainingConflict(date: string, categoryId: string | null, excludeId: string): Promise<boolean> {
+  let query = supabaseAdmin.from("trainings").select("id").eq("date", date).neq("id", excludeId).limit(1);
+  query = categoryId ? query.eq("category_id", categoryId) : query.is("category_id", null);
+  const { data, error } = await query;
+  if (error) throw new Error(error.message);
+  return data.length > 0;
 }
 
 export type AthleteHistoryEntry = {

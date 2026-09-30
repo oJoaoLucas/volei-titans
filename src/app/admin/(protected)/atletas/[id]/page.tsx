@@ -14,6 +14,7 @@ import { AthleteFeeDialog } from "@/components/admin/AthleteFeeDialog";
 import { AthleteActions } from "@/components/admin/AthleteActions";
 import { DeleteAthleteButton } from "@/components/admin/DeleteAthleteButton";
 import { Button } from "@/components/ui/button";
+import { Panel } from "@/components/admin/Panel";
 import { MONTH_NAMES, calculateAge, formatCurrency, formatDate, maskCpf, todayInSaoPaulo } from "@/lib/utils/format";
 
 function Row({ label, value }: { label: string; value: React.ReactNode }) {
@@ -33,8 +34,18 @@ const STATUS_STYLE = {
 const STATUS_LETTER = { presente: "P", faltou: "F", justificada: "J" } as const;
 const METHOD_LABEL: Record<string, string> = { pix: "Pix", dinheiro: "Dinheiro", cartao: "Cartão" };
 
-export default async function AtletaDetailPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function AtletaDetailPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
   const { id } = await params;
+  const query = await searchParams;
+  // volta para a lista com a busca e os filtros de antes (só aceita endereço da própria lista)
+  const voltar =
+    typeof query.voltar === "string" && /^\/admin\/atletas(\?[^#]*)?$/.test(query.voltar) ? query.voltar : "/admin/atletas";
   const athlete = await getAthlete(id);
   if (!athlete) notFound();
 
@@ -60,18 +71,55 @@ export default async function AtletaDetailPage({ params }: { params: Promise<{ i
   const pct = base > 0 ? Math.round((presences / base) * 100) : null;
   const whatsapp = `https://wa.me/55${athlete.phone.replace(/\D/g, "")}`;
 
+  const frequencia =
+    history.length === 0 ? (
+      <p className="text-muted-foreground">Ainda não tem chamada registrada pra esse atleta.</p>
+    ) : (
+      <>
+        <div className="grid grid-cols-4 gap-2 text-center">
+          {[
+            { label: "Presença", value: pct !== null ? `${pct}%` : "-", tone: "text-foreground" },
+            { label: "Presenças", value: presences, tone: "text-success" },
+            { label: "Faltas", value: absences, tone: "text-destructive" },
+            { label: "Justificadas", value: justified, tone: "text-gold-text" },
+          ].map((s) => (
+            <div key={s.label} className="rounded-2xl bg-secondary py-3">
+              <p className={cn("font-heading text-3xl leading-none", s.tone)}>{s.value}</p>
+              <p className="mt-1 text-xs font-semibold text-muted-foreground">{s.label}</p>
+            </div>
+          ))}
+        </div>
+        <ul className="mt-3 divide-y divide-border">
+          {history.slice(0, 8).map((h, i) => (
+            <li key={i} className="flex items-center gap-3 py-2.5">
+              <span className={cn("flex size-9 items-center justify-center rounded-xl text-sm font-bold", STATUS_STYLE[h.status])}>
+                {STATUS_LETTER[h.status]}
+              </span>
+              <span className="flex-1">
+                <span className="font-semibold">{formatDate(h.date)}</span>
+                <span className="text-muted-foreground"> {h.categoryName ? `, ${h.categoryName}` : ""}</span>
+                {h.reason && <span className="block text-sm text-muted-foreground">{h.reason}</span>}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </>
+    );
+
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-8">
-      <Link href="/admin/atletas" className="flex w-fit items-center gap-1 text-sm font-semibold text-primary">
-        <CaretLeft className="size-4" weight="bold" /> Atletas
+    <div className="mx-auto flex max-w-4xl flex-col gap-5">
+      <Link href={voltar} className="flex w-fit items-center gap-1 text-sm font-semibold text-primary">
+        <CaretLeft className="size-4" weight="bold" /> Voltar para a lista
       </Link>
 
-      <header className="flex flex-wrap items-center gap-5">
-        <AthleteAvatar name={athlete.full_name} photoUrl={photoUrl} className="size-24 text-2xl" />
+      {/* resumo */}
+      <header className="flex flex-wrap items-center gap-5 rounded-2xl border border-border bg-card p-4 md:p-5">
+        <AthleteAvatar name={athlete.full_name} photoUrl={photoUrl} className="size-20 text-2xl md:size-24" />
         <div className="min-w-0 flex-1 basis-60">
-          <h1 className="text-5xl md:text-6xl">{athlete.full_name}</h1>
+          <h1 className="text-4xl md:text-5xl">{athlete.full_name}</h1>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <AthleteStatusBadge status={athlete.status} />
+            <span className="text-sm font-semibold text-muted-foreground">{calculateAge(athlete.birth_date)} anos</span>
             {athlete.categories.map((c) => (
               <span key={c.id} className="rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-primary">
                 {c.name}
@@ -79,28 +127,27 @@ export default async function AtletaDetailPage({ params }: { params: Promise<{ i
             ))}
           </div>
         </div>
-      </header>
-
-      <div className="flex flex-wrap gap-2">
-        <AthleteActions athlete={athlete} />
-        <Button variant="outline" asChild>
-          <Link href={`/admin/atletas/${athlete.id}/editar`}>
-            <PencilSimple className="size-5" /> Editar
-          </Link>
-        </Button>
-        {athlete.status !== "pendente" && (
-          <Button variant="whatsapp" asChild>
-            <a href={whatsapp} target="_blank" rel="noreferrer">
-              <WhatsappLogo className="size-5" weight="fill" /> WhatsApp
+        <div className="flex flex-wrap gap-2">
+          <AthleteActions athlete={athlete} />
+          <Button variant="outline" asChild>
+            <Link href={`/admin/atletas/${athlete.id}/editar`}>
+              <PencilSimple className="size-5" /> Editar
+            </Link>
+          </Button>
+          {athlete.status !== "pendente" && (
+            <Button variant="whatsapp" asChild>
+              <a href={whatsapp} target="_blank" rel="noreferrer">
+                <WhatsappLogo className="size-5" weight="fill" /> WhatsApp
+              </a>
+            </Button>
+          )}
+          <Button variant="outline" asChild>
+            <a href={`/admin/exportar/ficha/${athlete.id}`}>
+              <FileArrowDown className="size-5" /> Ficha em PDF
             </a>
           </Button>
-        )}
-        <Button variant="outline" asChild>
-          <a href={`/admin/exportar/ficha/${athlete.id}`}>
-            <FileArrowDown className="size-5" /> Ficha em PDF
-          </a>
-        </Button>
-      </div>
+        </div>
+      </header>
 
       {athlete.status === "recusado" && athlete.rejection_reason && (
         <p className="rounded-2xl bg-destructive/10 px-4 py-3 text-destructive">
@@ -108,18 +155,63 @@ export default async function AtletaDetailPage({ params }: { params: Promise<{ i
         </p>
       )}
 
+      {/* o que se usa no atendimento do dia a dia: emergência e saúde */}
+      <div className="grid gap-5 md:grid-cols-2">
+        <Panel title="Emergência">
+          <dl className="divide-y divide-border">
+            <Row label="Contato" value={athlete.emergency_name} />
+            <Row label="Parentesco" value={athlete.emergency_relationship} />
+            <Row label="Telefone" value={athlete.emergency_phone} />
+          </dl>
+        </Panel>
+        <Panel title="Saúde">
+          <dl className="divide-y divide-border">
+            <Row label="Remédio contínuo" value={athlete.continuous_med ? athlete.continuous_med_desc || "Sim" : "Não"} />
+            <Row label="Alergia a remédio" value={athlete.drug_allergy ? athlete.drug_allergy_desc || "Sim" : "Não"} />
+            <Row label="Doença" value={athlete.disease ? athlete.disease_desc || "Sim" : "Não"} />
+          </dl>
+        </Panel>
+      </div>
+
+      <div className="grid gap-5 md:grid-cols-2">
+        <Panel title="Dados pessoais">
+          <dl className="divide-y divide-border">
+            <Row label="Nascimento" value={`${formatDate(athlete.birth_date)} (${calculateAge(athlete.birth_date)} anos)`} />
+            <Row label="Telefone" value={athlete.phone} />
+            <Row label="E-mail" value={athlete.email} />
+            <Row label="CPF" value={maskCpf(athlete.cpf)} />
+            <Row label="Profissão" value={athlete.profession} />
+            <Row label="Uniforme" value={athlete.uniform_size} />
+            <Row label="Cadastro" value={formatDate(athlete.created_at)} />
+          </dl>
+          {athlete.adult_declared_at && (
+            <p className="mt-3 text-sm text-muted-foreground">
+              Declarou ser maior de idade em {formatDate(athlete.adult_declared_at)}.
+            </p>
+          )}
+        </Panel>
+
+        {athlete.guardian_name ? (
+          <Panel title="Responsável">
+            <dl className="divide-y divide-border">
+              <Row label="Nome" value={athlete.guardian_name} />
+              <Row label="CPF" value={athlete.guardian_cpf ? maskCpf(athlete.guardian_cpf) : null} />
+              <Row label="RG" value={athlete.guardian_rg} />
+              <Row label="Telefone" value={athlete.guardian_phone} />
+            </dl>
+          </Panel>
+        ) : (
+          <Panel title="Frequência">{frequencia}</Panel>
+        )}
+      </div>
+
+      {athlete.guardian_name && <Panel title="Frequência">{frequencia}</Panel>}
+
       {/* Mensalidade: só quem já é atleta */}
       {(athlete.status === "ativo" || athlete.status === "inativo") && (
-        <section>
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h2 className="text-4xl">Mensalidade</h2>
-              <p className="mt-1 text-lg">
-                <span className="font-bold">{formatCurrency(feeAmount)}</span> por mês, vence todo dia{" "}
-                <span className="font-bold">{feeDueDay}</span>
-                {!customFee && <span className="text-muted-foreground"> (padrão do time)</span>}
-              </p>
-            </div>
+        <Panel
+          title="Mensalidade"
+          action={
             <div className="flex flex-wrap gap-2">
               <Button variant="outline" size="sm" asChild>
                 <Link href={`/admin/atletas/${athlete.id}/editar#mensalidade`}>
@@ -134,7 +226,13 @@ export default async function AtletaDetailPage({ params }: { params: Promise<{ i
                 dueDay={feeDueDay}
               />
             </div>
-          </div>
+          }
+        >
+          <p className="text-lg">
+            <span className="font-bold">{formatCurrency(feeAmount)}</span> por mês, vence todo dia{" "}
+            <span className="font-bold">{feeDueDay}</span>
+            {!customFee && <span className="text-muted-foreground"> (padrão do time)</span>}
+          </p>
 
           {fees.length === 0 ? (
             <p className="mt-3 text-muted-foreground">
@@ -142,7 +240,7 @@ export default async function AtletaDetailPage({ params }: { params: Promise<{ i
             </p>
           ) : (
             <>
-              <p className="mt-3 text-muted-foreground">
+              <p className="mt-1 text-muted-foreground">
                 {paidCount} {paidCount === 1 ? "paga" : "pagas"}
                 {openFees.length > 0 && `, ${openFees.length} em aberto`}
                 {overdueCount > 0 && <span className="font-semibold text-destructive"> ({overdueCount} atrasada{overdueCount > 1 ? "s" : ""})</span>}
@@ -174,107 +272,18 @@ export default async function AtletaDetailPage({ params }: { params: Promise<{ i
               </ul>
             </>
           )}
-        </section>
+        </Panel>
       )}
 
-      {/* Frequência */}
-      <section>
-        <h2 className="text-4xl">Frequência</h2>
-        {history.length === 0 ? (
-          <p className="mt-2 text-muted-foreground">Ainda não tem chamada registrada pra esse atleta.</p>
-        ) : (
-          <>
-            <div className="mt-3 grid grid-cols-4 gap-2 text-center">
-              {[
-                { label: "Presença", value: pct !== null ? `${pct}%` : "-", tone: "text-foreground" },
-                { label: "Presenças", value: presences, tone: "text-success" },
-                { label: "Faltas", value: absences, tone: "text-destructive" },
-                { label: "Justificadas", value: justified, tone: "text-gold-text" },
-              ].map((s) => (
-                <div key={s.label} className="rounded-2xl bg-secondary py-3">
-                  <p className={cn("font-heading text-4xl leading-none", s.tone)}>{s.value}</p>
-                  <p className="mt-1 text-xs font-semibold text-muted-foreground">{s.label}</p>
-                </div>
-              ))}
-            </div>
-            <ul className="mt-4 divide-y divide-border">
-              {history.slice(0, 8).map((h, i) => (
-                <li key={i} className="flex items-center gap-3 py-2.5">
-                  <span className={cn("flex size-9 items-center justify-center rounded-xl text-sm font-bold", STATUS_STYLE[h.status])}>
-                    {STATUS_LETTER[h.status]}
-                  </span>
-                  <span className="flex-1">
-                    <span className="font-semibold">{formatDate(h.date)}</span>
-                    <span className="text-muted-foreground"> {h.categoryName ? `, ${h.categoryName}` : ""}</span>
-                    {h.reason && <span className="block text-sm text-muted-foreground">{h.reason}</span>}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-      </section>
-
-      <div className="grid gap-8 md:grid-cols-2">
-        <section>
-          <h2 className="text-4xl">Dados</h2>
-          <dl className="mt-1 divide-y divide-border">
-            <Row label="Nascimento" value={`${formatDate(athlete.birth_date)} (${calculateAge(athlete.birth_date)} anos)`} />
-            <Row label="Telefone" value={athlete.phone} />
-            <Row label="E-mail" value={athlete.email} />
-            <Row label="CPF" value={maskCpf(athlete.cpf)} />
-            <Row label="Profissão" value={athlete.profession} />
-            <Row label="Uniforme" value={athlete.uniform_size} />
-            <Row label="Cadastro" value={formatDate(athlete.created_at)} />
-          </dl>
-        </section>
-
-        <div className="flex flex-col gap-8">
-          <section>
-            <h2 className="text-4xl">Urgência</h2>
-            <dl className="mt-1 divide-y divide-border">
-              <Row label="Contato" value={athlete.emergency_name} />
-              <Row label="Parentesco" value={athlete.emergency_relationship} />
-              <Row label="Telefone" value={athlete.emergency_phone} />
-            </dl>
-          </section>
-          {athlete.guardian_name && (
-            <section>
-              <h2 className="text-4xl">Responsável</h2>
-              <dl className="mt-1 divide-y divide-border">
-                <Row label="Nome" value={athlete.guardian_name} />
-                <Row label="CPF" value={athlete.guardian_cpf ? maskCpf(athlete.guardian_cpf) : null} />
-                <Row label="RG" value={athlete.guardian_rg} />
-                <Row label="Telefone" value={athlete.guardian_phone} />
-              </dl>
-            </section>
-          )}
-          {athlete.adult_declared_at && (
-            <p className="text-sm text-muted-foreground">
-              Declarou ser maior de idade em {formatDate(athlete.adult_declared_at)}.
-            </p>
-          )}
-          <section>
-            <h2 className="text-4xl">Saúde</h2>
-            <dl className="mt-1 divide-y divide-border">
-              <Row label="Remédio contínuo" value={athlete.continuous_med ? athlete.continuous_med_desc || "Sim" : "Não"} />
-              <Row label="Alergia a remédio" value={athlete.drug_allergy ? athlete.drug_allergy_desc || "Sim" : "Não"} />
-              <Row label="Doença" value={athlete.disease ? athlete.disease_desc || "Sim" : "Não"} />
-            </dl>
-          </section>
-        </div>
-      </div>
-
-      {/* exclusão definitiva */}
-      <section className="border-t border-border pt-6">
-        <h2 className="text-3xl">Excluir atleta</h2>
-        <p className="mt-1 max-w-prose text-muted-foreground">
+      {/* zona separada das ações comuns: exclusão definitiva */}
+      <Panel title="Excluir atleta" className="border-destructive/40">
+        <p className="max-w-prose text-muted-foreground">
           Apaga de vez o cadastro, a foto, a presença e as mensalidades. Se ele só saiu do time, prefira Inativar.
         </p>
         <div className="mt-3">
           <DeleteAthleteButton athleteId={athlete.id} name={athlete.full_name} />
         </div>
-      </section>
+      </Panel>
     </div>
   );
 }

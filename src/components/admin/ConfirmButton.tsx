@@ -31,6 +31,7 @@ export function ConfirmButton({
   children,
   variant = "outline",
   className,
+  label,
 }: {
   onConfirm: () => Promise<void>;
   title: string;
@@ -41,13 +42,15 @@ export function ConfirmButton({
   children: ReactNode;
   variant?: VariantProps<typeof buttonVariants>["variant"];
   className?: string;
+  /** nome do botão para leitor de tela (obrigatório quando o botão só tem ícone) */
+  label?: string;
 }) {
   const [isPending, startTransition] = useTransition();
 
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <Button type="button" variant={variant} className={className}>
+        <Button type="button" variant={variant} className={className} aria-label={label} title={label}>
           {children}
         </Button>
       </AlertDialogTrigger>

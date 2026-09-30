@@ -44,6 +44,15 @@ export async function countNewTrialRequests(): Promise<number> {
   return count ?? 0;
 }
 
+export async function countScheduledTrials(): Promise<number> {
+  const { count, error } = await supabaseAdmin
+    .from("trial_requests")
+    .select("id", { count: "exact", head: true })
+    .eq("status", "agendada");
+  if (error) throw new Error(error.message);
+  return count ?? 0;
+}
+
 export async function getTrialRequest(id: string): Promise<TrialRequest | null> {
   const { data, error } = await supabaseAdmin.from("trial_requests").select("*").eq("id", id).maybeSingle();
   if (error) throw new Error(error.message);

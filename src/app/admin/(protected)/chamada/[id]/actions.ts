@@ -2,7 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { requireSession } from "@/lib/auth/session";
-import { saveAttendance } from "@/lib/data/trainings";
+import { deleteTraining, findTrainingConflict, getTraining, saveAttendance, updateTraining } from "@/lib/data/trainings";
+import { listCoaches } from "@/lib/data/athletes";
 import { logAction } from "@/lib/data/audit";
 import type { AttendanceStatus } from "@/lib/types";
 
@@ -19,6 +20,47 @@ export async function saveAttendanceAction(
     entityId: trainingId,
   });
   revalidatePath(`/admin/chamada/${trainingId}`);
+  revalidatePath("/admin/relatorios");
+  revalidatePath("/admin");
+}
+
+/** Muda a data e/ou o técnico (opcional) de uma chamada. As presenças já marcadas continuam. */
+export async function updateTrainingAction(
+  id: string,
+  input: { date: string; coachId: string | null }
+): Promise<{ ok: boolean; error?: string }> {
+  const session = await requireSession();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(input.date) || Number.isNaN(Date.parse(input.date))) {
+    return { ok: false, error: "Escolha uma data válida." };
+  }
+  const training = await getTraining(id);
+  if (!training) return { ok: false, error: "Essa chamada não existe mais." };
+
+  if (await findTrainingConflict(input.date, training.category_id, id)) {
+    return { ok: false, error: "Já existe uma chamada dessa turma nesse dia. Abra aquela ou escolha outra data." };
+  }
+  if (input.coachId) {
+    const coaches = await listCoaches();
+    if (!coaches.some((c) => c.id === input.coachId)) {
+      return { ok: false, error: "Esse técnico não está mais na Comissão Técnica." };
+    }
+  }
+
+  await updateTraining(id, { date: input.date, coach_athlete_id: input.coachId });
+  await logAction({ actorName: session.actorName, action: "editar_chamada", entity: "trainings", entityId: id });
+  revalidatePath(`/admin/chamada/${id}`);
+  revalidatePath("/admin/chamada");
+  revalidatePath("/admin/relatorios");
+  revalidatePath("/admin");
+  return { ok: true };
+}
+
+/** Exclui a chamada inteira, com as presenças que já tinham sido marcadas nela. */
+export async function deleteTrainingAction(id: string) {
+  const session = await requireSession();
+  await deleteTraining(id);
+  await logAction({ actorName: session.actorName, action: "excluir_chamada", entity: "trainings", entityId: id });
+  revalidatePath("/admin/chamada");
   revalidatePath("/admin/relatorios");
   revalidatePath("/admin");
 }

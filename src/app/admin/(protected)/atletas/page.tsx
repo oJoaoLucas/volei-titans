@@ -1,15 +1,17 @@
 import Link from "next/link";
 import { cn } from "cn";
-import { Plus, Users } from "@phosphor-icons/react/dist/ssr";
-import { listAthletes } from "@/lib/data/athletes";
+import { CaretRight, MagnifyingGlass, Plus, Users } from "@phosphor-icons/react/dist/ssr";
+import { countAthletesByStatus, listAthletes, type AthleteSort } from "@/lib/data/athletes";
 import { listCategories } from "@/lib/data/categories";
-import { getAthletePhotoUrl } from "@/lib/storage/photos";
+import { getAthletePhotoUrls } from "@/lib/storage/photos";
 import { Button } from "@/components/ui/button";
 import { AthleteFilterBar } from "@/components/admin/AthleteFilterBar";
 import { DownloadMenu } from "@/components/admin/DownloadMenu";
+import { PageHeader } from "@/components/admin/PageHeader";
 import { AthleteAvatar } from "@/components/brand/AthleteAvatar";
 import { AthleteStatusBadge } from "@/components/brand/StatusBadge";
 import { EmptyState } from "@/components/brand/EmptyState";
+import { calculateAge, formatDate } from "@/lib/utils/format";
 import type { AthleteStatus } from "@/lib/types";
 
 const TABS: { value: AthleteStatus; label: string }[] = [
@@ -18,103 +20,197 @@ const TABS: { value: AthleteStatus; label: string }[] = [
   { value: "inativo", label: "Inativos" },
 ];
 
+const SORTS: AthleteSort[] = ["nome", "recentes", "idade"];
+
 export default async function AtletasPage({
   searchParams,
 }: {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   const params = await searchParams;
-  const status = (typeof params.status === "string" ? params.status : "ativo") as AthleteStatus;
-  const categoryId = typeof params.categoria === "string" ? params.categoria : undefined;
-  const search = typeof params.q === "string" ? params.q : undefined;
+  const status: AthleteStatus = TABS.some((t) => t.value === params.status) ? (params.status as AthleteStatus) : "ativo";
+  const categoryId = typeof params.categoria === "string" && params.categoria ? params.categoria : undefined;
+  const search = typeof params.q === "string" && params.q.trim() ? params.q.trim() : undefined;
+  const sort = SORTS.includes(params.ordem as AthleteSort) ? (params.ordem as AthleteSort) : "nome";
 
-  const [athletes, categories] = await Promise.all([
-    listAthletes({ status, categoryId, search }),
+  const [athletes, categories, counts] = await Promise.all([
+    listAthletes({ status, categoryId, search, sort }),
     listCategories(),
+    countAthletesByStatus(),
   ]);
+  const photoUrls = await getAthletePhotoUrls(athletes.map((a) => a.photo_path));
 
-  const photoUrls = await Promise.all(athletes.map((a) => getAthletePhotoUrl(a.photo_path)));
+  const hasFilters = Boolean(search || categoryId);
+  const categoryName = categories.find((c) => c.id === categoryId)?.name;
 
-  const buildTabHref = (value: string) => {
-    const p = new URLSearchParams();
+  // o que está na tela vira o endereço: ao voltar da ficha, busca, turma e ordem continuam
+  const listParams = new URLSearchParams({ status });
+  if (categoryId) listParams.set("categoria", categoryId);
+  if (search) listParams.set("q", search);
+  if (sort !== "nome") listParams.set("ordem", sort);
+  const listHref = `/admin/atletas?${listParams.toString()}`;
+  const fichaHref = (id: string) => `/admin/atletas/${id}?voltar=${encodeURIComponent(listHref)}`;
+
+  const tabHref = (value: string) => {
+    const p = new URLSearchParams(listParams);
     p.set("status", value);
-    if (categoryId) p.set("categoria", categoryId);
-    if (search) p.set("q", search);
     return `/admin/atletas?${p.toString()}`;
   };
 
-  const exportParams = new URLSearchParams();
-  exportParams.set("status", status);
+  // a exportação segue exatamente os filtros da tela
+  const exportParams = new URLSearchParams({ status });
   if (categoryId) exportParams.set("categoria", categoryId);
+  if (search) exportParams.set("q", search);
   const exportHref = `/admin/exportar/atletas?${exportParams.toString()}`;
+
+  const total = counts.ativo + counts.pendente + counts.inativo;
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-5xl">Atletas</h1>
-        <Button asChild variant="gold">
-          <Link href="/admin/atletas/novo">
-            <Plus className="size-5" weight="bold" /> Novo atleta
-          </Link>
-        </Button>
-      </div>
+      <PageHeader
+        title="Atletas"
+        description={`${counts.ativo} ativos no time`}
+        actions={
+          <Button asChild variant="gold">
+            <Link href="/admin/atletas/novo">
+              <Plus className="size-5" weight="bold" /> Novo atleta
+            </Link>
+          </Button>
+        }
+      />
 
-      <div className="flex gap-1 rounded-full bg-secondary p-1.5 md:w-fit" role="tablist">
+      <div className="flex gap-1 rounded-full bg-secondary p-1.5 md:w-fit" role="tablist" aria-label="Situação do atleta">
         {TABS.map((tab) => (
           <Link
             key={tab.value}
-            href={buildTabHref(tab.value)}
+            href={tabHref(tab.value)}
             role="tab"
             aria-selected={status === tab.value}
             className={cn(
-              "flex min-h-11 flex-1 items-center justify-center rounded-full px-5 text-base font-semibold transition-colors md:flex-none",
+              "flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full px-1.5 text-[0.9rem] font-semibold transition-[background-color,color] duration-150 min-[400px]:px-3 min-[400px]:text-base md:flex-none md:gap-2 md:px-5",
               status === tab.value ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
             )}
           >
             {tab.label}
+            <span
+              className={cn(
+                "min-w-5 rounded-full px-1 text-center text-xs font-bold md:min-w-6 md:px-1.5 md:text-sm",
+                status === tab.value ? "bg-white/20" : "bg-background",
+                tab.value === "pendente" && counts.pendente > 0 && status !== "pendente" && "bg-gold text-gold-foreground"
+              )}
+            >
+              {counts[tab.value]}
+            </span>
           </Link>
         ))}
       </div>
 
-      <div className="flex flex-col gap-3 md:flex-row md:items-center">
-        <div className="flex-1">
+      <div className="flex flex-col gap-3 md:flex-row md:items-start">
+        <div className="min-w-0 flex-1">
           <AthleteFilterBar categories={categories} />
         </div>
         <DownloadMenu baseHref={exportHref} />
       </div>
 
       {athletes.length === 0 ? (
-        <EmptyState
-          icon={Users}
-          title="Ninguém por aqui"
-          description='Toque em "Novo atleta" ou compartilhe o link de inscrição.'
-        />
+        hasFilters ? (
+          <EmptyState
+            icon={MagnifyingGlass}
+            title="Nenhum resultado"
+            description={`Ninguém ${TABS.find((t) => t.value === status)?.label.toLowerCase()} encontrado${search ? ` para "${search}"` : ""}${categoryName ? ` na turma ${categoryName}` : ""}.`}
+            action={
+              <Button asChild variant="outline" size="sm">
+                <Link href={`/admin/atletas?status=${status}`}>Limpar filtros</Link>
+              </Button>
+            }
+          />
+        ) : (
+          <EmptyState
+            icon={Users}
+            title={total === 0 ? "Nenhum atleta cadastrado" : `Ninguém em "${TABS.find((t) => t.value === status)?.label}"`}
+            description={
+              total === 0
+                ? 'Toque em "Novo atleta" ou compartilhe o link de inscrição.'
+                : "Troque de aba para ver os outros atletas."
+            }
+          />
+        )
       ) : (
         <>
-          <p className="text-sm font-semibold text-muted-foreground">{athletes.length} atleta(s)</p>
-          <ul className="-mt-2 divide-y divide-border">
+          <p className="text-sm font-semibold text-muted-foreground" aria-live="polite">
+            {athletes.length} {athletes.length === 1 ? "atleta" : "atletas"}
+            {hasFilters && " com esses filtros"}
+          </p>
+
+          {/* computador: tabela para comparar */}
+          <div className="-mt-2 hidden overflow-x-auto rounded-2xl border border-border bg-card md:block">
+            <table className="w-full text-left">
+              <thead className="bg-secondary text-sm text-muted-foreground">
+                <tr>
+                  <th scope="col" className="px-4 py-3 font-semibold">Atleta</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Turmas</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Idade</th>
+                  <th scope="col" className="hidden px-4 py-3 font-semibold xl:table-cell">Cadastro</th>
+                  <th scope="col" className="w-10 px-4 py-3"><span className="sr-only">Abrir</span></th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {athletes.map((athlete, i) => (
+                  <tr key={athlete.id} className="transition-colors duration-150 hover:bg-secondary/60">
+                    <td className="max-w-0 min-w-56 px-4 py-2.5">
+                      <Link href={fichaHref(athlete.id)} className="flex items-center gap-3 font-bold outline-none focus-visible:underline">
+                        <AthleteAvatar name={athlete.full_name} photoUrl={photoUrls[i]} className="size-11" />
+                        <span className="min-w-0">
+                          <span className="block truncate">{athlete.full_name}</span>
+                          {status !== "ativo" && <AthleteStatusBadge status={athlete.status} />}
+                        </span>
+                      </Link>
+                    </td>
+                    <td className="px-4 py-2.5">
+                      <div className="flex flex-wrap gap-1.5">
+                        {athlete.categories.length === 0 ? (
+                          <span className="text-sm text-muted-foreground">Sem turma</span>
+                        ) : (
+                          athlete.categories.map((c) => (
+                            <span key={c.id} className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
+                              {c.name}
+                            </span>
+                          ))
+                        )}
+                      </div>
+                    </td>
+                    <td className="px-4 py-2.5 whitespace-nowrap">{calculateAge(athlete.birth_date)} anos</td>
+                    <td className="hidden px-4 py-2.5 whitespace-nowrap text-muted-foreground xl:table-cell">{formatDate(athlete.created_at)}</td>
+                    <td className="px-4 py-2.5 text-muted-foreground">
+                      <Link href={fichaHref(athlete.id)} tabIndex={-1} aria-hidden="true">
+                        <CaretRight className="size-5" weight="bold" />
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {/* celular: cartões compactos */}
+          <ul className="-mt-2 flex flex-col gap-2 md:hidden">
             {athletes.map((athlete, i) => (
               <li key={athlete.id}>
                 <Link
-                  href={`/admin/atletas/${athlete.id}`}
-                  className="flex items-center gap-4 py-3.5 transition-colors hover:bg-secondary/60 md:-mx-3 md:rounded-2xl md:px-3"
+                  href={fichaHref(athlete.id)}
+                  className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3 transition-[transform,background-color] duration-150 active:scale-[0.98]"
                 >
-                  <AthleteAvatar name={athlete.full_name} photoUrl={photoUrls[i]} className="size-14" />
+                  <AthleteAvatar name={athlete.full_name} photoUrl={photoUrls[i]} className="size-12" />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-lg leading-tight font-bold">{athlete.full_name}</p>
-                    <div className="mt-1 flex flex-wrap gap-1.5">
-                      {athlete.categories.length === 0 ? (
-                        <span className="text-sm text-muted-foreground">Sem turma</span>
-                      ) : (
-                        athlete.categories.map((c) => (
-                          <span key={c.id} className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
-                            {c.name}
-                          </span>
-                        ))
-                      )}
-                    </div>
+                    <p className="truncate text-base leading-tight font-bold">{athlete.full_name}</p>
+                    <p className="mt-0.5 truncate text-sm text-muted-foreground">
+                      {calculateAge(athlete.birth_date)} anos
+                      {" · "}
+                      {athlete.categories.length === 0 ? "Sem turma" : athlete.categories.map((c) => c.name).join(", ")}
+                    </p>
                   </div>
                   {status !== "ativo" && <AthleteStatusBadge status={athlete.status} />}
+                  <CaretRight className="size-5 shrink-0 text-muted-foreground" weight="bold" />
                 </Link>
               </li>
             ))}

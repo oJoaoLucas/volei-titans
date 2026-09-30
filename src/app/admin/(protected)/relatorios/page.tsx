@@ -1,24 +1,30 @@
 import Link from "next/link";
-import { CalendarCheck, CaretRight, ChartBar, UsersThree, WhatsappLogo, Warning } from "@phosphor-icons/react/dist/ssr";
+import { CalendarCheck, CaretLeft, CaretRight, ChartBar, ClockCounterClockwise, PencilSimpleLine, UsersThree, WhatsappLogo, Warning } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "cn";
 import { getMonthlyAttendanceReport } from "@/lib/data/attendance-report";
-import { listTrainingsWithCounts } from "@/lib/data/trainings";
+import { listTrainingsPage, listTrainingsWithCounts } from "@/lib/data/trainings";
 import { listCategories } from "@/lib/data/categories";
 import { getSettings } from "@/lib/data/settings";
 import { MonthNav } from "@/components/admin/MonthNav";
+import { PageHeader } from "@/components/admin/PageHeader";
 import { TurmaFilter } from "@/components/admin/TurmaFilter";
+import { DeleteTrainingButton } from "@/components/admin/DeleteTrainingButton";
 import { DownloadMenu } from "@/components/admin/DownloadMenu";
 import { EmptyState } from "@/components/brand/EmptyState";
 import { AthleteAvatar } from "@/components/brand/AthleteAvatar";
 import { Button } from "@/components/ui/button";
 import { whatsappFaltas } from "@/lib/utils/whatsapp";
-import { WEEKDAY_NAMES, formatDate, todayInSaoPaulo } from "@/lib/utils/format";
+import { MONTH_NAMES, WEEKDAY_NAMES, formatDate, todayInSaoPaulo } from "@/lib/utils/format";
 
 const TABS = [
   { value: "treinos", label: "Treinos", icon: CalendarCheck },
   { value: "atletas", label: "Atletas", icon: UsersThree },
   { value: "presenca", label: "Tabela P/F/J", icon: ChartBar },
+  { value: "historico", label: "Chamadas antigas", icon: ClockCounterClockwise },
 ] as const;
+
+const HISTORY_PAGE_SIZE = 15;
+const isDate = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
 
 const STATUS_LETTER: Record<string, string> = { presente: "P", faltou: "F", justificada: "J" };
 const STATUS_STYLE: Record<string, string> = {
@@ -42,15 +48,23 @@ export default async function RelatoriosPage({
   const categoryId = typeof params.categoria === "string" && params.categoria ? params.categoria : null;
   const aba = TABS.some((t) => t.value === params.aba) ? (params.aba as (typeof TABS)[number]["value"]) : "treinos";
 
+  const histFrom = isDate(params.de) ? params.de : undefined;
+  const histTo = isDate(params.ate) ? params.ate : undefined;
+  const histPage = Math.max(1, Number.parseInt(typeof params.pagina === "string" ? params.pagina : "1", 10) || 1);
+
   const [y, m] = yyyyMm.split("-").map(Number);
   const from = `${yyyyMm}-01`;
   const to = `${yyyyMm}-${String(new Date(Date.UTC(y, m, 0)).getUTCDate()).padStart(2, "0")}`;
 
-  const [categories, settings, report, trainings] = await Promise.all([
+  const isHistory = aba === "historico";
+  const [categories, settings, report, trainings, history] = await Promise.all([
     listCategories(),
     getSettings(),
-    getMonthlyAttendanceReport(yyyyMm, categoryId),
-    listTrainingsWithCounts({ from, to, categoryId }),
+    isHistory ? Promise.resolve({ trainings: [], rows: [] } as Awaited<ReturnType<typeof getMonthlyAttendanceReport>>) : getMonthlyAttendanceReport(yyyyMm, categoryId),
+    isHistory ? Promise.resolve([]) : listTrainingsWithCounts({ from, to, categoryId }),
+    isHistory
+      ? listTrainingsPage({ from: histFrom, to: histTo, categoryId, page: histPage, pageSize: HISTORY_PAGE_SIZE })
+      : Promise.resolve({ items: [], total: 0 }),
   ]);
 
   const keep = { categoria: categoryId ?? undefined };
@@ -66,21 +80,69 @@ export default async function RelatoriosPage({
   })();
   const exportHref = `/admin/exportar/presenca?mes=${yyyyMm}${categoryId ? `&categoria=${categoryId}` : ""}`;
 
+  const historyParams = (extra: Record<string, string | undefined>) => {
+    const p = new URLSearchParams({ aba: "historico" });
+    if (categoryId) p.set("categoria", categoryId);
+    if (histFrom) p.set("de", histFrom);
+    if (histTo) p.set("ate", histTo);
+    for (const [k, v] of Object.entries(extra)) {
+      if (v) p.set(k, v);
+      else p.delete(k);
+    }
+    return `/admin/relatorios?${p.toString()}`;
+  };
+  const historyPages = Math.max(1, Math.ceil(history.total / HISTORY_PAGE_SIZE));
+  const categoryName = categories.find((c) => c.id === categoryId)?.name;
+
   return (
-    <div className="flex flex-col gap-6">
-      <h1 className="text-5xl">Relatórios</h1>
+    <div className="flex flex-col gap-5">
+      <PageHeader
+        title="Relatórios"
+        description={
+          isHistory
+            ? "Consulte, confira e edite chamadas de qualquer época."
+            : `${MONTH_NAMES[m - 1]} de ${y} · ${categoryName ?? "todas as turmas"}`
+        }
+      />
 
-      <div className="flex flex-col gap-3 md:flex-row md:items-center">
-        <div className="md:w-[26rem]">
-          <MonthNav yyyyMm={yyyyMm} basePath="/admin/relatorios" extra={{ aba, ...keep }} />
+      {isHistory ? (
+        <form method="get" className="flex flex-wrap items-end gap-3 rounded-2xl border border-border bg-card p-4">
+          <input type="hidden" name="aba" value="historico" />
+          {categoryId && <input type="hidden" name="categoria" value={categoryId} />}
+          <div className="flex min-w-40 flex-1 flex-col gap-1.5">
+            <label htmlFor="hist-de" className="text-sm font-medium">De</label>
+            <input id="hist-de" type="date" name="de" defaultValue={histFrom} max={histTo} className="h-12 rounded-md border border-input bg-background px-3 text-base outline-none focus-visible:ring-3 focus-visible:ring-ring/50" />
+          </div>
+          <div className="flex min-w-40 flex-1 flex-col gap-1.5">
+            <label htmlFor="hist-ate" className="text-sm font-medium">Até</label>
+            <input id="hist-ate" type="date" name="ate" defaultValue={histTo} min={histFrom} className="h-12 rounded-md border border-input bg-background px-3 text-base outline-none focus-visible:ring-3 focus-visible:ring-ring/50" />
+          </div>
+          <div className="flex min-w-56 flex-1 flex-col gap-1.5">
+            <span className="text-sm font-medium">Turma</span>
+            <TurmaFilter categories={categories} className="w-full" />
+          </div>
+          <div className="flex gap-2">
+            <Button type="submit">Filtrar</Button>
+            {(histFrom || histTo || categoryId) && (
+              <Button asChild variant="outline">
+                <Link href="/admin/relatorios?aba=historico">Limpar</Link>
+              </Button>
+            )}
+          </div>
+        </form>
+      ) : (
+        <div className="flex flex-col gap-3 md:flex-row md:items-center">
+          <div className="md:w-[26rem]">
+            <MonthNav yyyyMm={yyyyMm} basePath="/admin/relatorios" extra={{ aba, ...keep }} />
+          </div>
+          <TurmaFilter categories={categories} />
+          <div className="md:ml-auto">
+            <DownloadMenu baseHref={exportHref} label="Baixar presença" />
+          </div>
         </div>
-        <TurmaFilter categories={categories} />
-        <div className="md:ml-auto">
-          <DownloadMenu baseHref={exportHref} label="Baixar presença" />
-        </div>
-      </div>
+      )}
 
-      <div className="flex gap-1 overflow-x-auto rounded-full bg-secondary p-1.5" role="tablist">
+      <div className="flex gap-1 overflow-x-auto rounded-full bg-secondary p-1.5" role="tablist" aria-label="Tipo de relatório">
         {TABS.map((tab) => {
           const Icon = tab.icon;
           const active = aba === tab.value;
@@ -91,7 +153,7 @@ export default async function RelatoriosPage({
               role="tab"
               aria-selected={active}
               className={cn(
-                "flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full px-4 text-base font-semibold whitespace-nowrap transition-colors",
+                "flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full px-4 text-base font-semibold whitespace-nowrap transition-[background-color,color] duration-150",
                 active ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
               )}
             >
@@ -102,6 +164,7 @@ export default async function RelatoriosPage({
         })}
       </div>
 
+      {!isHistory && (
       <div className="grid grid-cols-3 gap-2 text-center">
         <div className="rounded-2xl bg-secondary py-4">
           <p className="font-heading text-5xl leading-none">{doneTrainings.length}</p>
@@ -118,6 +181,7 @@ export default async function RelatoriosPage({
           <p className="mt-1 text-sm font-semibold text-muted-foreground">atletas ativos</p>
         </div>
       </div>
+      )}
 
       {aba === "treinos" && (
         <section>
@@ -225,25 +289,25 @@ export default async function RelatoriosPage({
             <EmptyState icon={ChartBar} title="Nada para mostrar" description="Sem chamadas no mês ou sem atletas ativos nessa turma." />
           ) : (
             <>
-              <div className="overflow-x-auto rounded-2xl border border-border">
+              <div className="max-h-[70dvh] overflow-auto rounded-2xl border border-border bg-card">
                 <table className="w-full text-left">
                   <thead>
-                    <tr className="border-b border-border bg-secondary">
-                      <th className="sticky left-0 bg-secondary px-3 py-3 text-sm">Atleta</th>
+                    <tr className="border-b border-border">
+                      <th scope="col" className="sticky top-0 left-0 z-30 bg-secondary px-3 py-3 text-sm">Atleta</th>
                       {report.trainings.map((t) => (
-                        <th key={t.id} className="px-2 py-3 text-center text-sm whitespace-nowrap">
+                        <th key={t.id} scope="col" className="sticky top-0 z-20 bg-secondary px-2 py-3 text-center text-sm whitespace-nowrap">
                           {formatDate(t.date).slice(0, 5)}
                         </th>
                       ))}
-                      <th className="px-3 py-3 text-center text-sm">%</th>
+                      <th scope="col" className="sticky top-0 z-20 bg-secondary px-3 py-3 text-center text-sm">%</th>
                     </tr>
                   </thead>
                   <tbody>
                     {report.rows.map((row) => (
                       <tr key={row.athlete.id} className="border-b border-border last:border-0">
-                        <td className="sticky left-0 bg-background px-3 py-2 font-semibold whitespace-nowrap">
+                        <th scope="row" className="sticky left-0 z-10 bg-card px-3 py-2 text-left font-semibold whitespace-nowrap">
                           {row.athlete.full_name}
-                        </td>
+                        </th>
                         {report.trainings.map((t) => {
                           const status = row.cells[t.id];
                           return (
@@ -253,7 +317,7 @@ export default async function RelatoriosPage({
                                   {STATUS_LETTER[status]}
                                 </span>
                               ) : (
-                                <span className="text-muted-foreground">-</span>
+                                <span className="text-muted-foreground" title="Sem registro nesse dia" aria-label="Sem registro">-</span>
                               )}
                             </td>
                           );
@@ -266,9 +330,112 @@ export default async function RelatoriosPage({
                   </tbody>
                 </table>
               </div>
-              <p className="mt-3 text-sm text-muted-foreground">
-                P = presente, F = faltou, J = justificada. Vermelho: abaixo de {settings.min_attendance_pct}%.
+              <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-sm text-muted-foreground" aria-label="Legenda">
+                <li className="flex items-center gap-1.5"><span className={cn("inline-flex size-6 items-center justify-center rounded-md text-xs font-bold", STATUS_STYLE.presente)}>P</span> presente</li>
+                <li className="flex items-center gap-1.5"><span className={cn("inline-flex size-6 items-center justify-center rounded-md text-xs font-bold", STATUS_STYLE.faltou)}>F</span> faltou</li>
+                <li className="flex items-center gap-1.5"><span className={cn("inline-flex size-6 items-center justify-center rounded-md text-xs font-bold", STATUS_STYLE.justificada)}>J</span> justificada</li>
+                <li className="flex items-center gap-1.5"><span className="inline-flex size-6 items-center justify-center font-bold">-</span> sem registro</li>
+                <li>Percentual vermelho: abaixo de {settings.min_attendance_pct}%.</li>
+              </ul>
+            </>
+          )}
+        </section>
+      )}
+
+      {aba === "historico" && (
+        <section>
+          {history.items.length === 0 ? (
+            <EmptyState
+              icon={ClockCounterClockwise}
+              title={history.total === 0 && (histFrom || histTo || categoryId) ? "Nenhuma chamada com esses filtros" : histPage > 1 ? "Essa página não existe" : "Nenhuma chamada registrada"}
+              description={histPage > 1 ? "Volte para o começo da lista." : "Quando você abrir a chamada de um treino, ela aparece aqui."}
+              action={
+                histPage > 1 || histFrom || histTo || categoryId ? (
+                  <Button asChild variant="outline" size="sm">
+                    <Link href="/admin/relatorios?aba=historico">Ver todas</Link>
+                  </Button>
+                ) : undefined
+              }
+            />
+          ) : (
+            <>
+              <p className="mb-2 text-sm font-semibold text-muted-foreground" aria-live="polite">
+                {(histPage - 1) * HISTORY_PAGE_SIZE + 1} a {(histPage - 1) * HISTORY_PAGE_SIZE + history.items.length} de {history.total} chamadas
               </p>
+              <ul className="divide-y divide-border rounded-2xl border border-border bg-card px-4">
+                {history.items.map((t) => {
+                  const total = t.counts.presente + t.counts.faltou + t.counts.justificada;
+                  const [ty, tm, td] = t.date.split("-").map(Number);
+                  const weekday = WEEKDAY_NAMES[new Date(Date.UTC(ty, tm - 1, td)).getUTCDay()];
+                  return (
+                    <li key={t.id} className="flex items-center gap-1">
+                      <Link
+                        href={`/admin/chamada/${t.id}`}
+                        className="flex min-w-0 flex-1 items-center gap-4 py-3.5 outline-none transition-colors duration-150 focus-visible:bg-secondary/60 [@media(hover:hover)]:hover:bg-secondary/40"
+                      >
+                        <div className="w-16 shrink-0 text-center">
+                          <p className="font-heading text-3xl leading-none">
+                            {String(td).padStart(2, "0")}/{String(tm).padStart(2, "0")}
+                          </p>
+                          <p className="text-xs font-semibold text-muted-foreground">
+                            {weekday.slice(0, 3).toUpperCase()} {ty}
+                          </p>
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-lg leading-tight font-bold">{t.categories?.name ?? "Todas as turmas"}</p>
+                          <p className="truncate text-sm text-muted-foreground">
+                            {t.coach?.full_name ? `Técnico: ${t.coach.full_name}` : "Sem técnico marcado"}
+                          </p>
+                          {total > 0 ? (
+                            <p className="mt-0.5 text-sm text-muted-foreground">
+                              {t.counts.presente} presentes, {t.counts.faltou} faltas
+                              {t.counts.justificada > 0 ? `, ${t.counts.justificada} justificadas` : ""}
+                            </p>
+                          ) : (
+                            <p className="mt-0.5 flex items-center gap-1.5 text-sm font-semibold text-gold-text">
+                              <PencilSimpleLine className="size-4" weight="fill" /> Aberta, sem presenças salvas
+                            </p>
+                          )}
+                        </div>
+                        <span className="hidden shrink-0 text-sm font-semibold text-primary sm:inline">Ver e editar</span>
+                        <CaretRight className="size-5 shrink-0 text-muted-foreground" weight="bold" />
+                      </Link>
+                      <DeleteTrainingButton
+                        id={t.id}
+                        turma={t.categories?.name ?? "Todas as turmas"}
+                        dateLabel={`${String(td).padStart(2, "0")}/${String(tm).padStart(2, "0")}/${ty}`}
+                        presences={total}
+                      />
+                    </li>
+                  );
+                })}
+              </ul>
+
+              {historyPages > 1 && (
+                <nav aria-label="Páginas" className="mt-4 flex items-center justify-between gap-3">
+                  {histPage > 1 ? (
+                    <Button asChild variant="outline" size="sm">
+                      <Link href={historyParams({ pagina: histPage - 1 > 1 ? String(histPage - 1) : undefined })}>
+                        <CaretLeft className="size-4" weight="bold" /> Mais recentes
+                      </Link>
+                    </Button>
+                  ) : (
+                    <span />
+                  )}
+                  <span className="text-sm font-semibold text-muted-foreground">
+                    Página {histPage} de {historyPages}
+                  </span>
+                  {histPage < historyPages ? (
+                    <Button asChild variant="outline" size="sm">
+                      <Link href={historyParams({ pagina: String(histPage + 1) })}>
+                        Mais antigas <CaretRight className="size-4" weight="bold" />
+                      </Link>
+                    </Button>
+                  ) : (
+                    <span />
+                  )}
+                </nav>
+              )}
             </>
           )}
         </section>
