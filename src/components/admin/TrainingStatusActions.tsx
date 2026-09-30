@@ -43,7 +43,10 @@ export function TrainingStatusActions({ trainingId, closed, dateLabel }: { train
         description={`Apaga a chamada do dia ${dateLabel} e as presenças que já foram marcadas nela. Ela deixa de existir e não tem volta. Se quiser só continuar depois, use "Continuar depois".`}
         confirmLabel="Cancelar chamada"
         successMessage="Chamada cancelada."
-        onConfirm={() => cancelTrainingAction(trainingId)}
+        onConfirm={async () => {
+          const { date } = await cancelTrainingAction(trainingId);
+          router.push(date ? `/admin/chamada?data=${date}` : "/admin/chamada");
+        }}
       >
         <Prohibit className="size-4" weight="bold" /> Cancelar chamada
       </ConfirmButton>

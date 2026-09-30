@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { requireSession } from "@/lib/auth/session";
 import { deleteTraining, findTrainingConflict, getTraining, saveAttendance, setTrainingClosed, updateTraining } from "@/lib/data/trainings";
 import { listCoaches } from "@/lib/data/athletes";
@@ -83,14 +82,15 @@ export async function reopenTrainingAction(id: string) {
   revalidatePath("/admin");
 }
 
-/** Cancela a chamada (apaga com as presenças marcadas) e volta para o calendário no mesmo dia. */
-export async function cancelTrainingAction(id: string) {
+/**
+ * Cancela a chamada (apaga com as presenças marcadas) e devolve o dia dela; quem chamou leva a pessoa de volta
+ * ao calendário. Sem `redirect()` aqui: ele faz o botão de confirmação achar que deu erro. Também não revalida a
+ * tela da própria chamada, que já não existe (daria 404 por um instante); as outras telas buscam dados novos ao abrir.
+ */
+export async function cancelTrainingAction(id: string): Promise<{ date: string | null }> {
   const session = await requireSession();
   const training = await getTraining(id);
   await deleteTraining(id);
   await logAction({ actorName: session.actorName, action: "cancelar_chamada", entity: "trainings", entityId: id });
-  revalidatePath("/admin/chamada");
-  revalidatePath("/admin/relatorios");
-  revalidatePath("/admin");
-  redirect(training ? `/admin/chamada?data=${training.date}` : "/admin/chamada");
+  return { date: training?.date ?? null };
 }
