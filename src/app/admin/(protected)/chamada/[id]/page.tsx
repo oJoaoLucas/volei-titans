@@ -6,6 +6,7 @@ import { listActiveAthletesByCategory, listCoaches } from "@/lib/data/athletes";
 import { getAthletePhotoUrls } from "@/lib/storage/photos";
 import { AttendanceForm } from "@/components/admin/AttendanceForm";
 import { EditTrainingDialog } from "@/components/admin/EditTrainingDialog";
+import { TrainingStatusActions } from "@/components/admin/TrainingStatusActions";
 import { EmptyState } from "@/components/brand/EmptyState";
 import { WEEKDAY_NAMES } from "@/lib/utils/format";
 import type { AttendanceStatus } from "@/lib/types";
@@ -51,9 +52,25 @@ export default async function ChamadaDoDiaPage({ params }: { params: Promise<{ i
           <p className="mt-0.5 text-sm text-muted-foreground">
             {training.coach?.full_name ? `Técnico: ${training.coach.full_name}` : "Sem técnico marcado"}
           </p>
-          {alreadySaved && <p className="mt-1 text-sm text-muted-foreground">Chamada já salva. Você pode ajustar e salvar de novo.</p>}
+          <p
+            className={`mt-2 inline-flex rounded-full px-3 py-1 text-sm font-bold ${training.closed_at ? "bg-success/15 text-success" : "bg-gold/25 text-gold-text"}`}
+          >
+            {training.closed_at ? "Chamada feita" : "Chamada em andamento"}
+          </p>
+          {!training.closed_at && (
+            <p className="mt-1 text-sm text-muted-foreground">
+              Ela só entra nos relatórios quando você tocar em "Chamada feita". Dá para sair e continuar depois.
+            </p>
+          )}
         </div>
-        <EditTrainingDialog trainingId={id} date={training.date} coachId={training.coach_athlete_id} coaches={coaches} />
+        <div className="flex flex-col gap-2 sm:items-end">
+          <EditTrainingDialog trainingId={id} date={training.date} coachId={training.coach_athlete_id} coaches={coaches} />
+          <TrainingStatusActions
+            trainingId={id}
+            closed={Boolean(training.closed_at)}
+            dateLabel={`${String(d).padStart(2, "0")}/${String(m).padStart(2, "0")}/${y}`}
+          />
+        </div>
       </div>
 
       {athletes.length === 0 ? (
@@ -63,7 +80,7 @@ export default async function ChamadaDoDiaPage({ params }: { params: Promise<{ i
           description="Aprove ou cadastre atletas dessa turma para fazer a chamada."
         />
       ) : (
-        <AttendanceForm trainingId={id} athletes={athletes} photoUrls={photoUrls} initial={initial} alreadySaved={alreadySaved} />
+        <AttendanceForm trainingId={id} athletes={athletes} photoUrls={photoUrls} initial={initial} alreadySaved={alreadySaved} closed={Boolean(training.closed_at)} />
       )}
     </div>
   );

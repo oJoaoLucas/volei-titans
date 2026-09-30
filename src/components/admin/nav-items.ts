@@ -18,7 +18,7 @@ export type NavItem = {
   icon: typeof House;
   exact?: boolean;
   /** número pendente mostrado ao lado do item */
-  badge?: "pending" | "trials";
+  badge?: "pending" | "trials" | "open";
 };
 
 /** Dia a dia da comissão e, separado, a gestão do time. */
@@ -27,7 +27,7 @@ export const NAV_GROUPS: { label: string | null; items: NavItem[] }[] = [
     label: null,
     items: [
       { href: "/admin", label: "Início", icon: House, exact: true },
-      { href: "/admin/chamada", label: "Chamada", icon: CalendarCheck },
+      { href: "/admin/chamada", label: "Chamada", icon: CalendarCheck, badge: "open" },
       { href: "/admin/atletas", label: "Atletas", icon: Users },
       { href: "/admin/inscricoes", label: "Inscrições", icon: Tray, badge: "pending" },
       { href: "/admin/experimentais", label: "Aula experimental", icon: HandWaving, badge: "trials" },

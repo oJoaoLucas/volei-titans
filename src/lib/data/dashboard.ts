@@ -1,6 +1,6 @@
 import "server-only";
 import { countPendingAthletes, listBirthdaysInMonth, listActiveAthletesByCategory } from "@/lib/data/athletes";
-import { listTrainingsWithCounts } from "@/lib/data/trainings";
+import { listOpenTrainings, listTrainingsWithCounts } from "@/lib/data/trainings";
 import { listCategories } from "@/lib/data/categories";
 import { countNewTrialRequests, countScheduledTrials } from "@/lib/data/trials";
 import { listActiveNotices } from "@/lib/data/notices";
@@ -9,7 +9,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import type { Athlete, AttendanceStatus, Category } from "@/lib/types";
 import { todayInSaoPaulo } from "@/lib/utils/format";
 
-type WindowRow = { athlete_id: string; status: AttendanceStatus; training_id: string; trainings: { date: string; category_id: string | null } };
+type WindowRow = { athlete_id: string; status: AttendanceStatus; training_id: string; trainings: { date: string; category_id: string | null; closed_at: string | null } };
 
 /**
  * Presença dos últimos 60 dias em poucas consultas (treinos + presenças, em páginas de 1000), em vez de
@@ -20,15 +20,16 @@ async function loadAttendanceWindow(today: string) {
   from.setUTCDate(from.getUTCDate() - 60);
   const fromDate = from.toISOString().slice(0, 10);
 
-  const trainingsQuery = supabaseAdmin.from("trainings").select("id, date, category_id").gte("date", fromDate).lte("date", today);
+  const trainingsQuery = supabaseAdmin.from("trainings").select("id, date, category_id").gte("date", fromDate).lte("date", today).not("closed_at", "is", null);
   const attendance: WindowRow[] = [];
   const fetchAttendance = async () => {
     for (let start = 0; ; start += 1000) {
       const { data, error } = await supabaseAdmin
         .from("attendance")
-        .select("athlete_id, status, training_id, trainings!inner(date, category_id)")
+        .select("athlete_id, status, training_id, trainings!inner(date, category_id, closed_at)")
         .gte("trainings.date", fromDate)
         .lte("trainings.date", today)
+        .not("trainings.closed_at", "is", null)
         .range(start, start + 999);
       if (error) throw new Error(error.message);
       attendance.push(...(data as unknown as WindowRow[]));
@@ -100,7 +101,7 @@ export async function getDashboardData() {
   const day = Number(today.slice(8, 10));
   const weekday = new Date(`${today}T12:00:00Z`).getUTCDay();
 
-  const [categories, pendingCount, newTrialCount, scheduledTrialCount, notices, feesSummary, birthdays, activeAthletes, todayTrainings] = await Promise.all([
+  const [categories, pendingCount, newTrialCount, scheduledTrialCount, notices, feesSummary, birthdays, activeAthletes, todayTrainings, openTrainings] = await Promise.all([
     listCategories({ onlyActive: true }),
     countPendingAthletes(),
     countNewTrialRequests(),
@@ -110,6 +111,7 @@ export async function getDashboardData() {
     listBirthdaysInMonth(month),
     listActiveAthletesByCategory(null),
     listTrainingsWithCounts({ from: today, to: today }),
+    listOpenTrainings(),
   ]);
 
   // presença do mês por turma e alerta de faltas seguidas, calculados juntos a partir de uma única leitura
@@ -120,11 +122,9 @@ export async function getDashboardData() {
   const athletesOnAlert = athletesWithAbsenceStreak(activeAthletes, attendanceWindow);
 
   const todayCategories = categories.filter((c) => c.training_days.includes(weekday));
-  const doneToday = new Set(
-    todayTrainings
-      .filter((t) => t.counts.presente + t.counts.faltou + t.counts.justificada > 0)
-      .map((t) => t.category_id)
-  );
+  // fechada = chamada feita; aberta e ainda não fechada = em andamento
+  const doneToday = new Set(todayTrainings.filter((t) => t.closed_at).map((t) => t.category_id));
+  const inProgressToday = new Set(todayTrainings.filter((t) => !t.closed_at).map((t) => t.category_id));
 
   const birthdaysToday = birthdays.filter((a) => Number(a.birth_date.slice(8, 10)) === day);
   const birthdaysRest = birthdays
@@ -137,6 +137,8 @@ export async function getDashboardData() {
     categories,
     todayCategories,
     doneToday,
+    inProgressToday,
+    openTrainings,
     pendingCount,
     newTrialCount,
     scheduledTrialCount,

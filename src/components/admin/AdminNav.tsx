@@ -6,7 +6,8 @@ import { usePathname } from "next/navigation";
 import { cn } from "cn";
 import { NAV_GROUPS, type NavItem } from "@/components/admin/nav-items";
 
-export type NavCounts = { pending: number; trials: number };
+/** pending = inscrições, trials = aulas experimentais novas, open = chamadas em andamento */
+export type NavCounts = { pending: number; trials: number; open: number };
 
 function isActive(pathname: string, item: NavItem) {
   return item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(`${item.href}/`);

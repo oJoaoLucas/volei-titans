@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth/session";
 import { countPendingAthletes } from "@/lib/data/athletes";
 import { countNewTrialRequests } from "@/lib/data/trials";
+import { countOpenTrainings } from "@/lib/data/trainings";
 import { AdminHeader } from "@/components/admin/AdminHeader";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
 import { LiveRefresh } from "@/components/realtime/LiveRefresh";
@@ -12,8 +13,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     redirect("/admin/entrar");
   }
 
-  const [pending, trials] = await Promise.all([countPendingAthletes(), countNewTrialRequests()]);
-  const counts = { pending, trials };
+  const [pending, trials, open] = await Promise.all([countPendingAthletes(), countNewTrialRequests(), countOpenTrainings()]);
+  const counts = { pending, trials, open };
 
   return (
     <div className="admin-shell min-h-dvh">

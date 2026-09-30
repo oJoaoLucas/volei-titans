@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Donut } from "@/components/admin/Donut";
 import { AthleteAvatar } from "@/components/brand/AthleteAvatar";
 import { Logo } from "@/components/brand/Logo";
+import { OpenTrainings } from "@/components/admin/OpenTrainings";
 import { Panel } from "@/components/admin/Panel";
 import { TeamBoard } from "@/components/admin/TeamBoard";
 import { formatCurrency, MONTH_NAMES, WEEKDAY_NAMES } from "@/lib/utils/format";
@@ -93,7 +94,13 @@ export default async function AdminHomePage() {
                         <CalendarCheck className="size-5 text-header-foreground/60" />
                       )}
                       {c.name}
-                      {done && <span className="text-sm font-medium text-header-foreground/70">chamada feita</span>}
+                      {done ? (
+                        <span className="text-sm font-medium text-header-foreground/70">chamada feita</span>
+                      ) : (
+                        data.inProgressToday.has(c.id) && (
+                          <span className="text-sm font-medium text-gold">em andamento</span>
+                        )
+                      )}
                     </li>
                   );
                 })}
@@ -110,6 +117,9 @@ export default async function AdminHomePage() {
           </Button>
         </div>
       </section>
+
+      {/* Chamadas abertas e ainda não fechadas, de qualquer dia */}
+      <OpenTrainings trainings={data.openTrainings} />
 
       {/* Indicadores: cada um abre a lista correspondente */}
       <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">

@@ -99,6 +99,15 @@ export async function getAttendanceForTraining(trainingId: string): Promise<Atte
   return data;
 }
 
+/** Fecha (ou reabre) a chamada. Só chamadas fechadas contam nos relatórios e percentuais. */
+export async function setTrainingClosed(id: string, closed: boolean) {
+  const { error } = await supabaseAdmin
+    .from("trainings")
+    .update({ closed_at: closed ? new Date().toISOString() : null })
+    .eq("id", id);
+  if (error) throw new Error(error.message);
+}
+
 export async function saveAttendance(
   trainingId: string,
   entries: { athlete_id: string; status: AttendanceStatus; reason: string | null }[]
@@ -206,6 +215,27 @@ export async function deleteTraining(id: string) {
   if (error) throw new Error(error.message);
 }
 
+/** Chamadas abertas e ainda não fechadas (de qualquer data), da mais recente para a mais antiga, com o que já foi salvo. */
+export async function listOpenTrainings(): Promise<TrainingWithCounts[]> {
+  const { data, error } = await supabaseAdmin
+    .from("trainings")
+    .select(TRAINING_SELECT)
+    .is("closed_at", null)
+    .order("date", { ascending: false })
+    .limit(50);
+  if (error) throw new Error(error.message);
+  return attachCounts(data as Training[]);
+}
+
+export async function countOpenTrainings(): Promise<number> {
+  const { count, error } = await supabaseAdmin
+    .from("trainings")
+    .select("id", { count: "exact", head: true })
+    .is("closed_at", null);
+  if (error) throw new Error(error.message);
+  return count ?? 0;
+}
+
 /** Já existe outra chamada dessa turma nesse dia? (evita duas chamadas iguais ao mudar a data) */
 export async function findTrainingConflict(date: string, categoryId: string | null, excludeId: string): Promise<boolean> {
   let query = supabaseAdmin.from("trainings").select("id").eq("date", date).neq("id", excludeId).limit(1);
@@ -226,8 +256,9 @@ export type AthleteHistoryEntry = {
 export async function getAthleteAttendanceHistory(athleteId: string, limit = 40): Promise<AthleteHistoryEntry[]> {
   const { data, error } = await supabaseAdmin
     .from("attendance")
-    .select("status, reason, trainings!inner(date, categories(name))")
+    .select("status, reason, trainings!inner(date, closed_at, categories(name))")
     .eq("athlete_id", athleteId)
+    .not("trainings.closed_at", "is", null)
     .limit(300);
   if (error) throw new Error(error.message);
 

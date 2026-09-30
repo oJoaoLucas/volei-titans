@@ -73,7 +73,7 @@ export default async function RelatoriosPage({
     if (categoryId) p.set("categoria", categoryId);
     return `/admin/relatorios?${p.toString()}`;
   };
-  const doneTrainings = trainings.filter((t) => t.counts.presente + t.counts.faltou + t.counts.justificada > 0);
+  const doneTrainings = trainings.filter((t) => t.closed_at && t.counts.presente + t.counts.faltou + t.counts.justificada > 0);
   const avgPct = (() => {
     const values = report.rows.map((r) => r.pct).filter((p): p is number => p !== null);
     return values.length ? Math.round(values.reduce((a, b) => a + b, 0) / values.length) : null;
@@ -386,14 +386,15 @@ export default async function RelatoriosPage({
                           <p className="truncate text-sm text-muted-foreground">
                             {t.coach?.full_name ? `Técnico: ${t.coach.full_name}` : "Sem técnico marcado"}
                           </p>
-                          {total > 0 ? (
+                          {t.closed_at ? (
                             <p className="mt-0.5 text-sm text-muted-foreground">
-                              {t.counts.presente} presentes, {t.counts.faltou} faltas
+                              Feita: {t.counts.presente} presentes, {t.counts.faltou} faltas
                               {t.counts.justificada > 0 ? `, ${t.counts.justificada} justificadas` : ""}
                             </p>
                           ) : (
                             <p className="mt-0.5 flex items-center gap-1.5 text-sm font-semibold text-gold-text">
-                              <PencilSimpleLine className="size-4" weight="fill" /> Aberta, sem presenças salvas
+                              <PencilSimpleLine className="size-4" weight="fill" /> Em andamento
+                              {total > 0 ? `, ${total} presenças salvas (ainda não contam nos relatórios)` : ", sem presenças salvas"}
                             </p>
                           )}
                         </div>

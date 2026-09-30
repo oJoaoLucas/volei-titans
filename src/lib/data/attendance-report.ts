@@ -29,6 +29,7 @@ export async function getMonthlyAttendanceReport(
     .select("*")
     .gte("date", from)
     .lte("date", to)
+    .not("closed_at", "is", null) // chamada em andamento ainda não vale para o relatório
     .order("date");
   if (categoryId) trainingsQuery = trainingsQuery.or(`category_id.eq.${categoryId},category_id.is.null`);
 

@@ -12,7 +12,7 @@ import { AdminNav, type NavCounts } from "@/components/admin/AdminNav";
 export function AdminHeader({ counts }: { counts: NavCounts }) {
   const [open, setOpen] = useState(false);
 
-  const total = counts.pending + counts.trials;
+  const total = counts.pending + counts.trials + counts.open;
 
   return (
     <header className="sticky top-0 z-30 bg-header text-header-foreground min-[1000px]:hidden">

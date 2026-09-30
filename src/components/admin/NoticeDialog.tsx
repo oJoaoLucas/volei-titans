@@ -50,6 +50,12 @@ export function NoticeDialog({ today }: { today: string }) {
       return;
     }
     setError(null);
+    try {
+      // marca que fui eu: o aviso "novo item no quadro" em tempo real não deve tocar para quem criou
+      sessionStorage.setItem("titans:own-notice", String(Date.now()));
+    } catch {
+      // sem sessionStorage: segue normal
+    }
     startTransition(async () => {
       const result = await createNoticeAction({ kind, title, body, event_date: date, event_time: time });
       if (!result.ok) {
@@ -148,7 +154,7 @@ export function NoticeDialog({ today }: { today: string }) {
             <legend className="mb-2 text-sm leading-snug font-medium">
               Quando? (opcional) <span className="font-normal text-muted-foreground">Sem data, fica no quadro até alguém remover. Com data, sai sozinho depois dela.</span>
             </legend>
-            <div className="grid grid-cols-[1fr_9rem] gap-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_9rem] sm:gap-2">
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="notice-date" className="text-sm text-muted-foreground">
                   Data
@@ -156,6 +162,7 @@ export function NoticeDialog({ today }: { today: string }) {
                 <Input
                   id="notice-date"
                   type="date"
+                  className="w-full min-w-0 appearance-none text-left"
                   min={today}
                   value={date}
                   onChange={(e) => {
@@ -173,6 +180,7 @@ export function NoticeDialog({ today }: { today: string }) {
                 <Input
                   id="notice-time"
                   type="time"
+                  className="w-full min-w-0 appearance-none text-left"
                   value={time}
                   disabled={!date}
                   onChange={(e) => setTime(e.target.value)}

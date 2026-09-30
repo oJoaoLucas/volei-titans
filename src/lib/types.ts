@@ -61,6 +61,8 @@ export type Training = {
   notes: string | null;
   /** técnico (opcional) da chamada: um atleta da turma Comissão Técnica */
   coach_athlete_id: string | null;
+  /** vazio = chamada em andamento; preenchido = fechada (só a fechada entra nos relatórios) */
+  closed_at: string | null;
   created_at: string;
   categories?: Category | null;
   coach?: { full_name: string } | null;

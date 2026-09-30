@@ -19,6 +19,8 @@ const OPTIONS: { value: AttendanceStatus; label: string; icon: typeof CheckCircl
   { value: "justificada", label: "Justificou", icon: Note },
 ];
 
+const PLURAL: Record<AttendanceStatus, string> = { presente: "Presentes", faltou: "Faltas", justificada: "Justificadas" };
+
 const ACTIVE_STYLE: Record<AttendanceStatus, string> = {
   presente: "border-success bg-success text-success-foreground",
   faltou: "border-destructive bg-destructive text-white",
@@ -31,6 +33,7 @@ export function AttendanceForm({
   photoUrls,
   initial,
   alreadySaved,
+  closed,
 }: {
   trainingId: string;
   athletes: Athlete[];
@@ -38,6 +41,8 @@ export function AttendanceForm({
   initial: Record<string, { status: AttendanceStatus; reason: string | null }>;
   /** já existe presença gravada para essa chamada */
   alreadySaved: boolean;
+  /** chamada fechada (vale nos relatórios); se não, está em andamento */
+  closed: boolean;
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -56,6 +61,7 @@ export function AttendanceForm({
     snapshot: JSON.stringify(rows),
     done: alreadySaved,
   }));
+  const [isClosed, setIsClosed] = useState(closed);
   const dirty = JSON.stringify(rows) !== saved.snapshot;
 
   // avisa antes de sair da página com alterações não salvas (fechar aba, recarregar ou tocar num link do painel)
@@ -100,7 +106,7 @@ export function AttendanceForm({
     setRows((prev) => Object.fromEntries(Object.entries(prev).map(([id, r]) => [id, { ...r, status }])));
   }
 
-  function handleSave() {
+  function handleSave(close = false) {
     const entries = athletes.map((a) => ({
       athlete_id: a.id,
       status: rows[a.id].status,
@@ -108,9 +114,10 @@ export function AttendanceForm({
     }));
     startTransition(async () => {
       try {
-        await saveAttendanceAction(trainingId, entries);
+        await saveAttendanceAction(trainingId, entries, close);
         setSaved({ snapshot: JSON.stringify(rows), done: true });
-        toast.success("Chamada salva!");
+        if (close) setIsClosed(true);
+        toast.success(close ? "Chamada feita! Agora ela vale nos relatórios." : isClosed ? "Chamada salva!" : "Salva! Ela continua em andamento.");
         router.refresh();
       } catch {
         toast.error("Não deu pra salvar agora. Tente de novo.");
@@ -130,7 +137,7 @@ export function AttendanceForm({
           {OPTIONS.map((opt) => (
             <div key={opt.value} className="rounded-2xl bg-secondary py-2.5">
               <p className="font-heading text-3xl leading-none">{counts[opt.value]}</p>
-              <p className="mt-1 text-xs font-semibold text-muted-foreground">{opt.label === "Justificou" ? "Justificadas" : `${opt.label}s`}</p>
+              <p className="mt-1 text-xs font-semibold text-muted-foreground">{PLURAL[opt.value]}</p>
             </div>
           ))}
         </div>
@@ -138,19 +145,23 @@ export function AttendanceForm({
           role="status"
           className={cn(
             "mt-2 flex items-center gap-1.5 text-sm font-semibold",
-            dirty ? "text-gold-text" : saved.done ? "text-success" : "text-muted-foreground"
+            dirty || (!isClosed && saved.done) ? "text-gold-text" : isClosed ? "text-success" : "text-muted-foreground"
           )}
         >
           {dirty ? (
             <>
               <PencilSimpleLine className="size-4" weight="fill" /> Alterações não salvas
             </>
+          ) : isClosed ? (
+            <>
+              <CheckCircle className="size-4" weight="fill" /> Chamada feita e salva
+            </>
           ) : saved.done ? (
             <>
-              <CheckCircle className="size-4" weight="fill" /> Chamada salva
+              <PencilSimpleLine className="size-4" weight="fill" /> Em andamento: salva, mas falta tocar em "Chamada feita"
             </>
           ) : (
-            <>Ainda não salva. Todos começam como presentes: marque quem faltou.</>
+            <>Em andamento. Todos começam como presentes: marque quem faltou.</>
           )}
         </p>
       </div>
@@ -214,9 +225,26 @@ export function AttendanceForm({
         {visible.length === 0 && <li className="py-6 text-center text-muted-foreground">Ninguém com esse nome.</li>}
       </ul>
 
-      <Button size="lg" onClick={handleSave} disabled={isPending} className="sticky bottom-4 shadow-lg">
-        {isPending ? "Salvando..." : dirty || !saved.done ? `Salvar chamada (${counts.presente} presentes)` : "Salvo. Toque para salvar de novo"}
-      </Button>
+      {isClosed ? (
+        <Button size="lg" onClick={() => handleSave()} disabled={isPending} className="sticky bottom-4 shadow-lg">
+          {isPending ? "Salvando..." : dirty ? `Salvar alterações (${counts.presente} presentes)` : "Salvo. Toque para salvar de novo"}
+        </Button>
+      ) : (
+        <div className="sticky bottom-4 grid grid-cols-2 gap-2">
+          <Button variant="secondary" onClick={() => handleSave()} disabled={isPending} className="h-14 min-w-0 px-2 text-[0.95rem] shadow-lg">
+            {isPending ? "Salvando..." : "Continuar depois"}
+          </Button>
+          <Button variant="success" onClick={() => handleSave(true)} disabled={isPending} className="h-14 min-w-0 gap-1.5 px-2 text-[0.95rem] shadow-lg">
+            {isPending ? (
+              "Salvando..."
+            ) : (
+              <>
+                <CheckCircle className="size-5 shrink-0" weight="fill" /> Chamada feita
+              </>
+            )}
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

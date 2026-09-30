@@ -50,6 +50,20 @@ export function LiveRefresh({
             action: { label: "Ver", onClick: () => router.push("/admin/experimentais") },
           });
         }
+        if (announceSignups && change.table === "team_notices" && change.op === "INSERT") {
+          // quem acabou de criar o item já viu a confirmação; o aviso é para o resto da equipe
+          let own = false;
+          try {
+            own = Date.now() - Number(sessionStorage.getItem("titans:own-notice") ?? 0) < 8000;
+          } catch {
+            // sem sessionStorage (janela privada): só mostra o aviso mesmo
+          }
+          if (!own) {
+            toast("Novo item no quadro da equipe!", {
+              action: { label: "Ver", onClick: () => router.push("/admin") },
+            });
+          }
+        }
         refreshSoon();
       })
       // se a conexão caiu (celular bloqueado, wifi) e voltou, confere o que perdeu

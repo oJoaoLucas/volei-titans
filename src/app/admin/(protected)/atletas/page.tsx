@@ -87,16 +87,17 @@ export default async function AtletasPage({
             role="tab"
             aria-selected={status === tab.value}
             className={cn(
-              "flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full px-1.5 text-[0.9rem] font-semibold transition-[background-color,color] duration-150 min-[400px]:px-3 min-[400px]:text-base md:flex-none md:gap-2 md:px-5",
+              "relative flex min-h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-full px-2 text-base font-semibold transition-[background-color,color] duration-150 md:flex-none md:px-5",
               status === tab.value ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
             )}
           >
             {tab.label}
             <span
               className={cn(
-                "min-w-5 rounded-full px-1 text-center text-xs font-bold md:min-w-6 md:px-1.5 md:text-sm",
-                status === tab.value ? "bg-white/20" : "bg-background",
-                tab.value === "pendente" && counts.pendente > 0 && status !== "pendente" && "bg-gold text-gold-foreground"
+                // no celular o número fica no cantinho da aba para o nome caber inteiro
+                "absolute -top-1.5 right-0 min-w-5 rounded-full px-1 text-center text-xs font-bold shadow-sm md:static md:min-w-6 md:px-1.5 md:text-sm md:shadow-none",
+                status === tab.value ? "bg-gold text-gold-foreground md:bg-white/20 md:text-inherit" : "bg-background md:bg-background",
+                tab.value === "pendente" && counts.pendente > 0 && status !== "pendente" && "bg-gold text-gold-foreground md:bg-gold"
               )}
             >
               {counts[tab.value]}

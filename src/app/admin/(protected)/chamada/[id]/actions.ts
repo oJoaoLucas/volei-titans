@@ -1,21 +1,28 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { requireSession } from "@/lib/auth/session";
-import { deleteTraining, findTrainingConflict, getTraining, saveAttendance, updateTraining } from "@/lib/data/trainings";
+import { deleteTraining, findTrainingConflict, getTraining, saveAttendance, setTrainingClosed, updateTraining } from "@/lib/data/trainings";
 import { listCoaches } from "@/lib/data/athletes";
 import { logAction } from "@/lib/data/audit";
 import type { AttendanceStatus } from "@/lib/types";
 
+/**
+ * Salva as presenças. Com `close`, fecha a chamada (passa a valer nos relatórios); sem ele, ela continua
+ * em andamento (ou fechada, se já estava) e dá para voltar depois.
+ */
 export async function saveAttendanceAction(
   trainingId: string,
-  entries: { athlete_id: string; status: AttendanceStatus; reason: string | null }[]
+  entries: { athlete_id: string; status: AttendanceStatus; reason: string | null }[],
+  close = false
 ) {
   const session = await requireSession();
   await saveAttendance(trainingId, entries);
+  if (close) await setTrainingClosed(trainingId, true);
   await logAction({
     actorName: session.actorName,
-    action: "salvar_chamada",
+    action: close ? "fechar_chamada" : "salvar_chamada",
     entity: "trainings",
     entityId: trainingId,
   });
@@ -63,4 +70,27 @@ export async function deleteTrainingAction(id: string) {
   revalidatePath("/admin/chamada");
   revalidatePath("/admin/relatorios");
   revalidatePath("/admin");
+}
+
+/** Reabre uma chamada fechada: ela volta a "em andamento" e deixa de contar nos relatórios até ser fechada de novo. */
+export async function reopenTrainingAction(id: string) {
+  const session = await requireSession();
+  await setTrainingClosed(id, false);
+  await logAction({ actorName: session.actorName, action: "reabrir_chamada", entity: "trainings", entityId: id });
+  revalidatePath(`/admin/chamada/${id}`);
+  revalidatePath("/admin/chamada");
+  revalidatePath("/admin/relatorios");
+  revalidatePath("/admin");
+}
+
+/** Cancela a chamada (apaga com as presenças marcadas) e volta para o calendário no mesmo dia. */
+export async function cancelTrainingAction(id: string) {
+  const session = await requireSession();
+  const training = await getTraining(id);
+  await deleteTraining(id);
+  await logAction({ actorName: session.actorName, action: "cancelar_chamada", entity: "trainings", entityId: id });
+  revalidatePath("/admin/chamada");
+  revalidatePath("/admin/relatorios");
+  revalidatePath("/admin");
+  redirect(training ? `/admin/chamada?data=${training.date}` : "/admin/chamada");
 }

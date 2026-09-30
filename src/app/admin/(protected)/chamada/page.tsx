@@ -2,7 +2,8 @@ import Link from "next/link";
 import { CalendarCheck, CaretRight, CheckCircle, ChartBar, Circle, PencilSimpleLine, Users } from "@phosphor-icons/react/dist/ssr";
 import { listCategories } from "@/lib/data/categories";
 import { countActiveAthletesByCategory } from "@/lib/data/athletes";
-import { listTrainingsWithCounts } from "@/lib/data/trainings";
+import { listOpenTrainings, listTrainingsWithCounts } from "@/lib/data/trainings";
+import { OpenTrainings } from "@/components/admin/OpenTrainings";
 import { MonthCalendar } from "@/components/admin/MonthCalendar";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { Panel } from "@/components/admin/Panel";
@@ -34,16 +35,17 @@ export default async function ChamadaPage({
   const monthStart = `${y}-${String(m).padStart(2, "0")}-01`;
   const monthEnd = `${y}-${String(m).padStart(2, "0")}-${String(new Date(Date.UTC(y, m, 0)).getUTCDate()).padStart(2, "0")}`;
 
-  const [categories, athleteCounts, monthTrainings] = await Promise.all([
+  const [categories, athleteCounts, monthTrainings, openTrainings] = await Promise.all([
     listCategories({ onlyActive: true }),
     countActiveAthletesByCategory(),
     listTrainingsWithCounts({ from: monthStart, to: monthEnd }),
+    listOpenTrainings(),
   ]);
 
   const marks: Record<string, number> = {};
   for (const t of monthTrainings) {
-    const total = t.counts.presente + t.counts.faltou + t.counts.justificada;
-    if (total > 0) marks[t.date] = (marks[t.date] ?? 0) + 1;
+    // só a chamada fechada marca o dia no calendário
+    if (t.closed_at) marks[t.date] = (marks[t.date] ?? 0) + 1;
   }
 
   const { weekday, label } = longDate(selected);
@@ -51,11 +53,11 @@ export default async function ChamadaPage({
   const scheduled = categories.filter((c) => c.training_days.includes(weekday));
   const others = categories.filter((c) => !c.training_days.includes(weekday));
 
-  // três situações, sempre com texto: não iniciada (sem chamada aberta), aberta (criada, sem presença salva) e concluída
+  // três situações, sempre com texto: não iniciada, em andamento (aberta, ainda não fechada) e concluída (fechada)
   function TurmaRow({ category }: { category: Category }) {
     const training = dayTrainings.find((t) => t.category_id === category.id);
     const total = training ? training.counts.presente + training.counts.faltou + training.counts.justificada : 0;
-    const state = !training ? "nao_iniciada" : total > 0 ? "concluida" : "aberta";
+    const state = !training ? "nao_iniciada" : training.closed_at ? "concluida" : "aberta";
 
     return (
       <li className="flex flex-wrap items-center gap-x-4 gap-y-3 py-4 first:pt-0 last:pb-0">
@@ -75,7 +77,7 @@ export default async function ChamadaPage({
           {state === "aberta" && (
             <p className="mt-1.5 flex items-center gap-1.5 text-sm font-semibold text-gold-text">
               <PencilSimpleLine className="size-4 shrink-0" weight="fill" />
-              Aberta, ainda sem presenças salvas
+              Em andamento{total > 0 ? `: ${training?.counts.presente ?? 0} presentes, ${training?.counts.faltou ?? 0} faltas salvas` : ", sem presenças salvas"}
             </p>
           )}
           {state === "nao_iniciada" && (
@@ -94,7 +96,7 @@ export default async function ChamadaPage({
         ) : state === "aberta" && training ? (
           <Button asChild variant="gold">
             <Link href={`/admin/chamada/${training.id}`}>
-              <CalendarCheck className="size-5" weight="bold" /> Continuar
+              <CalendarCheck className="size-5" weight="bold" /> Continuar chamada
             </Link>
           </Button>
         ) : (
@@ -121,6 +123,8 @@ export default async function ChamadaPage({
           </Button>
         }
       />
+
+      <OpenTrainings trainings={openTrainings} />
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,26rem)_1fr]">
         <MonthCalendar selected={selected} today={today} marks={marks} basePath="/admin/chamada" />
