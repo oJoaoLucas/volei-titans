@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CheckCircle, Volleyball } from "@phosphor-icons/react/dist/ssr";
+import { CheckCircle, UserPlus, Volleyball } from "@phosphor-icons/react/dist/ssr";
 import { Logo } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/button";
 
@@ -22,9 +22,30 @@ export function ReceivedScreen({
         <Icon className="relative size-14 text-gold" weight="fill" />
         <h1 className="relative text-6xl leading-[0.95] md:text-8xl">{title}</h1>
         <p className="relative max-w-sm text-lg text-header-foreground/85">{message}</p>
-        <Button asChild variant="gold" size="lg" className="relative mt-2 w-full max-w-xs">
-          <Link href="/inscricao">Concluir</Link>
-        </Button>
+        <div className="relative mt-2 flex w-full max-w-xs flex-col gap-3">
+          {kind === "inscricao" ? (
+            <>
+              {/* quem inscreve mais de uma pessoa (filho, amigo) volta direto para uma ficha em branco */}
+              <Button asChild variant="gold" size="lg" className="w-full">
+                <Link href="/inscricao">
+                  <UserPlus className="size-6" weight="bold" /> Fazer nova inscrição
+                </Link>
+              </Button>
+              <Button
+                asChild
+                variant="outline"
+                size="lg"
+                className="w-full border-white/30 bg-transparent text-header-foreground hover:bg-white/10 hover:text-header-foreground"
+              >
+                <Link href="/inscricao">Concluir</Link>
+              </Button>
+            </>
+          ) : (
+            <Button asChild variant="gold" size="lg" className="w-full">
+              <Link href="/inscricao">Concluir</Link>
+            </Button>
+          )}
+        </div>
       </div>
     </div>
   );
