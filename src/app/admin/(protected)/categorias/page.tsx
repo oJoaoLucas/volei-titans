@@ -81,9 +81,7 @@ export default async function CategoriasPage() {
             {active.length > 0 ? renderRows(active) : <p className="text-muted-foreground">Nenhuma turma ativa.</p>}
           </Panel>
           {inactive.length > 0 && (
-            <Panel title="Desativadas">
-              renderRows(inactive)
-            </Panel>
+            <Panel title="Desativadas">{renderRows(inactive)}</Panel>
           )}
         </>
       )}

@@ -76,6 +76,7 @@ export function CategoryDialog({ category }: { category?: Category }) {
               id="training_time"
               name="training_time"
               type="time"
+              className="w-full min-w-0 appearance-none text-left"
               defaultValue={category?.training_time ?? undefined}
             />
           </div>
