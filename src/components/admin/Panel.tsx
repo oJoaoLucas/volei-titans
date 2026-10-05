@@ -16,7 +16,7 @@ export function Panel({
   return (
     <section className={cn("min-w-0 rounded-2xl border border-border bg-card p-4 md:p-5", className)}>
       {(title || action) && (
-        <div className="mb-3 flex items-center justify-between gap-3">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
           {title && <h2 className="text-3xl">{title}</h2>}
           {action}
         </div>
