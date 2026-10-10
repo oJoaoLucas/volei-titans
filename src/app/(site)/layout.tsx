@@ -25,6 +25,13 @@ export const viewport: Viewport = { themeColor: "#0a0d19" };
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="site-shell flex min-h-dvh flex-col bg-[#0a0d19] text-white">
+      {/* primeiro item da ordem de foco: quem navega por teclado pula o menu e vai direto ao conteúdo */}
+      <a
+        href="#conteudo"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-gold focus:px-5 focus:py-3 focus:text-sm focus:font-bold focus:text-[#0a0d19]"
+      >
+        Pular para o conteúdo
+      </a>
       {children}
       <SiteFooter />
       <WhatsFloat />

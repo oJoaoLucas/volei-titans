@@ -67,7 +67,7 @@ Crie uma imagem conceitual decorativa para o site de um time amador brasileiro d
 
 ## Revisão de 09/10/2026 (desempenho, base e limpeza)
 
-Sem alteração de banco e sem escrita de conteúdo. Ferramentas realmente usadas: skills `seo-audit` (só o checklist, o crawler não se aplica a site sem publicação), `web-performance-optimization`, `modern-web-guidance` (guias de prioridade da imagem LCP, `content-visibility` e fallback de fonte), `ponytail-audit` e `ponytail`. Não rodaram nesta rodada: `impeccable`, `humanizer`, `design:accessibility-review`, `design:design-critique`, `landing-page-guide-v2`. `review-animations` só pode ser invocada pelo João.
+Sem alteração de banco e sem escrita de conteúdo. Ferramentas realmente usadas: skills `seo-audit` (só o checklist, o crawler não se aplica a site sem publicação), `web-performance-optimization`, `modern-web-guidance` (guias de prioridade da imagem LCP, `content-visibility` e fallback de fonte), `ponytail-audit` e `ponytail`. Segunda passada do mesmo dia: `impeccable` (crítica em modo degradado, ver abaixo), `design:design-critique`, `humanizer`, `design:accessibility-review` e `review-animations` (invocada pelo João; sem o `STANDARDS.md`, só com as 10 regras do próprio `SKILL.md`). Não rodou: `landing-page-guide-v2`.
 
 ### Base e SEO
 - `sitemap.ts` com a landing, a galeria e as coleções que têm foto; `robots.ts` aponta para ele.
@@ -85,8 +85,32 @@ Sem alteração de banco e sem escrita de conteúdo. Ferramentas realmente usada
 - 10 arquivos sem importador (9 componentes `ui/` e `lib/utils.ts`), 13 exports sem uso e 8 dependências sem uso (`react-hook-form`, `@hookform/resolvers`, `clsx`, `tailwind-merge`, `date-fns`, `qrcode`, `tailwindcss-animate`, `react-day-picker`) mais `motion`.
 - 10 imagens de `public/site/` sem referência e o componente `InstagramEmbeds`.
 
+### Movimento (review-animations)
+- Hero: a foto deixou de animar `filter: blur` (imagem grande); entrada em 700 ms (era 1100), texto em 500 ms (era 700), linha em 600 ms (era 900). Só transform e opacity na foto.
+- Revelar ao rolar: 450 ms (era 600), cortina 700 ms (era 900). O gesto `none` só marca o bloco como revelado (usado nas barras do quadro da semana).
+- Cabeçalho: `height` e o tamanho do logo deixaram de ser animados (propriedade de layout); fundo e borda em 200 ms.
+- Sanfona do FAQ 240 ms, linha do quadro 200 ms, barras 400 ms, zoom da foto da galeria 300 ms (era 500). Sombra dos botões do hero não anima mais.
+- Mantido por decisão: a sanfona anima `grid-template-rows` (única forma de animar altura automática sem JS; conteúdo pequeno, uma por vez).
+
+### Bug encontrado e corrigido
+- As fotos com "cortina" nunca apareciam depois da troca do `motion` por CSS: o elemento observado nascia 100% cortado por `clip-path`, ficava com área visível zero e o IntersectionObserver nunca o revelava. O corte agora vai no filho do elemento observado (`[data-reveal="curtain"] > *`). Verificado por captura depois de rolar até cada foto.
+
+### Crítica de design (impeccable, DEGRADADA)
+Rodada em contexto único, sem o detector (`impeccable detect` depende do launcher, que baixa binário) e sem sub-agentes. Vale como leitura de design, não como crítica completa. Pontos e o que foi feito:
+1. "O que você encontra" era grade de cartões iguais com ícone: virou lista tipográfica ao lado da foto (sem caixa e sem ícone), com "Competição o ano todo" em dourado.
+2. Mesmo "subir ao rolar" em quase tudo: cabeçalhos e logos dos apoiadores deixaram de animar (22 para 11 revelações); ficam fotos, passos, mosaico e o quadro da semana.
+3. Não alterado, anotado: logos dos apoiadores com fundos muito diferentes (alguns retângulos escuros dentro do cartão branco). Vem dos arquivos de origem.
+4. Não alterado, anotado: o botão flutuante do WhatsApp cobre o canto de conteúdo em alguns trechos no computador.
+5. Não alterado: o mesmo CTA dourado aparece no topo e no hero (repetição intencional).
+
+### Textos e acessibilidade
+- Sem travessão nem meia-risca em texto visível. Corrigida a concordância da resposta "Preciso saber jogar?" ("antes que a equipe ajuda").
+- Novo link "Pular para o conteúdo" (primeiro item da ordem de foco) e `id="conteudo"` nos dois `<main>`.
+- Filtro do quadro da semana: botões de alternância com `aria-pressed` em vez de `radio` sem navegação por setas.
+- Conferido no código: foco visível global, alvos de toque de 44 px ou mais, `alt=""` nas decorativas, `lang="pt-BR"`, movimento reduzido tratado em todo CSS novo, lightbox em `<dialog>` com Esc e setas.
+
 ### Não testado
-- Lighthouse (LCP, CLS e INP em dispositivo), leitor de tela e a prévia real em WhatsApp.
+- Lighthouse (LCP, CLS e INP em dispositivo), leitor de tela (VoiceOver/NVDA), zoom de 200% e a prévia real em WhatsApp.
 - As telas do painel depois da limpeza (só tsc, lint e build).
-- Críticas de design (`impeccable`), revisão de textos e acessibilidade do plano original (blocos C e D).
+- Contraste foi estimado por conta do código (tokens), não medido na página renderizada.
 

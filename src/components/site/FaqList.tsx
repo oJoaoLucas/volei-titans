@@ -25,7 +25,7 @@ export function FaqList({ items }: { items: readonly { q: string; a: string }[] 
                 {item.q}
                 <span
                   className={cn(
-                    "grid size-9 shrink-0 place-items-center rounded-full border transition-[transform,background-color,border-color] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]",
+                    "grid size-9 shrink-0 place-items-center rounded-full border transition-[transform,background-color,border-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]",
                     active ? "rotate-45 border-[#001854] bg-[#001854] text-white" : "border-[#c9cfdc] text-[#001854]"
                   )}
                   aria-hidden="true"
@@ -38,7 +38,7 @@ export function FaqList({ items }: { items: readonly { q: string; a: string }[] 
               id={`faq-${i}`}
               inert={!active}
               className={cn(
-                "grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
+                "grid transition-[grid-template-rows,opacity] duration-[240ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
                 active ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
               )}
             >

@@ -4,13 +4,9 @@ import Link from "next/link";
 import {
   ArrowRight,
   Barbell,
-  Handshake,
-  Heartbeat,
   MapPin,
   NavigationArrow,
   ShieldStar,
-  TShirt,
-  Trophy,
   Clock,
   WhatsappLogo,
 } from "@phosphor-icons/react/dist/ssr";
@@ -47,15 +43,6 @@ export const metadata: Metadata = pageMetadata({
 
 // Turmas e fotos mudam pelo painel; as ações do painel revalidam a página na hora.
 export const revalidate = 300;
-
-const BENEFIT_ICONS = {
-  saude: Heartbeat,
-  amizade: Handshake,
-  evolucao: Barbell,
-  uniforme: TShirt,
-  competicao: Trophy,
-  estrutura: ShieldStar,
-} as const;
 
 const container = "mx-auto w-full max-w-[1320px] px-4 sm:px-6 lg:px-10";
 
@@ -103,7 +90,7 @@ export default async function HomePage() {
   return (
     <>
       <SiteHeader />
-      <main className="flex-1">
+      <main id="conteudo" className="flex-1">
         {/* ===== Hero ===== */}
         <section id="inicio" className="relative isolate overflow-hidden bg-[#0a0d19]">
           <div className="absolute inset-0 -z-10 lg:left-auto lg:w-[54%]">
@@ -143,7 +130,7 @@ export default async function HomePage() {
               <div className="site-rise mt-8 flex flex-col gap-3 sm:flex-row" style={{ "--d": 540 } as React.CSSProperties}>
                 <Link
                   href={CTA.trial.href}
-                  className="inline-flex h-14 items-center justify-center gap-2.5 whitespace-nowrap rounded-full bg-gold px-6 text-[0.85rem] font-bold sm:px-7 sm:text-base text-[#0a0d19] shadow-[0_10px_30px_rgb(238_187_66/0.25)] transition-[transform,background-color,box-shadow] duration-200 ease-out hover:bg-[#f5c95c] hover:shadow-[0_14px_36px_rgb(238_187_66/0.35)] active:scale-[0.97]"
+                  className="inline-flex h-14 items-center justify-center gap-2.5 whitespace-nowrap rounded-full bg-gold px-6 text-[0.85rem] font-bold sm:px-7 sm:text-base text-[#0a0d19] shadow-[0_10px_30px_rgb(238_187_66/0.25)] transition-[transform,background-color] duration-200 ease-out hover:bg-[#f5c95c] active:scale-[0.97]"
                 >
                   {CTA.trial.label}
                   <ArrowRight weight="bold" className="size-5" />
@@ -166,9 +153,7 @@ export default async function HomePage() {
         <section id="quem-somos" className="on-light bg-[#f5f6fa] py-20 text-[#0a0d19] md:py-28">
           <div className={`${container} grid gap-12 lg:grid-cols-12 lg:gap-16`}>
             <div className="lg:col-span-7">
-              <Reveal>
-                <h2 className="max-w-[16ch] text-[clamp(2.6rem,5.5vw,4.2rem)] text-[#001854]">{ABOUT.title}</h2>
-              </Reveal>
+              <h2 className="max-w-[16ch] text-[clamp(2.6rem,5.5vw,4.2rem)] text-[#001854]">{ABOUT.title}</h2>
               <div className="mt-8 flex max-w-[60ch] flex-col gap-4 text-[1.05rem] leading-relaxed text-[#3d4559] [text-wrap:pretty]">
                 {ABOUT.paragraphs.map((p) => (
                   <p key={p}>{p}</p>
@@ -210,40 +195,28 @@ export default async function HomePage() {
         {/* ===== Por que fazer parte ===== */}
         <section className="bg-[#0a0d19] py-20 md:py-28">
           <div className={container}>
-            <Reveal>
-              <h2 className="max-w-[18ch] text-[clamp(2.6rem,5.5vw,4.2rem)]">
+            <h2 className="max-w-[18ch] text-[clamp(2.6rem,5.5vw,4.2rem)]">
                 O que você encontra no <span className="text-gold">Titans</span>
               </h2>
-            </Reveal>
-            <div className="mt-10 grid gap-3 md:mt-12 md:grid-cols-2 md:gap-4 lg:grid-cols-4 lg:grid-rows-[repeat(3,minmax(13rem,auto))]">
-              <Reveal from="curtain" className="relative min-h-[20rem] overflow-hidden rounded-2xl md:col-span-2 md:min-h-[26rem] lg:row-span-2">
-                <Image src={PHOTOS.celebration.src} alt={PHOTOS.celebration.alt} fill sizes="(min-width: 64rem) 50vw, 100vw" className="object-cover object-[50%_25%]" />
+            <div className="mt-10 grid gap-10 md:mt-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+              <Reveal from="curtain" className="relative min-h-[20rem] overflow-hidden rounded-2xl lg:min-h-[34rem]">
+                <Image src={PHOTOS.celebration.src} alt={PHOTOS.celebration.alt} fill sizes="(min-width: 64rem) 40vw, 100vw" className="object-cover object-[50%_25%]" />
               </Reveal>
-              {BENEFITS.map((b, i) => {
-                const Icon = BENEFIT_ICONS[b.key];
-                const accent = b.key === "competicao";
-                return (
-                  <Reveal
-                    key={b.key}
-                    delay={(i % 2) * 0.08}
-                    className={
-                      accent
-                        ? "flex flex-col justify-between gap-6 rounded-2xl bg-gold p-6 text-[#0a0d19]"
-                        : "flex flex-col justify-between gap-6 rounded-2xl border border-white/10 bg-[#0f1730] p-6"
-                    }
-                  >
-                    <Icon weight="duotone" className={accent ? "size-9" : "size-9 text-gold"} aria-hidden="true" />
-                    <div>
-                      <h3 className="text-[1.9rem] leading-none">{b.title}</h3>
-                      <p className={accent ? "mt-2 leading-relaxed text-[#0a0d19]/80" : "mt-2 leading-relaxed text-white/75"}>{b.text}</p>
-                    </div>
-                  </Reveal>
-                );
-              })}
-              <Reveal from="curtain" className="relative min-h-[16rem] overflow-hidden rounded-2xl md:col-span-2">
-                <Image src={PHOTOS.reception.src} alt={PHOTOS.reception.alt} fill sizes="(min-width: 64rem) 50vw, 100vw" className="object-cover object-[50%_60%]" />
-              </Reveal>
+              {/* o que o time oferece, em lista: o texto é o conteúdo, sem caixa em volta de cada item */}
+              <dl className="grid content-start sm:grid-cols-2 sm:gap-x-10">
+                {BENEFITS.map((b) => (
+                  <div key={b.key} className="border-t border-white/15 py-6">
+                    <dt className={b.key === "competicao" ? "font-heading text-[1.9rem] leading-none tracking-wide text-gold" : "font-heading text-[1.9rem] leading-none tracking-wide"}>
+                      {b.title}
+                    </dt>
+                    <dd className="mt-3 max-w-[34ch] leading-relaxed text-white/75">{b.text}</dd>
+                  </div>
+                ))}
+              </dl>
             </div>
+            <Reveal from="curtain" className="relative mt-12 min-h-[16rem] overflow-hidden rounded-2xl md:min-h-[22rem]">
+              <Image src={PHOTOS.reception.src} alt={PHOTOS.reception.alt} fill sizes="100vw" className="object-cover object-[50%_60%]" />
+            </Reveal>
           </div>
         </section>
 
@@ -251,9 +224,7 @@ export default async function HomePage() {
         <section id="turmas" className="on-light bg-[#f5f6fa] py-20 text-[#0a0d19] md:py-28">
           <div className={`${container} grid gap-10 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-16`}>
             <div className="lg:sticky lg:top-24 lg:self-start">
-              <Reveal>
-                <h2 className="text-[clamp(2.8rem,6vw,4.6rem)] text-[#001854]">Qual noite é a sua?</h2>
-              </Reveal>
+              <h2 className="text-[clamp(2.8rem,6vw,4.6rem)] text-[#001854]">Qual noite é a sua?</h2>
               <p className="mt-5 max-w-[40ch] text-[1.05rem] leading-relaxed text-[#3d4559]">
                 As turmas são separadas por naipe e por idade. Escolha a sua e marque uma aula experimental.
               </p>
@@ -291,11 +262,9 @@ export default async function HomePage() {
               />
             </Reveal>
             <div>
-              <Reveal>
-                <h2 className="text-[clamp(2.8rem,6vw,4.6rem)]">
+              <h2 className="text-[clamp(2.8rem,6vw,4.6rem)]">
                   O troféu veio <span className="text-gold">pra casa</span>
                 </h2>
-              </Reveal>
               <Reveal delay={0.08}>
                 <div className="mt-8 flex items-end gap-4 font-heading leading-none" aria-label="Placar da final: Titans 3, MANDIC 2">
                   <span className="flex flex-col">
@@ -337,9 +306,7 @@ export default async function HomePage() {
 
           <div className={`${container} mt-20 md:mt-28`}>
             <div className="flex flex-wrap items-end justify-between gap-4">
-              <Reveal>
-                <h2 className="text-[clamp(2.4rem,5vw,3.6rem)]">Dentro e fora da quadra</h2>
-              </Reveal>
+              <h2 className="text-[clamp(2.4rem,5vw,3.6rem)]">Dentro e fora da quadra</h2>
               <Link
                 href="/galeria"
                 className="group inline-flex h-12 items-center gap-2 rounded-full border border-white/25 px-6 text-sm font-bold text-white transition-[border-color,background-color,transform] duration-200 hover:border-gold hover:bg-white/5 active:scale-[0.97]"
@@ -373,11 +340,9 @@ export default async function HomePage() {
           <Image src="/site/conceito-quadra.webp" alt="" fill sizes="100vw" className="-z-10 object-cover object-right" />
           <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-[#001854]/95 via-[#001854]/85 to-[#001854]/65" />
           <div className={container}>
-            <Reveal>
-              <h2 className="text-[clamp(2.6rem,5.5vw,4.2rem)]">
+            <h2 className="text-[clamp(2.6rem,5.5vw,4.2rem)]">
                 Como entrar <span className="text-gold">pro time</span>
               </h2>
-            </Reveal>
             {/* aqui a ordem importa de verdade, então os passos são numerados */}
             <ol className="relative mt-14 grid gap-10 md:grid-cols-3 md:gap-8">
               <span aria-hidden="true" className="absolute top-8 right-[16%] left-[16%] hidden h-0.5 bg-gold/40 md:block" />
@@ -407,9 +372,7 @@ export default async function HomePage() {
         <section id="onde" className="on-light bg-[#f5f6fa] py-20 text-[#0a0d19] md:py-28">
           <div className={`${container} grid gap-10 lg:grid-cols-2 lg:gap-16`}>
             <div className="flex flex-col">
-              <Reveal>
-                <h2 className="text-[clamp(2.6rem,5.5vw,4.2rem)] text-[#001854]">Onde treinamos</h2>
-              </Reveal>
+              <h2 className="text-[clamp(2.6rem,5.5vw,4.2rem)] text-[#001854]">Onde treinamos</h2>
               <p className="mt-6 font-heading text-[2rem] leading-none tracking-wide text-[#0a0d19]">{SITE.address.place}</p>
               <p className="mt-3 flex items-start gap-2 text-[1.05rem] leading-relaxed text-[#3d4559]">
                 <MapPin weight="fill" className="mt-1 size-5 shrink-0 text-[#001854]" aria-hidden="true" />
@@ -446,9 +409,7 @@ export default async function HomePage() {
         <section className="on-light bg-white py-20 text-[#0a0d19] md:py-28">
           <div className={`${container} grid gap-10 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-16`}>
             <div>
-              <Reveal>
-                <h2 className="text-[clamp(2.6rem,5.5vw,4.2rem)] text-[#001854]">Perguntas frequentes</h2>
-              </Reveal>
+              <h2 className="text-[clamp(2.6rem,5.5vw,4.2rem)] text-[#001854]">Perguntas frequentes</h2>
               <p className="mt-5 max-w-[34ch] leading-relaxed text-[#3d4559]">
                 Ficou alguma dúvida?{" "}
                 <a href={whatsappHref(WHATSAPP_MESSAGES.general)} target="_blank" rel="noopener noreferrer" className="font-bold text-[#004dc5] underline">
@@ -464,15 +425,13 @@ export default async function HomePage() {
         {/* ===== Apoiadores ===== */}
         <section className="on-light border-t border-[#e3e7ef] bg-[#f5f6fa] py-20 text-[#0a0d19] md:py-24">
           <div className={container}>
-            <Reveal>
-              <h2 className="text-[clamp(2.4rem,5vw,3.6rem)] text-[#001854]">Quem apoia o Titans</h2>
-            </Reveal>
+            <h2 className="text-[clamp(2.4rem,5vw,3.6rem)] text-[#001854]">Quem apoia o Titans</h2>
             <p className="mt-4 max-w-[52ch] text-[1.05rem] leading-relaxed text-[#3d4559]">
               Essas empresas ajudam a manter o vôlei vivo em Araras. Nosso muito obrigado a cada uma.
             </p>
             <ul className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-              {SPONSORS.map((s, i) => (
-                <Reveal as="li" key={s.file} delay={(i % 6) * 0.04} className="overflow-hidden rounded-xl border border-[#e3e7ef] bg-white">
+              {SPONSORS.map((s) => (
+                <li key={s.file} className="overflow-hidden rounded-xl border border-[#e3e7ef] bg-white">
                   <Image
                     src={`/site/apoiadores/${s.file}.webp`}
                     alt={s.name}
@@ -481,7 +440,7 @@ export default async function HomePage() {
                     sizes="(min-width: 64rem) 15vw, (min-width: 40rem) 30vw, 45vw"
                     className="aspect-[4/3] w-full object-contain"
                   />
-                </Reveal>
+                </li>
               ))}
             </ul>
             <p className="mt-8 text-[1.02rem] text-[#3d4559]">
@@ -499,11 +458,9 @@ export default async function HomePage() {
           <Image src={PHOTOS.teamWomen.src} alt="" fill sizes="100vw" className="-z-10 object-cover object-[50%_65%]" />
           <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-[#0a0d19] via-[#0a0d19]/85 to-[#0a0d19]/40" />
           <div className={container}>
-            <Reveal>
-              <h2 className="max-w-[12ch] text-[clamp(3.4rem,8vw,6rem)] leading-[0.88]">
+            <h2 className="max-w-[12ch] text-[clamp(3.4rem,8vw,6rem)] leading-[0.88]">
                 Vem pro <span className="text-gold">time.</span>
               </h2>
-            </Reveal>
             <p className="mt-6 max-w-[40ch] text-[1.1rem] leading-relaxed text-white/85">
               As vagas são limitadas por turma. Marque sua aula experimental e venha treinar com a gente.
             </p>

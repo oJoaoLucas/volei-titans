@@ -7,7 +7,8 @@ import { useEffect, useRef, type ReactNode } from "react";
  * conteúdo continua legível): depois de hidratar, só o que está abaixo da dobra é escondido, e o
  * IntersectionObserver o solta. A animação em si é CSS (`[data-reveal]` em globals.css), que já
  * respeita `prefers-reduced-motion`.
- * `from` escolhe o gesto: subir (padrão), vir do lado ou abrir como cortina (clip-path).
+ * `from` escolhe o gesto: subir (padrão), vir do lado, abrir como cortina (clip-path) ou "none"
+ * (não move o bloco; só avisa os filhos, via `[data-revealed]`, de que entraram na tela).
  */
 export function Reveal({
   children,
@@ -19,7 +20,7 @@ export function Reveal({
   children: ReactNode;
   className?: string;
   delay?: number;
-  from?: "up" | "left" | "right" | "curtain";
+  from?: "up" | "left" | "right" | "curtain" | "none";
   as?: "div" | "li" | "figure" | "article";
 }) {
   const ref = useRef<HTMLDivElement>(null);

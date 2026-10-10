@@ -91,7 +91,7 @@ export const CONTACT = {
 export const FAQ = [
   {
     q: "Preciso saber jogar?",
-    a: "É importante já ter noções básicas de vôlei. Se faz tempo que você não joga, fala com a gente no WhatsApp antes que a equipe ajuda a escolher a turma.",
+    a: "É importante já ter noções básicas de vôlei. Se faz tempo que você não joga, fala com a gente no WhatsApp. A equipe ajuda a escolher a turma.",
   },
   { q: "Qual a idade mínima?", a: "18 anos. As turmas 30+ são para quem já fez 30." },
   {

@@ -354,33 +354,31 @@ body:has(.site-shell) {
 @keyframes site-photo {
   from {
     opacity: 0;
-    transform: scale(1.06);
-    filter: blur(10px) saturate(0.6);
+    transform: scale(1.04);
   }
 }
 @media (prefers-reduced-motion: no-preference) {
   .site-rise {
-    animation: site-rise 700ms var(--ease-out) both;
+    animation: site-rise 500ms var(--ease-out) both;
     animation-delay: calc(var(--d, 0) * 1ms);
   }
   .site-line {
     transform-origin: left center;
-    animation: site-line 900ms var(--ease-in-out) both;
+    animation: site-line 600ms var(--ease-in-out) both;
     animation-delay: calc(var(--d, 0) * 1ms);
   }
   .site-photo {
-    animation: site-photo 1100ms var(--ease-out) both;
+    animation: site-photo 700ms var(--ease-out) both;
   }
 }
 
-/* revelar ao rolar (Reveal.tsx): só transform, opacity e clip-path; o conteúdo nunca depende disso */
+/* revelar ao rolar (Reveal.tsx): só transform, opacity e clip-path; o HTML nasce visível */
 @media (prefers-reduced-motion: no-preference) {
   .site-shell [data-reveal] {
     opacity: 0;
     transition:
-      opacity 600ms var(--ease-reveal) var(--reveal-delay, 0s),
-      transform 600ms var(--ease-reveal) var(--reveal-delay, 0s),
-      clip-path 900ms var(--ease-reveal) var(--reveal-delay, 0s);
+      opacity 450ms var(--ease-reveal) var(--reveal-delay, 0s),
+      transform 450ms var(--ease-reveal) var(--reveal-delay, 0s);
   }
   .site-shell [data-reveal="up"] {
     transform: translateY(24px);
@@ -391,13 +389,24 @@ body:has(.site-shell) {
   .site-shell [data-reveal="right"] {
     transform: translateX(28px);
   }
+  /* cortina: o corte vai no filho, nunca no elemento observado. Um elemento 100% cortado por
+     clip-path tem área visível zero e o IntersectionObserver nunca o revela (a foto ficava em branco). */
   .site-shell [data-reveal="curtain"] {
-    opacity: 0.4;
+    opacity: 1;
+  }
+  .site-shell [data-reveal="curtain"] > * {
     clip-path: inset(0 0 100% 0);
+    transition: clip-path 700ms var(--ease-reveal) var(--reveal-delay, 0s);
+  }
+  /* só marca o bloco como revelado (as barras do quadro da semana usam isso), sem mover o bloco */
+  .site-shell [data-reveal="none"] {
+    opacity: 1;
   }
   .site-shell [data-reveal][data-revealed] {
     opacity: 1;
     transform: none;
+  }
+  .site-shell [data-reveal="curtain"][data-revealed] > * {
     clip-path: inset(0 0 0 0);
   }
 }
@@ -413,11 +422,11 @@ body:has(.site-shell) {
 }
 @media (prefers-reduced-motion: no-preference) {
   .site-shell .site-row {
-    animation: site-fade 320ms var(--ease-reveal) both;
+    animation: site-fade 200ms var(--ease-reveal) both;
   }
   .site-shell .site-bar {
     transform-origin: left;
-    transition: transform 500ms var(--ease-reveal) calc(0.08s + var(--i, 0) * 0.05s);
+    transition: transform 400ms var(--ease-reveal) calc(0.06s + var(--i, 0) * 0.04s);
   }
   .site-shell [data-reveal]:not([data-revealed]) .site-bar {
     transform: scaleX(0);

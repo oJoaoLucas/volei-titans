@@ -46,15 +46,14 @@ export function WeekBoard({ turmas }: { turmas: SiteTurma[] }) {
 
   return (
     <div className="flex flex-col gap-5">
-      <div role="radiogroup" aria-label="Mostrar turmas" className="flex flex-wrap gap-2">
+      <div role="group" aria-label="Mostrar turmas" className="flex flex-wrap gap-2">
         {FILTERS.map((f) => {
           const active = filter === f.key;
           return (
             <button
               key={f.key}
               type="button"
-              role="radio"
-              aria-checked={active}
+              aria-pressed={active}
               onClick={() => pickFilter(f.key)}
               className={cn(
                 "h-11 rounded-full border px-5 text-sm font-bold transition-[background-color,color,border-color,transform] duration-200 active:scale-[0.97]",
@@ -69,7 +68,7 @@ export function WeekBoard({ turmas }: { turmas: SiteTurma[] }) {
         })}
       </div>
 
-      <Reveal className="overflow-hidden rounded-2xl border border-[#d5d9e3] bg-white">
+      <Reveal from="none" className="overflow-hidden rounded-2xl border border-[#d5d9e3] bg-white">
         {/* cabeçalho dos dias (só no computador; no celular os dias aparecem dentro de cada turma) */}
         <div className="hidden grid-cols-[minmax(11rem,1.4fr)_repeat(6,minmax(0,1fr))] border-b border-[#e3e7ef] bg-[#f5f6fa] md:grid" aria-hidden="true">
           <span className="px-5 py-3 text-xs font-bold text-[#4a5268]">Turma</span>

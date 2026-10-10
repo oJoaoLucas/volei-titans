@@ -61,7 +61,7 @@ export function GalleryGrid({ photos }: { photos: PublicGalleryPhoto[] }) {
                 height={p.height}
                 sizes="(min-width: 80rem) 24vw, (min-width: 48rem) 32vw, 50vw"
                 loading={i < 4 ? "eager" : "lazy"}
-                className="w-full bg-[#0f1730] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03] motion-reduce:transform-none motion-reduce:transition-none"
+                className="w-full bg-[#0f1730] transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03] motion-reduce:transform-none motion-reduce:transition-none"
               />
             </button>
           </li>

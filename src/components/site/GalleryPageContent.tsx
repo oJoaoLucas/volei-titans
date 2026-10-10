@@ -17,7 +17,7 @@ export function GalleryPageContent({ photos, tag }: { photos: PublicGalleryPhoto
   return (
     <>
       <SiteHeader solid />
-      <main className="flex-1 pt-28 pb-20 md:pt-36 md:pb-28">
+      <main id="conteudo" className="flex-1 pt-28 pb-20 md:pt-36 md:pb-28">
         <div className="mx-auto w-full max-w-[1320px] px-4 sm:px-6 lg:px-10">
           <h1 className="text-[clamp(3rem,7vw,5rem)] leading-[0.9]">
             {tag ? GALLERY_COLLECTIONS[tag].label : "Galeria"} <span className="text-gold">Titans</span>

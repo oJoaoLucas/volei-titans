@@ -67,7 +67,7 @@ export function SiteHeader({ solid = false }: { solid?: boolean }) {
       <div ref={sentinel} aria-hidden="true" className="absolute top-0 h-px w-full" />
       <header
         className={cn(
-          "fixed inset-x-0 top-0 z-40 border-b transition-[background-color,border-color,height,box-shadow] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]",
+          "fixed inset-x-0 top-0 z-40 border-b transition-[background-color,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]",
           filled
             ? "h-16 border-white/10 bg-[#0a0d19]/95 shadow-[0_12px_32px_rgb(0_0_0/0.35)] backdrop-blur-md"
             : "h-[4.5rem] border-transparent bg-transparent"
@@ -75,7 +75,7 @@ export function SiteHeader({ solid = false }: { solid?: boolean }) {
       >
         <div className="mx-auto flex h-full w-full max-w-[1320px] items-center gap-6 px-4 sm:px-6 lg:px-10">
           <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label="Vôlei Titans Araras, ir para o início" onClick={() => setOpen(false)}>
-            <Logo size={filled ? 38 : 44} className="transition-[width,height] duration-300" />
+            <Logo size={filled ? 38 : 44} />
             <span className="font-heading text-[1.55rem] leading-none tracking-wide text-white">
               Titans <span className="text-gold">Araras</span>
             </span>
@@ -89,7 +89,7 @@ export function SiteHeader({ solid = false }: { solid?: boolean }) {
                 className="group relative py-1 text-[0.8rem] font-semibold text-white/75 transition-colors duration-200 hover:text-white"
               >
                 {l.label}
-                <span className="absolute inset-x-0 -bottom-0.5 h-0.5 origin-left scale-x-0 bg-gold transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-x-100" />
+                <span className="absolute inset-x-0 -bottom-0.5 h-0.5 origin-left scale-x-0 bg-gold transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-x-100" />
               </Link>
             ))}
           </nav>
