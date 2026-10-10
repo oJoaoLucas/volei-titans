@@ -1,25 +1,18 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { headers } from "next/headers";
-import { House, UserPlus } from "@phosphor-icons/react/dist/ssr";
 import { Logo } from "@/components/brand/Logo";
-import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { House } from "@phosphor-icons/react/dist/ssr";
 
 export const metadata: Metadata = {
   title: "Página não encontrada | Titans Araras",
   robots: { index: false },
 };
 
-const SIGNUP_HOST = "inscricao.voleititansararas.com.br";
-const PANEL_HOST = "painel.voleititansararas.com.br";
-
-/** 404 do sistema todo (inscrição e painel). O botão leva para a parte do sistema do endereço em que a pessoa está. */
-export default async function NotFound() {
-  const requestHeaders = await headers();
-  const host = (requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host") ?? "").split(",")[0].trim().toLowerCase().split(":")[0];
-  const onSignup = host === SIGNUP_HOST;
-  const onPanel = host === PANEL_HOST;
-
+/**
+ * 404 do sistema todo (site, inscrição e painel). Um botão só: o proxy leva "/" para o lugar certo
+ * de cada endereço. Sem ler host aqui, porque isso (headers()) deixava o app inteiro dinâmico.
+ */
+export default function NotFound() {
   return (
     <main className="public-shell flex min-h-dvh flex-col items-center justify-center bg-[#0a0d19] px-6 py-8 text-center text-white">
       <div className="step-enter flex max-w-md flex-col items-center">
@@ -32,22 +25,12 @@ export default async function NotFound() {
           Não encontramos essa página. O endereço pode estar errado ou ela não existe mais.
         </p>
 
-        <div className="mt-6 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-          {!onPanel && (
-            <Button asChild variant="gold" size="lg">
-              <Link href={onSignup ? "/" : "/inscricao"}>
-                <UserPlus className="size-6" weight="bold" /> Ir para a inscrição
-              </Link>
-            </Button>
-          )}
-          {!onSignup && (
-            <Button asChild variant={onPanel ? "gold" : "outline"} size="lg" className={onPanel ? "" : "border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white"}>
-              <Link href="/admin">
-                <House className="size-6" weight="bold" /> Ir para o painel
-              </Link>
-            </Button>
-          )}
-        </div>
+        <Link
+          href="/"
+          className="mt-6 inline-flex h-14 items-center justify-center gap-2 rounded-pill bg-gold px-7 text-lg font-bold whitespace-nowrap text-gold-foreground transition-all hover:bg-gold/90 active:translate-y-px focus-visible:ring-3 focus-visible:ring-ring/50"
+        >
+          <House className="size-6" weight="bold" /> Voltar ao início
+        </Link>
       </div>
     </main>
   );

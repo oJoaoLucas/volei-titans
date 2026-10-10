@@ -152,5 +152,3 @@ export async function getDashboardData() {
     birthdaysRest,
   };
 }
-
-export type DashboardData = Awaited<ReturnType<typeof getDashboardData>>;

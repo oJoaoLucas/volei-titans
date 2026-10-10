@@ -95,15 +95,6 @@ export type Settings = {
   min_attendance_pct: number;
 };
 
-export type AuditLogEntry = {
-  id: string;
-  actor_name: string;
-  action: string;
-  entity: string;
-  entity_id: string | null;
-  created_at: string;
-};
-
 export type TrialStatus = "novo" | "agendada" | "compareceu" | "desistiu";
 
 /** Pedido de aula experimental feito pelo link público. */
@@ -129,6 +120,33 @@ export type TeamNotice = {
   body: string | null;
   event_date: string | null;
   event_time: string | null;
+  created_by: string | null;
+  created_at: string;
+};
+
+/** Etiquetas do filtro da galeria do site (mesma lista do check da migration 0012). */
+export const GALLERY_TAGS = ["feminino", "masculino", "jogos", "treinos"] as const;
+export type GalleryTag = (typeof GALLERY_TAGS)[number];
+
+export type GalleryPhoto = {
+  id: string;
+  storage_path: string;
+  width: number;
+  height: number;
+  caption: string | null;
+  tags: GalleryTag[];
+  taken_on: string | null;
+  published: boolean;
+  featured: boolean;
+  created_by: string | null;
+  created_at: string;
+};
+
+export type InstagramPost = {
+  id: string;
+  shortcode: string;
+  kind: "p" | "reel";
+  position: number;
   created_by: string | null;
   created_at: string;
 };

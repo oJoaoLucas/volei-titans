@@ -64,6 +64,15 @@ export default function PrivacidadePage() {
         </p>
       </LegalSection>
 
+      <LegalSection title="Conteúdo de outros serviços no site">
+        <p>
+          A página inicial mostra um mapa do Google, carregado diretamente desse serviço. O Google pode registrar a sua
+          visita de acordo com as políticas dele. O mapa usa carregamento adiado pelo navegador. Os links para Instagram,
+          YouTube e WhatsApp abrem os respectivos serviços quando você escolhe acessá-los. As fotos da galeria do site são
+          do time em treinos e jogos; se você aparece numa foto e quer que ela saia, fale com a gente.
+        </p>
+      </LegalSection>
+
       <LegalSection title="Segurança">
         <p>
           A comunicação com o site é criptografada (HTTPS), o acesso ao banco de dados é bloqueado para o público, as fotos só

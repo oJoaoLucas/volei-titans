@@ -27,12 +27,6 @@ export async function removePushSubscription(endpoint: string) {
   if (error) throw new Error(error.message);
 }
 
-export async function countPushSubscriptions(): Promise<number> {
-  const { count, error } = await supabaseAdmin.from("push_subscriptions").select("id", { count: "exact", head: true });
-  if (error) throw new Error(error.message);
-  return count ?? 0;
-}
-
 /**
  * Avisa todos os aparelhos da comissão. Nunca lança erro: uma falha de notificação não pode
  * atrapalhar quem está se inscrevendo. Aparelhos que não existem mais são removidos.

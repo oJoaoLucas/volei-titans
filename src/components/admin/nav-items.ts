@@ -4,6 +4,7 @@ import {
   ClockCounterClockwise,
   DownloadSimple,
   Gear,
+  Globe,
   HandWaving,
   House,
   Stack,
@@ -39,6 +40,7 @@ export const NAV_GROUPS: { label: string | null; items: NavItem[] }[] = [
     label: "Gestão",
     items: [
       { href: "/admin/categorias", label: "Turmas", icon: Stack },
+      { href: "/admin/site", label: "Site", icon: Globe },
       { href: "/admin/exportar", label: "Exportar", icon: DownloadSimple },
       { href: "/admin/historico", label: "Histórico", icon: ClockCounterClockwise },
       { href: "/admin/configuracoes", label: "Configurações", icon: Gear },

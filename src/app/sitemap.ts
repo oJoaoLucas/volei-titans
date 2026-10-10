@@ -1,0 +1,22 @@
+import type { MetadataRoute } from "next";
+import { listPublicGallery } from "@/lib/data/gallery";
+import { SITE } from "@/lib/site/content";
+import { GALLERY_TAGS } from "@/lib/types";
+
+// Fotos entram e saem pelo painel; sem isso o sitemap ficaria congelado no último deploy.
+export const revalidate = 3600;
+
+/**
+ * Só o site público do domínio raiz: landing, galeria e as coleções que têm foto.
+ * A ficha de inscrição e o painel moram em subdomínios próprios e ficam de fora.
+ */
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const photos = await listPublicGallery();
+  const tagsWithPhotos = GALLERY_TAGS.filter((tag) => photos.some((photo) => photo.tags.includes(tag)));
+
+  return [
+    { url: `${SITE.url}/` },
+    { url: `${SITE.url}/galeria` },
+    ...tagsWithPhotos.map((tag) => ({ url: `${SITE.url}/galeria/${tag}` })),
+  ];
+}

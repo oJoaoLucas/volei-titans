@@ -32,6 +32,7 @@ const OPTIONS = [
 export function SignupChooser({
   categories,
   trialCategories,
+  trialDefaultIds,
   initialMode,
   signupAction,
   trialAction,
@@ -39,6 +40,8 @@ export function SignupChooser({
   categories: Category[];
   /** turmas do pedido de aula experimental (sem a Comissão Técnica) */
   trialCategories: Category[];
+  /** turma que já vem marcada no pedido de aula experimental */
+  trialDefaultIds?: string[];
   initialMode: Mode;
   signupAction: FormAction;
   trialAction: FormAction;
@@ -91,7 +94,7 @@ export function SignupChooser({
         <AthleteForm mode="public" categories={categories} action={signupAction} submitLabel="Enviar inscrição" />
       </div>
       <div hidden={mode !== "experimental"} className="step-enter">
-        <TrialForm categories={trialCategories} action={trialAction} />
+        <TrialForm categories={trialCategories} defaultCategoryIds={trialDefaultIds} action={trialAction} />
       </div>
     </div>
   );

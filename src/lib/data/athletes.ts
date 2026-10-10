@@ -190,14 +190,6 @@ export async function approveAthlete(id: string) {
   if (error) throw new Error(error.message);
 }
 
-export async function rejectAthlete(id: string, reason: string | null) {
-  const { error } = await supabaseAdmin
-    .from("athletes")
-    .update({ status: "recusado", rejection_reason: reason })
-    .eq("id", id);
-  if (error) throw new Error(error.message);
-}
-
 export async function setAthleteStatus(id: string, status: AthleteStatus) {
   const { error } = await supabaseAdmin.from("athletes").update({ status }).eq("id", id);
   if (error) throw new Error(error.message);

@@ -13,9 +13,12 @@ import type { Category } from "@/lib/types";
 /** Pedido de aula experimental: só nome, WhatsApp e turma. A equipe chama depois. */
 export function TrialForm({
   categories,
+  defaultCategoryIds = [],
   action,
 }: {
   categories: Category[];
+  /** turma já marcada quando a pessoa vem de um link da landing (?turma=<id>) */
+  defaultCategoryIds?: string[];
   action: (prev: AthleteActionState, formData: FormData) => Promise<AthleteActionState>;
 }) {
   const [state, formAction, isPending] = useActionState(action, { error: null, ok: false });
@@ -112,7 +115,7 @@ export function TrialForm({
           icon={UsersThree}
           hint="Selecione a turma que deseja experimentar. Se não souber, deixe em branco que a equipe ajuda."
         >
-          <CategoryTiles categories={categories} />
+          <CategoryTiles categories={categories} defaultIds={defaultCategoryIds} />
         </FormSection>
       )}
 

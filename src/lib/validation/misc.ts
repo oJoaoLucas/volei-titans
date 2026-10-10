@@ -14,21 +14,6 @@ export const categorySchema = z.object({
   active: z.boolean().default(true),
 });
 
-export const trainingSchema = z.object({
-  date: z.string().min(1, "Escolha a data"),
-  category_id: z
-    .string()
-    .nullish()
-    .transform((v) => (v ? v : null)),
-  notes: z
-    .string()
-    .trim()
-    .nullish()
-    .transform((v) => (v ? v : null)),
-});
-
-export const attendanceStatusSchema = z.enum(["presente", "faltou", "justificada"]);
-
 export const settingsSchema = z.object({
   fee_amount: z.coerce.number().positive("Informe um valor válido"),
   due_day: z.coerce.number().int().min(1).max(28),

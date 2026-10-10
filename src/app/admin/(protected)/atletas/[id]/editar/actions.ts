@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireSession } from "@/lib/auth/session";
 import { athleteFormSchema, parseAthleteFormData } from "@/lib/validation/athlete";
-import { getAthlete, updateAthlete, findAthleteByCpf, updateAthletePhoto } from "@/lib/data/athletes";
+import { updateAthlete, findAthleteByCpf, updateAthletePhoto } from "@/lib/data/athletes";
 import { uploadAthletePhoto } from "@/lib/storage/photos";
 import { logAction } from "@/lib/data/audit";
 import type { AthleteActionState } from "@/components/inscricao/AthleteForm";
@@ -39,8 +39,4 @@ export async function updateAthleteAction(
   revalidatePath(`/admin/atletas/${id}`);
   revalidatePath("/admin/atletas");
   redirect(`/admin/atletas/${id}`);
-}
-
-export async function getAthleteForEdit(id: string) {
-  return getAthlete(id);
 }

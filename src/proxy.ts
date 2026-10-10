@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { jwtVerify } from "jose";
+import { GALLERY_TAGS, type GalleryTag } from "@/lib/types";
 
 const COOKIE_NAME = "titans_session";
 
 // Endereços do domínio próprio. Cada subdomínio abre só a sua parte do sistema; o domínio raiz
-// (voleititansararas.com.br) fica reservado para a landing page e hoje só redireciona para a
-// inscrição, direto na configuração de domínios da Vercel (não passa por aqui).
+// (voleititansararas.com.br) é o site público: landing em "/" e galeria em "/galeria".
 const ROOT_DOMAIN = "voleititansararas.com.br";
 const SIGNUP_HOST = `inscricao.${ROOT_DOMAIN}`;
 const PANEL_HOST = `painel.${ROOT_DOMAIN}`;
@@ -37,6 +37,19 @@ export async function proxy(request: NextRequest) {
   // a Vercel manda o endereço original em x-forwarded-host; o "host" fica como reserva
   const rawHost = request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? "";
   const host = rawHost.split(",")[0].trim().toLowerCase().split(":")[0];
+
+  // a galeria é do site principal; nos subdomínios ela leva pra lá
+  if ((host === SIGNUP_HOST || host === PANEL_HOST) && pathname.startsWith("/galeria")) {
+    return NextResponse.redirect(new URL(`${pathname}${search}`, `https://${ROOT_DOMAIN}`));
+  }
+
+  // links antigos da galeria filtrada (?f=feminino) apontam para a coleção com endereço próprio
+  if (pathname === "/galeria") {
+    const legacy = request.nextUrl.searchParams.get("f");
+    if (legacy && GALLERY_TAGS.includes(legacy as GalleryTag)) {
+      return NextResponse.redirect(new URL(`/galeria/${legacy}`, request.url), 308);
+    }
+  }
 
   if (host === SIGNUP_HOST) {
     if (pathname.startsWith("/admin")) {

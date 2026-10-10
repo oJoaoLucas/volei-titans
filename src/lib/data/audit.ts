@@ -18,16 +18,6 @@ export async function logAction(params: {
   }
 }
 
-export async function listAuditLog(limit = 200) {
-  const { data, error } = await supabaseAdmin
-    .from("audit_log")
-    .select("*")
-    .order("created_at", { ascending: false })
-    .limit(limit);
-  if (error) throw new Error(error.message);
-  return data;
-}
-
 /** Registros de auditoria em páginas, do mais recente ao mais antigo; só leitura (nada aqui altera o histórico). */
 export async function listAuditPage(params: { actions?: string[]; page: number; pageSize: number }) {
   const start = (params.page - 1) * params.pageSize;

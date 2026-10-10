@@ -71,6 +71,8 @@ export default async function InscricaoPage({
   const allCategories = await listCategories({ onlyActive: true });
   const categories = allCategories.filter((c) => !/comiss/i.test(c.name));
   const initialMode = params.tipo === "experimental" ? "experimental" : "inscricao";
+  // a landing manda ?turma=<id> quando a pessoa escolhe a turma antes; só vale id de turma que existe
+  const trialDefaultIds = categories.some((c) => c.id === params.turma) ? [params.turma as string] : [];
 
   return (
     <div className="public-shell dark min-h-dvh bg-background text-foreground">
@@ -111,6 +113,7 @@ export default async function InscricaoPage({
           <SignupChooser
             categories={allCategories}
             trialCategories={categories}
+            trialDefaultIds={trialDefaultIds}
             initialMode={initialMode}
             signupAction={publicSignupAction}
             trialAction={publicTrialAction}

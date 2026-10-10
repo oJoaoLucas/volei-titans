@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import type { AthleteStatus, AttendanceStatus, FeeStatus } from "@/lib/types";
+import type { AthleteStatus, FeeStatus } from "@/lib/types";
 
 type Tone = "success" | "danger" | "neutral" | "gold" | "info";
 
@@ -33,17 +33,6 @@ const ATHLETE_STATUS: Record<AthleteStatus, { label: string; tone: Tone }> = {
 
 export function AthleteStatusBadge({ status }: { status: AthleteStatus }) {
   const cfg = ATHLETE_STATUS[status];
-  return <Badge tone={cfg.tone} label={cfg.label} />;
-}
-
-const ATTENDANCE_STATUS: Record<AttendanceStatus, { label: string; tone: Tone }> = {
-  presente: { label: "Presente", tone: "success" },
-  faltou: { label: "Faltou", tone: "danger" },
-  justificada: { label: "Justificada", tone: "gold" },
-};
-
-export function AttendanceStatusBadge({ status }: { status: AttendanceStatus }) {
-  const cfg = ATTENDANCE_STATUS[status];
   return <Badge tone={cfg.tone} label={cfg.label} />;
 }
 
