@@ -20,8 +20,9 @@ import { MONTH_NAMES, calculateAge, formatCurrency, formatDate, maskCpf, todayIn
 function Row({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="flex items-baseline justify-between gap-4 py-3">
-      <dt className="text-muted-foreground">{label}</dt>
-      <dd className="text-right font-semibold">{value || "-"}</dd>
+      {/* o rótulo nunca quebra ("E-mail" virava "E-" e "mail"); o valor é que cede e quebra em qualquer ponto (e-mail comprido) */}
+      <dt className="shrink-0 whitespace-nowrap text-muted-foreground">{label}</dt>
+      <dd className="min-w-0 text-right font-semibold [overflow-wrap:anywhere]">{value || "-"}</dd>
     </div>
   );
 }
