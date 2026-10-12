@@ -2,7 +2,7 @@ import { ReceivedScreen } from "@/components/inscricao/ReceivedScreen";
 
 export const viewport = { themeColor: "#001854" };
 
-export const metadata = { title: "Inscrição recebida no Titans Araras" };
+export const metadata = { title: "Inscrição recebida no Titans Araras", robots: { index: false, follow: false } };
 
 export default function InscricaoRecebidaPage() {
   return (

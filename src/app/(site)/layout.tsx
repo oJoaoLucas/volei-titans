@@ -18,6 +18,10 @@ export const metadata: Metadata = {
     locale: "pt_BR",
   },
   twitter: { card: "summary_large_image" },
+  // o manifest do app é o do painel (start_url /admin): o site público não o oferece para instalar
+  manifest: null,
+  // código de verificação do Search Console (opcional; pela propriedade de domínio via DNS não precisa)
+  ...(process.env.GOOGLE_SITE_VERIFICATION ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } } : {}),
 };
 
 export const viewport: Viewport = { themeColor: "#0a0d19" };

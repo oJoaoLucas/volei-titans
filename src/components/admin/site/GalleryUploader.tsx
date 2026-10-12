@@ -15,7 +15,7 @@ import { GALLERY_TAG_LABELS } from "./labels";
 import { GALLERY_IMAGE_MAX_BYTES, GALLERY_IMAGE_MAX_SIDE } from "@/lib/site/gallery-image-limits";
 
 const MAX_FILES = 30;
-type PreparedPhoto = { file: File; width: number; height: number; originalName: string; originalBytes: number };
+type PreparedPhoto = { file: File; width: number; height: number; originalName: string; originalBytes: number; caption: string; preview: string };
 const kb = (bytes: number) => `${Math.round(bytes / 1024)} KB`;
 
 /** Comprime antes da seleção terminar. Nunca envia o original se a compressão falhar. */
@@ -37,7 +37,7 @@ async function prepare(file: File): Promise<PreparedPhoto> {
   const size = { width: bitmap.width, height: bitmap.height };
   bitmap.close();
   if (Math.max(size.width, size.height) > GALLERY_IMAGE_MAX_SIDE) throw new Error("A foto não foi redimensionada. Escolha outro arquivo.");
-  return { file: out, ...size, originalName: file.name, originalBytes: file.size };
+  return { file: out, ...size, originalName: file.name, originalBytes: file.size, caption: "", preview: URL.createObjectURL(out) };
 }
 
 /**
@@ -87,6 +87,7 @@ export function GalleryUploader() {
           data.set("width", String(ready.width));
           data.set("height", String(ready.height));
           data.set("taken_on", takenOn);
+          data.set("caption", ready.caption);
           tags.forEach((t) => data.append("tags", t));
           const result = await uploadGalleryPhotoAction(data);
           if (result.ok) ok++;
@@ -97,6 +98,7 @@ export function GalleryUploader() {
         setProgress({ done: i + 1, total: files.length });
       }
       setProgress(null);
+      files.forEach((f) => URL.revokeObjectURL(f.preview));
       setFiles([]);
       if (ok > 0) toast.success(ok === 1 ? "Foto enviada para a galeria." : `${ok} fotos enviadas para a galeria.`);
       if (failed.length > 0) toast.error(`Não deu pra enviar ${failed.length === 1 ? "1 foto" : `${failed.length} fotos`}. ${failed[0]}`);
@@ -144,19 +146,39 @@ export function GalleryUploader() {
       {preparing && <p role="status" className="text-sm text-muted-foreground">Comprimindo fotos antes do envio...</p>}
       {files.length > 0 && <p role="status" className="text-sm text-muted-foreground">Fotos prontas: {kb(files.reduce((sum, photo) => sum + photo.originalBytes, 0))} → {kb(files.reduce((sum, photo) => sum + photo.file.size, 0))}. Ainda não enviadas.</p>}
       {files.length > 0 && (
-        <ul className="flex flex-wrap gap-2" aria-label="Fotos escolhidas">
+        <ul className="flex flex-col gap-3" aria-label="Fotos escolhidas">
           {files.map((f, i) => (
-            <li key={`${f.originalName}-${i}`} className="flex items-center gap-1.5 rounded-full bg-secondary py-1 pr-1 pl-3 text-sm">
-              <span className="max-w-40 truncate">{f.originalName}</span>
-              <span className="text-xs text-muted-foreground">{kb(f.file.size)}</span>
+            <li key={`${f.originalName}-${i}`} className="flex items-center gap-3 rounded-xl border border-border p-2.5">
+              {/* eslint-disable-next-line @next/next/no-img-element -- miniatura local (blob), não passa pelo otimizador */}
+              <img src={f.preview} alt="" className="size-14 shrink-0 rounded-lg object-cover" />
+              <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                <p className="flex items-baseline gap-2 text-xs text-muted-foreground">
+                  <span className="min-w-0 truncate">{f.originalName}</span>
+                  <span className="shrink-0">{kb(f.file.size)}</span>
+                </p>
+                <Input
+                  aria-label={`Legenda de ${f.originalName}`}
+                  value={f.caption}
+                  maxLength={140}
+                  disabled={isPending}
+                  placeholder="Legenda (opcional). Ex.: Final contra a MANDIC"
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    setFiles((prev) => prev.map((p, j) => (j === i ? { ...p, caption: value } : p)));
+                  }}
+                />
+              </div>
               <button
                 type="button"
-                onClick={() => setFiles((prev) => prev.filter((_, j) => j !== i))}
+                onClick={() => {
+                  URL.revokeObjectURL(f.preview);
+                  setFiles((prev) => prev.filter((_, j) => j !== i));
+                }}
                 disabled={isPending || preparing}
                 aria-label={`Tirar ${f.originalName}`}
-                className="grid size-7 place-items-center rounded-full hover:bg-background"
+                className="grid size-11 shrink-0 place-items-center rounded-full hover:bg-secondary"
               >
-                <X className="size-3.5" />
+                <X className="size-4" />
               </button>
             </li>
           ))}

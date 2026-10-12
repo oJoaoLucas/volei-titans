@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { EnvelopeSimple, InstagramLogo, MapPin, WhatsappLogo, YoutubeLogo } from "@phosphor-icons/react/dist/ssr";
+import { EnvelopeSimple, InstagramLogo, MapPin, YoutubeLogo } from "@phosphor-icons/react/dist/ssr";
+import { WhatsappMark } from "@/components/site/WhatsappMark";
 import { Logo } from "@/components/brand/Logo";
 import { CTA, SITE, WHATSAPP_MESSAGES, whatsappHref } from "@/lib/site/content";
 
@@ -33,7 +34,7 @@ export function SiteFooter() {
         <div className="flex flex-col gap-3 text-sm">
           <h2 className="font-heading text-2xl tracking-wide text-gold">Contato</h2>
           <a href={whatsappHref(WHATSAPP_MESSAGES.general)} target="_blank" rel="noopener noreferrer" className={`${linkClass} flex items-start gap-2`}>
-            <WhatsappLogo className="mt-0.5 size-4 shrink-0" />
+            <WhatsappMark className="mt-0.5 size-4" />
             <span>
               {SITE.whatsapp.label}
               <span className="block text-white/50">{SITE.whatsapp.contact}</span>
@@ -70,9 +71,6 @@ export function SiteFooter() {
           </Link>
           <Link href="/termos" className={linkClass}>
             Termos de uso
-          </Link>
-          <Link href="/admin" className={linkClass}>
-            Área da equipe
           </Link>
         </nav>
       </div>

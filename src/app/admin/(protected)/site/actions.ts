@@ -19,6 +19,7 @@ import {
   reorderInstagramPosts,
 } from "@/lib/data/instagram";
 import { removeGalleryImage, uploadGalleryImage } from "@/lib/storage/gallery";
+import { GALLERY_TAGS } from "@/lib/types";
 import { galleryPhotoUpdateSchema, galleryTagsSchema, parseInstagramUrl, type GalleryPhotoUpdateInput } from "@/lib/validation/site";
 
 type Result = { ok: boolean; error?: string };
@@ -28,7 +29,10 @@ function refresh() {
   revalidatePath("/admin/site");
   revalidatePath("/");
   revalidatePath("/galeria");
-  revalidatePath("/galeria/[tag]", "page");
+  // cada coleção pelo caminho real: o padrão "/galeria/[tag]" não invalidava as páginas geradas
+  // por generateStaticParams (a coleção só mudava no revalidate de 5 minutos)
+  for (const tag of GALLERY_TAGS) revalidatePath(`/galeria/${tag}`);
+  revalidatePath("/sitemap.xml");
 }
 
 function message(e: unknown) {
@@ -36,6 +40,8 @@ function message(e: unknown) {
 }
 
 const uploadSchema = z.object({
+  // mesma regra da edição: até 140 caracteres, vazio vira "sem legenda"
+  caption: galleryPhotoUpdateSchema.shape.caption,
   width: z.coerce.number().int().positive().max(GALLERY_IMAGE_MAX_SIDE),
   height: z.coerce.number().int().positive().max(GALLERY_IMAGE_MAX_SIDE),
   taken_on: z
@@ -52,12 +58,16 @@ export async function uploadGalleryPhotoAction(formData: FormData): Promise<Resu
   if (!(file instanceof File) || file.size === 0) return { ok: false, error: "Escolha uma foto." };
 
   const parsed = uploadSchema.safeParse({
+    caption: formData.get("caption") ?? "",
     width: formData.get("width"),
     height: formData.get("height"),
     taken_on: formData.get("taken_on") ?? "",
   });
   const tags = galleryTagsSchema.safeParse(formData.getAll("tags"));
-  if (!parsed.success || !tags.success) return { ok: false, error: "Confira a data e as etiquetas." };
+  if (!parsed.success || !tags.success) {
+    const captionIssue = parsed.success ? null : parsed.error.issues.find((i) => i.path[0] === "caption");
+    return { ok: false, error: captionIssue?.message ?? "Confira a data e as etiquetas." };
+  }
 
   try {
     const path = await uploadGalleryImage(file);
@@ -67,7 +77,7 @@ export async function uploadGalleryPhotoAction(formData: FormData): Promise<Resu
       height: parsed.data.height,
       taken_on: parsed.data.taken_on,
       tags: tags.data,
-      caption: null,
+      caption: parsed.data.caption,
       created_by: session.actorName,
     });
     await logAction({ actorName: session.actorName, action: "enviar_foto_galeria", entity: "gallery_photos", entityId: photo.id });

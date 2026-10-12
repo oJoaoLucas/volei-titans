@@ -51,7 +51,7 @@ export const ABOUT = {
   title: "Uma associação que leva o vôlei pra comunidade",
   paragraphs: [
     "O Vôlei Titans Araras nasceu da vontade de transformar a paixão pelo voleibol em esporte de verdade, com saúde e convivência no meio.",
-    "Os treinos são abertos a homens e mulheres a partir de 18 anos, com professor especializado e acompanhamento técnico. Tem quem esteja voltando a jogar, tem quem esteja começando uma fase nova e tem quem só quer continuar evoluindo.",
+    "Os treinos são abertos a homens e mulheres a partir de 18 anos, com professor especializado e acompanhamento técnico. Tem gente voltando pra quadra depois de um tempo e gente que quer continuar evoluindo.",
   ],
   quote: "Esporte que conecta pessoas e constrói histórias.",
   identity: [
@@ -130,8 +130,6 @@ export const PHOTOS = {
   teamWomen: { src: "/site/time-feminino-v2.webp", width: 1284, height: 1600, alt: "Time feminino do Titans posando com a bandeira do time" },
   teamMen: { src: "/site/time-masculino-30-v2.webp", width: 1200, height: 1600, alt: "Time masculino 30+ do Titans posando com a bandeira do time" },
   trophyTeam: { src: "/site/trofeu-equipe-v2.webp", width: 1200, height: 1600, alt: "Feminino do Titans reunido depois da vitória sobre a MANDIC" },
-  celebration: { src: "/site/comemoracao-v2.webp", width: 1200, height: 1600, alt: "Atleta do Titans comemorando na quadra" },
-  reception: { src: "/site/recepcao-v2.webp", width: 1200, height: 1600, alt: "Atletas do Titans em posição de recepção" },
 } as const;
 
 /** Mosaico da landing enquanto ninguém marcou destaques na galeria do painel. */

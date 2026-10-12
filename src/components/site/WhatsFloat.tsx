@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { WhatsappLogo } from "@phosphor-icons/react/dist/ssr";
+import { WhatsappMark } from "@/components/site/WhatsappMark";
 import { cn } from "cn";
 import { SITE, WHATSAPP_MESSAGES, whatsappHref } from "@/lib/site/content";
 
@@ -44,7 +44,7 @@ export function WhatsFloat() {
         visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-6 opacity-0"
       )}
     >
-      <WhatsappLogo weight="fill" className="size-7" />
+      <WhatsappMark className="size-7" />
       <span className="hidden text-sm sm:inline">WhatsApp</span>
     </a>
   );

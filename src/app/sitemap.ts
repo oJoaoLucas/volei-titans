@@ -18,5 +18,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE.url}/` },
     { url: `${SITE.url}/galeria` },
     ...tagsWithPhotos.map((tag) => ({ url: `${SITE.url}/galeria/${tag}` })),
+    { url: `${SITE.url}/privacidade` },
+    { url: `${SITE.url}/termos` },
   ];
 }

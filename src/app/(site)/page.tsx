@@ -8,11 +8,12 @@ import {
   NavigationArrow,
   ShieldStar,
   Clock,
-  WhatsappLogo,
 } from "@phosphor-icons/react/dist/ssr";
 import { GalleryImage } from "@/components/site/GalleryImage";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { Reveal } from "@/components/site/Reveal";
+import { HeroSlides } from "@/components/site/HeroSlides";
+import { WhatsappMark } from "@/components/site/WhatsappMark";
 import { WeekBoard } from "@/components/site/WeekBoard";
 import { FaqList } from "@/components/site/FaqList";
 import { MapFacade } from "@/components/site/MapFacade";
@@ -59,6 +60,12 @@ export default async function HomePage() {
       ? featured.map((p) => ({ src: p.url, width: p.width, height: p.height, alt: p.caption ?? "Foto do Titans" }))
       : FALLBACK_MOSAIC;
 
+  // fotos que passam no fundo do hero: os destaques do painel (se tiver 2 ou mais) ou as fixas
+  const heroSlides =
+    featured.length >= 2
+      ? featured.slice(0, 5).map((p) => ({ src: p.url, width: p.width, height: p.height }))
+      : FALLBACK_MOSAIC.slice(0, 4).map((p) => ({ src: p.src, width: p.width, height: p.height }));
+
   const jsonLd = [
     {
       "@context": "https://schema.org",
@@ -67,7 +74,7 @@ export default async function HomePage() {
       legalName: SITE.legalName,
       sport: "Voleibol",
       url: SITE.url,
-      logo: `${SITE.url}/logo-titans.png`,
+      logo: `${SITE.url}/site/logo-512.png`,
       email: SITE.email,
       telephone: "+55 19 99899-0714",
       sameAs: [SITE.instagram, SITE.youtube],
@@ -103,6 +110,7 @@ export default async function HomePage() {
               quality={85}
               className="site-photo object-cover object-[55%_35%] lg:object-[55%_22%]"
             />
+            <HeroSlides slides={heroSlides} />
             {/* escurece onde o texto encosta na foto (embaixo no celular, à esquerda no computador) */}
             <div className="absolute inset-0 bg-gradient-to-t from-[#0a0d19] via-[#0a0d19]/75 to-[#0a0d19]/10 lg:bg-gradient-to-r lg:from-[#0a0d19] lg:via-[#0a0d19]/15 lg:to-transparent" />
           </div>
@@ -141,7 +149,7 @@ export default async function HomePage() {
                   rel="noopener noreferrer"
                   className="inline-flex h-14 items-center justify-center gap-2.5 whitespace-nowrap rounded-full border border-white/30 text-[0.85rem] sm:text-base bg-[#0a0d19]/60 px-7 font-bold text-white transition-[transform,border-color,background-color] duration-200 hover:border-white/60 hover:bg-white/10 active:scale-[0.97]"
                 >
-                  <WhatsappLogo weight="fill" className="size-5" />
+                  <WhatsappMark className="size-5" />
                   {CTA.whatsapp.label}
                 </a>
               </div>
@@ -199,8 +207,9 @@ export default async function HomePage() {
                 O que você encontra no <span className="text-gold">Titans</span>
               </h2>
             <div className="mt-10 grid gap-10 md:mt-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
-              <Reveal from="curtain" className="relative min-h-[20rem] overflow-hidden rounded-2xl lg:min-h-[34rem]">
-                <Image src={PHOTOS.celebration.src} alt={PHOTOS.celebration.alt} fill sizes="(min-width: 64rem) 40vw, 100vw" className="object-cover object-[50%_25%]" />
+              {/* foto do time na mesma altura da lista: no computador estica até o fim do bloco, no celular é 3:4 */}
+              <Reveal from="curtain" className="relative aspect-[3/4] overflow-hidden rounded-2xl lg:aspect-auto">
+                <Image src={PHOTOS.teamMen.src} alt={PHOTOS.teamMen.alt} fill sizes="(min-width: 64rem) 40vw, 100vw" className="object-cover object-[50%_60%]" />
               </Reveal>
               {/* o que o time oferece, em lista: o texto é o conteúdo, sem caixa em volta de cada item */}
               <dl className="grid content-start sm:grid-cols-2 sm:gap-x-10">
@@ -214,9 +223,6 @@ export default async function HomePage() {
                 ))}
               </dl>
             </div>
-            <Reveal from="curtain" className="relative mt-12 min-h-[16rem] overflow-hidden rounded-2xl md:min-h-[22rem]">
-              <Image src={PHOTOS.reception.src} alt={PHOTOS.reception.alt} fill sizes="100vw" className="object-cover object-[50%_60%]" />
-            </Reveal>
           </div>
         </section>
 
@@ -454,9 +460,14 @@ export default async function HomePage() {
         </section>
 
         {/* ===== Chamada final ===== */}
-        <section className="relative isolate overflow-hidden bg-[#0a0d19] py-28 md:py-36">
-          <Image src={PHOTOS.teamWomen.src} alt="" fill sizes="100vw" className="-z-10 object-cover object-[50%_65%]" />
-          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-[#0a0d19] via-[#0a0d19]/85 to-[#0a0d19]/40" />
+        <section className="relative isolate overflow-hidden bg-[#0a0d19] pt-28 pb-64 md:py-36">
+          {/* enquadra na bandeira (terço de baixo e à direita da foto); x só pesa no celular, onde a foto é cortada dos lados */}
+          <Image src={PHOTOS.teamWomen.src} alt="" fill sizes="100vw" className="-z-10 object-cover object-[63%_79%]" />
+          {/* celular: escurece em cima (texto) e libera embaixo, onde fica a bandeira; computador: escurece só o lado do texto */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 -z-10 bg-gradient-to-b from-[#0a0d19]/90 via-[#0a0d19]/65 via-55% to-[#0a0d19]/0 md:bg-gradient-to-r md:from-[#0a0d19] md:from-25% md:via-[#0a0d19]/70 md:via-45% md:to-[#0a0d19]/0"
+          />
           <div className={container}>
             <h2 className="max-w-[12ch] text-[clamp(3.4rem,8vw,6rem)] leading-[0.88]">
                 Vem pro <span className="text-gold">time.</span>

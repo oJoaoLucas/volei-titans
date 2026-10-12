@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, EnvelopeSimple, InstagramLogo, WhatsappLogo, YoutubeLogo } from "@phosphor-icons/react/dist/ssr";
+import { ArrowRight, ArrowUpRight, EnvelopeSimple, InstagramLogo, YoutubeLogo } from "@phosphor-icons/react/dist/ssr";
 import { CONTACT, CTA } from "@/lib/site/content";
 import { Reveal } from "@/components/site/Reveal";
+import { WhatsappMark } from "@/components/site/WhatsappMark";
 
-const ICONS = { whatsapp: WhatsappLogo, email: EnvelopeSimple, instagram: InstagramLogo, youtube: YoutubeLogo };
+const ICONS = { whatsapp: WhatsappMark, email: EnvelopeSimple, instagram: InstagramLogo, youtube: YoutubeLogo };
 
 export function ContactSection() {
   return (

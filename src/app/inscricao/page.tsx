@@ -9,7 +9,9 @@ import { publicSignupAction, publicTrialAction } from "./actions";
 
 export const viewport = { themeColor: "#0a0d19" };
 
+// a ficha é para quem já veio da landing: não indexa (evita variações ?tipo= e ?turma= no Google)
 export const metadata = {
+  robots: { index: false, follow: true },
   title: "Inscrição no Titans Araras",
   description: "Preencha a ficha e entre para o time de vôlei Titans Araras. A comissão técnica confirma o seu cadastro.",
   openGraph: {

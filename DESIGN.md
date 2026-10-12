@@ -32,8 +32,6 @@ Todos os originais reais abaixo já estavam em `../fotos-instagram/`, baixados d
 | time-feminino-v2.webp | em-quadra-01.jpg | 1284 x 1600 | 364334 |
 | time-masculino-30-v2.webp | masculino-30-01.jpg | 1200 x 1600 | 168072 |
 | trofeu-equipe-v2.webp | trofeu-feminino-14.jpg | 1200 x 1600 | 175796 |
-| comemoracao-v2.webp | trofeu-feminino-13.jpg | 1200 x 1600 | 90970 |
-| recepcao-v2.webp | trofeu-feminino-10.jpg | 1200 x 1600 | 141578 |
 | conceito-quadra.webp | Geração do ChatGPT, decorativa | 1536 x 1024 | 55304 |
 
 As fotos maiores continuam sendo redimensionadas pelo Next conforme a tela. Mais pixels não comprovam melhoria de desempenho. Fotos restantes, logos e galeria são os ativos preexistentes; nenhuma origem nova é atribuída a eles nesta revisão. A foto proibida `trofeu-feminino-09.jpg` não foi usada.
@@ -113,4 +111,18 @@ Rodada em contexto único, sem o detector (`impeccable detect` depende do launch
 - Lighthouse (LCP, CLS e INP em dispositivo), leitor de tela (VoiceOver/NVDA), zoom de 200% e a prévia real em WhatsApp.
 - As telas do painel depois da limpeza (só tsc, lint e build).
 - Contraste foi estimado por conta do código (tokens), não medido na página renderizada.
+
+### Legenda no envio e galeria atualizando sozinha (12/10/2026)
+- Envio de fotos no painel: cada foto escolhida ganha miniatura e um campo de legenda (opcional, até 140 caracteres, mesma regra da edição). A ação valida no servidor e grava junto com a foto.
+- As ações do painel (enviar, editar, ocultar, destacar, excluir) já chamavam `revalidatePath` de `/`, `/galeria` e das coleções; passaram a incluir `/sitemap.xml`. Com as páginas estáticas, a primeira visita depois da mudança já mostra a foto nova, sem esperar os 5 minutos do `revalidate`.
+- Verificado com `next build` + `next start`: antes 16 fotos na galeria; enviei 1 foto de teste com legenda; a galeria já mostrou 17 e a legenda em ~3 s; apaguei pelo painel e voltou a 16. A foto de teste foi removida do banco e do Storage.
+- Não testado: o envio de várias fotos de uma vez com legendas diferentes; o efeito na mosaico da página inicial (só entra o que for marcado como destaque).
+
+### Capa com fotos passando, SEO e lançamento (12/10/2026)
+- **Carrossel de fundo no hero** (`HeroSlides`): usa os destaques do painel (2 ou mais; senão as fotos fixas). Começa só depois do `load` da página, cada foto entra por cima da anterior em 6 s, a volta termina revelando a foto principal. Cada foto fica mais escura e com a mesma moldura (vinhado igual). Parado para quem pediu menos movimento. Confirmado em build de produção: 5 fotos, uma entra por vez, e a volta reabre a principal.
+- **Fotos novas na galeria:** 7 fotos da pasta `dive titans` (HEIC) convertidas e enviadas pelo painel em 4 lotes: 3 em masculino e treinos, 2 em treinos, 1 em feminino e jogos, 1 em feminino. Sem legenda (nada inventado). A galeria foi de 16 para 23 fotos.
+- **Coleções atualizando na hora:** o padrão `/galeria/[tag]` não invalidava as coleções geradas por `generateStaticParams`; `refresh()` agora revalida cada `/galeria/<etiqueta>`. Testado: coleção treinos 5, 6 com a foto de teste, 5 depois de apagar.
+- **"O que você encontra":** a foto de uma atleta com troféu foi trocada pela foto do time masculino 30+ com a bandeira, que preenche a coluna na altura da lista (no celular fica 3:4).
+- **Rodapé:** removido o link "Área da equipe".
+- **Indexação:** `robots.txt` por endereço (raiz libera e aponta o sitemap; `painel.` e `inscricao.` bloqueiam tudo), `noindex` em `/admin/*`, `/inscricao` e nas páginas de "recebido", sitemap com `/`, `/galeria`, coleções com foto, `/privacidade` e `/termos`, manifest do painel fora do site público, logo leve (`logo-512.png`) no JSON-LD e verificação opcional do Search Console por `GOOGLE_SITE_VERIFICATION`.
 
