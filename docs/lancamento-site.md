@@ -24,15 +24,17 @@ Estado em 12/10/2026. "Feito" = está no código e foi conferido em build de pro
 - Domínios: `voleititansararas.com.br` serve a Produção (sem redirecionamento) e `www.` redireciona (308) para a raiz. `inscricao.` e `painel.` continuam como estavam. O DNS (registro.br) já apontava para a Vercel.
 - Conferido no endereço real: `/`, `/galeria`, coleções, `/privacidade`, `/termos` (200); URL inexistente e coleção inexistente (404); `/galeria?f=` (308); `robots.txt`; `sitemap.xml` com 8 URLs; 23 fotos na galeria.
 
+## Search Console (feito em 12/10/2026)
+- Propriedade **Prefixo de URL** `https://voleititansararas.com.br/`, verificada pelo arquivo HTML `public/google5bd479bb30d9913b.html` (**não apagar**: perde a verificação).
+- Sitemap `sitemap.xml` enviado (a leitura inicial pode aparecer como "não foi possível buscar" até o Google rodar; o arquivo responde 200 em XML).
+- Indexação solicitada para `/` e `/galeria`.
+
 ## Falta fazer
-1. **Search Console:**
-   - Adicionar a propriedade **Domínio** `voleititansararas.com.br` (registro TXT no registro.br) ou, mais rápido, a propriedade **Prefixo de URL** com a tag HTML (guardar o código em `GOOGLE_SITE_VERIFICATION` na Vercel e redeployar).
-   - Enviar o sitemap: `https://voleititansararas.com.br/sitemap.xml`.
-   - Em "Inspeção de URL", pedir indexação da home e da galeria.
-   - Depois de alguns dias, olhar **Páginas** (indexadas, não indexadas, 404) e **Aprimoramentos**.
+1. **Search Console, nos próximos dias:** olhar **Páginas** (indexadas, não indexadas, 404), **Sitemaps** (status "Sucesso") e **Core Web Vitals**. Pedir indexação também das coleções (`/galeria/feminino`, etc.) se demorarem.
 2. **Google Meu Negócio:** endereço e telefone iguais aos da landing.
 3. **Medir de verdade:** Lighthouse (mobile) na URL publicada.
 4. **Segurança da conta Vercel:** ativar a verificação em duas etapas (a Vercel está pedindo).
+5. Opcional: propriedade de **Domínio** (registro TXT no registro.br) para cobrir também `www.` e os subdomínios.
 
 ## Observações
 - A ficha de inscrição não é indexada de propósito: o funil é landing → "Agendar aula experimental".

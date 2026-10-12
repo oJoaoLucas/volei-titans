@@ -126,3 +126,7 @@ Rodada em contexto único, sem o detector (`impeccable detect` depende do launch
 - **Rodapé:** removido o link "Área da equipe".
 - **Indexação:** `robots.txt` por endereço (raiz libera e aponta o sitemap; `painel.` e `inscricao.` bloqueiam tudo), `noindex` em `/admin/*`, `/inscricao` e nas páginas de "recebido", sitemap com `/`, `/galeria`, coleções com foto, `/privacidade` e `/termos`, manifest do painel fora do site público, logo leve (`logo-512.png`) no JSON-LD e verificação opcional do Search Console por `GOOGLE_SITE_VERIFICATION`.
 
+### Celular mais curto (12/10/2026)
+- Página no celular (390 px) passou de 16 041 px (19 telas) para ~11 950 px (14 telas): base de fonte de 16 px no site público abaixo de 640 px (o resto do app segue 18 px), espaçamentos das seções menores, títulos com mínimo menor, apoiadores em 3 colunas, mosaico com 4 fotos e foto dos benefícios mais baixa.
+- Aviso: tudo em `rem` encolhe junto no celular; se algum texto ficar pequeno demais, ajustar pelo `clamp` do título ou pela classe do bloco, não pela base.
+

@@ -432,3 +432,12 @@ body:has(.site-shell) {
     transform: scaleX(0);
   }
 }
+
+/* celular: base de 16px no site público (o resto do app segue em 18px). Tudo em rem encolhe
+   junto e a página fica bem mais curta de ler e de rolar. */
+@media (max-width: 40rem) {
+  html:has(.site-shell) {
+    font-size: 100%;
+  }
+}
+
