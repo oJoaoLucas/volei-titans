@@ -51,7 +51,7 @@ export const ABOUT = {
   title: "Uma associação que leva o vôlei pra comunidade",
   paragraphs: [
     "O Vôlei Titans Araras nasceu da vontade de transformar a paixão pelo voleibol em esporte de verdade, com saúde e convivência no meio.",
-    "Os treinos são abertos a homens e mulheres a partir de 18 anos, com professor especializado e acompanhamento técnico. Tem gente voltando pra quadra depois de um tempo e gente que quer continuar evoluindo.",
+    "Os treinos são abertos a homens e mulheres a partir de 18 anos, com professor especializado e acompanhamento técnico.",
   ],
   quote: "Esporte que conecta pessoas e constrói histórias.",
   identity: [

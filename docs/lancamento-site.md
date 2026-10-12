@@ -18,17 +18,21 @@ Estado em 12/10/2026. "Feito" = está no código e foi conferido em build de pro
 | Manifest | O do painel não é oferecido no site público. |
 | Verificação do Search Console | Opcional por variável `GOOGLE_SITE_VERIFICATION` (não precisa se usar a propriedade de domínio por DNS). |
 
-## Fora do código (falta fazer)
-1. **Vercel, domínio:** tirar o redirecionamento da raiz `voleititansararas.com.br` para a inscrição, para o domínio apontar para o app. Conferir também `www.` (redirecionar para a raiz).
-2. **Publicar:** mesclar a branch `landingpage1.0` na `main` (push na `main` publica em produção). O último deploy da `main` foi **bloqueado** pela Vercel; liberar antes.
-3. **Conferir em produção** depois do deploy: `/`, `/galeria`, `/galeria/feminino`, `/robots.txt`, `/sitemap.xml`, uma URL inexistente (deve dar 404) e `painel.` e `inscricao.` funcionando como antes.
-4. **Search Console:**
-   - Adicionar a propriedade **Domínio** `voleititansararas.com.br` (verificação por registro TXT no DNS).
+## Lançamento (feito em 12/10/2026)
+- Versão nova na `main` (`8cf1fbb`) e deploy de produção **Ready**.
+- Causa do deploy bloqueado: a conta Vercel não tinha o GitHub conectado (o autor do commit, `oJoaoLucas`, não era reconhecido). Conectado em Vercel > Account > Authentication > GitHub.
+- Domínios: `voleititansararas.com.br` serve a Produção (sem redirecionamento) e `www.` redireciona (308) para a raiz. `inscricao.` e `painel.` continuam como estavam. O DNS (registro.br) já apontava para a Vercel.
+- Conferido no endereço real: `/`, `/galeria`, coleções, `/privacidade`, `/termos` (200); URL inexistente e coleção inexistente (404); `/galeria?f=` (308); `robots.txt`; `sitemap.xml` com 8 URLs; 23 fotos na galeria.
+
+## Falta fazer
+1. **Search Console:**
+   - Adicionar a propriedade **Domínio** `voleititansararas.com.br` (registro TXT no registro.br) ou, mais rápido, a propriedade **Prefixo de URL** com a tag HTML (guardar o código em `GOOGLE_SITE_VERIFICATION` na Vercel e redeployar).
    - Enviar o sitemap: `https://voleititansararas.com.br/sitemap.xml`.
    - Em "Inspeção de URL", pedir indexação da home e da galeria.
-   - Depois de alguns dias, olhar **Páginas** (indexadas, não indexadas, 404) e **Aprimoramentos** (dados estruturados, Core Web Vitals).
-5. **Google Meu Negócio:** o endereço e o telefone da landing devem ser iguais aos do perfil (ajuda a busca local).
-6. **Medir de verdade:** rodar Lighthouse (mobile) na URL publicada; o que foi medido até aqui é só tamanho de JS em build local.
+   - Depois de alguns dias, olhar **Páginas** (indexadas, não indexadas, 404) e **Aprimoramentos**.
+2. **Google Meu Negócio:** endereço e telefone iguais aos da landing.
+3. **Medir de verdade:** Lighthouse (mobile) na URL publicada.
+4. **Segurança da conta Vercel:** ativar a verificação em duas etapas (a Vercel está pedindo).
 
 ## Observações
 - A ficha de inscrição não é indexada de propósito: o funil é landing → "Agendar aula experimental".
