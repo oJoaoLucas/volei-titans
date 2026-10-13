@@ -23,7 +23,9 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
   appleWebApp: { title: "Titans Araras", capable: true },
   icons: {
+    // quadrados e em múltiplos de 48px: é o que o Google exige para mostrar o ícone na busca
     icon: [
+      { url: "/icons/favicon-48.png", sizes: "48x48", type: "image/png" },
       { url: "/icons/favicon-32.png", sizes: "32x32", type: "image/png" },
       { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
     ],
