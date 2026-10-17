@@ -5,7 +5,7 @@ import { useState } from "react";
 import { ArrowRight, CheckCircle } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "cn";
 import { Reveal } from "@/components/site/Reveal";
-import { CTA, SITE, trialHref } from "@/lib/site/content";
+import { CTA, trialHref } from "@/lib/site/content";
 import { daysInWords, daysWithArticles, WEEKDAYS_SHORT, type SiteTurma } from "@/lib/site/turmas";
 
 type Filter = "todas" | "feminino" | "masculino";
@@ -39,7 +39,7 @@ export function WeekBoard({ turmas }: { turmas: SiteTurma[] }) {
   if (turmas.length === 0) {
     return (
       <p className="rounded-2xl border border-[#d5d9e3] bg-white p-6 text-[#4a5268]">
-        Os horários das turmas estão sendo atualizados. Fala com a gente no WhatsApp que a equipe passa as noites de treino.
+        Os horários das turmas estão sendo atualizados. Fala com a gente no WhatsApp que a equipe passa os dias e horários de treino.
       </p>
     );
   }
@@ -131,12 +131,12 @@ export function WeekBoard({ turmas }: { turmas: SiteTurma[] }) {
       >
         {selected ? (
           <p className="text-[#0a0d19]">
-            <span className="font-bold">{selected.label}</span> treina {daysWithArticles(selected.days)},{" "}
-            {selected.time ? `às ${selected.time}` : SITE.trainingWindow}.
+            <span className="font-bold">{selected.label}</span> treina {daysWithArticles(selected.days)}
+            {selected.time ? `, às ${selected.time}` : ""}.
           </p>
         ) : (
           <p className="text-[#4a5268]">
-            Toque numa turma pra marcar a aula experimental nela. Os treinos são à noite, {SITE.trainingWindow}.
+            Toque numa turma pra marcar a aula experimental nela.
           </p>
         )}
         <Link

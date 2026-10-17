@@ -50,7 +50,8 @@ export function Field({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-2">
+    // min-w-0: item de grid não encolhe sozinho; sem isso um campo largo estica a coluna além da tela
+    <div className="flex min-w-0 flex-col gap-2">
       <Label htmlFor={htmlFor}>{label}</Label>
       {children}
       {error && (

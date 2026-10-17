@@ -202,6 +202,21 @@
   }
 }
 
+/* Telas públicas no celular (inscrição, termos, 404, login): a página não desliza para os lados ao
+   arrastar e, ao puxar, a borda que aparece é da cor da tela. Fora de @layer de propósito: dentro da
+   camada base o fundo do body perdia para a classe bg-background e ficava cinza claro. */
+html:has(.public-shell, .public-shell-navy),
+body:has(.public-shell, .public-shell-navy) {
+  overflow-x: clip;
+  overscroll-behavior-x: none;
+}
+body:has(.public-shell) {
+  background-color: #0a0d19;
+}
+body:has(.public-shell-navy) {
+  background-color: #001854;
+}
+
 @layer utilities {
   /* Alvo mínimo de toque de 48px exigido pelo UI/UX do sistema */
   .tap-target {

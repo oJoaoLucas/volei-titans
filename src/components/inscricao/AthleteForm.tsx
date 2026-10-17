@@ -226,6 +226,8 @@ export function AthleteForm({
               id="birth_date"
               name="birth_date"
               type="date"
+              // no iPhone o campo de data tem largura mínima própria e empurra a página para os lados
+              className="appearance-none text-left"
               required={!isPublic}
               min={minBirth}
               max={today}

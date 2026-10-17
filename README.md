@@ -36,7 +36,7 @@ Um site pensado para o celular, com as cores do time (azul-marinho e dourado), f
   <img src="docs/readme/landing-hero.jpg" alt="Primeira dobra da landing: Mais que vôlei, um time pra fazer parte" width="880" />
 </p>
 
-### Qual noite é a sua?
+### Qual turma é a sua?
 
 O quadro da semana lê as turmas direto do sistema: cada linha é uma turma, os dias de treino acendem em dourado e a turma escolhida já vai marcada para a aula experimental.
 

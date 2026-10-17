@@ -23,7 +23,8 @@ export const SITE = {
     city: "Araras - SP",
     cep: "13607-400",
   },
-  trainingWindow: "entre 19h e 22h",
+  // tem turma à tarde e à noite; o horário de cada uma aparece no quadro quando está cadastrado no painel
+  trainingWindow: "à tarde ou à noite, conforme a turma",
   mapsLink: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ADDRESS_LINE)}`,
   mapsEmbed: `https://www.google.com/maps?q=${encodeURIComponent(ADDRESS_LINE)}&output=embed`,
 } as const;
@@ -62,7 +63,7 @@ export const ABOUT = {
 } as const;
 
 export const BENEFITS = [
-  { key: "saude", title: "Saúde em movimento", text: "Mais energia e disposição pra rotina, com treino à noite, depois do trabalho." },
+  { key: "saude", title: "Saúde em movimento", text: "Mais energia e disposição pra rotina, com treino durante a semana e no sábado." },
   { key: "amizade", title: "Amizade de verdade", text: "O time continua junto fora da quadra. Tem resenha, apoio e gente torcendo por você." },
   { key: "evolucao", title: "Evolução no seu jogo", text: "Treino orientado, com correção de fundamento e acompanhamento técnico." },
   { key: "uniforme", title: "Uniforme oficial", text: "A camisa do Titans nos treinos, nos jogos e nos campeonatos." },
@@ -71,7 +72,7 @@ export const BENEFITS = [
 ] as const;
 
 export const STEPS = [
-  { title: "Escolha a turma", text: "Feminino ou masculino, 18+ ou 30+. Veja acima a noite de cada uma." },
+  { title: "Escolha a turma", text: "Feminino ou masculino, 18+ ou 30+. Veja acima os dias de cada uma." },
   { title: "Peça a aula experimental", text: "Deixe seu nome e WhatsApp. A equipe chama pra combinar o dia." },
   { title: "Venha treinar", text: "Venha de roupa de treino e tênis. Bola e rede ficam por nossa conta." },
 ] as const;
@@ -96,7 +97,7 @@ export const FAQ = [
   { q: "Qual a idade mínima?", a: "18 anos. As turmas 30+ são para quem já fez 30." },
   {
     q: "Onde e quando são os treinos?",
-    a: `Na quadra coberta da ${SITE.address.place}, no ${SITE.address.district}, à noite, ${SITE.trainingWindow}. Cada turma treina em dias diferentes.`,
+    a: `Na quadra coberta da ${SITE.address.place}, no ${SITE.address.district}. Cada turma treina em dias e horários diferentes, ${SITE.trainingWindow}.`,
   },
   {
     q: "Como funciona a aula experimental?",

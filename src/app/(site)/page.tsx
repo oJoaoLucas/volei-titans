@@ -230,14 +230,14 @@ export default async function HomePage() {
         <section id="turmas" className="on-light bg-[#f5f6fa] py-10 text-[#0a0d19] md:py-28">
           <div className={`${container} grid gap-6 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-16`}>
             <div className="lg:sticky lg:top-24 lg:self-start">
-              <h2 className="text-[clamp(2.2rem,6vw,4.6rem)] text-[#001854]">Qual noite é a sua?</h2>
+              <h2 className="text-[clamp(2.2rem,6vw,4.6rem)] text-[#001854]">Qual turma é a sua?</h2>
               <p className="mt-5 max-w-[40ch] text-[1.05rem] leading-relaxed text-[#3d4559]">
                 As turmas são separadas por naipe e por idade. Escolha a sua e marque uma aula experimental.
               </p>
               <ul className="mt-6 flex flex-col gap-3 text-[0.95rem] text-[#3d4559]">
                 <li className="flex gap-2.5">
                   <Clock weight="bold" className="mt-0.5 size-5 shrink-0 text-[#001854]" aria-hidden="true" />
-                  Treinos à noite, {SITE.trainingWindow}.
+                  Treinos {SITE.trainingWindow}.
                 </li>
                 <li className="flex gap-2.5">
                   <Barbell weight="bold" className="mt-0.5 size-5 shrink-0 text-[#001854]" aria-hidden="true" />
@@ -390,7 +390,7 @@ export default async function HomePage() {
               </p>
               <p className="mt-3 flex items-start gap-2 text-[1.05rem] leading-relaxed text-[#3d4559]">
                 <Clock weight="fill" className="mt-1 size-5 shrink-0 text-[#001854]" aria-hidden="true" />
-                Quadra coberta, treinos à noite, {SITE.trainingWindow}.
+                Quadra coberta, treinos {SITE.trainingWindow}.
               </p>
               <a
                 href={SITE.mapsLink}
