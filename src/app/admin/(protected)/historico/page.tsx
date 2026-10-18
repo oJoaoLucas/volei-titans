@@ -50,6 +50,9 @@ const ACTION_LABELS: Record<string, string> = {
   criar_reuniao: "Marcou uma reunião no quadro da equipe",
   remover_aviso: "Removeu um item do quadro da equipe",
   editar_chamada: "Editou a data ou o técnico de uma chamada",
+  criar_avaliacao: "Lançou uma avaliação na ficha técnica",
+  editar_avaliacao: "Editou uma avaliação da ficha técnica",
+  excluir_avaliacao: "Excluiu uma avaliação da ficha técnica",
 };
 
 const PAGE_SIZE = 30;
@@ -57,7 +60,7 @@ const PAGE_SIZE = 30;
 // filtros por assunto: cada um reúne as ações do mesmo tipo
 const FILTERS: { key: string; label: string; match: (action: string) => boolean }[] = [
   { key: "todos", label: "Tudo", match: () => true },
-  { key: "atletas", label: "Atletas", match: (a) => /atleta|inscricao|experimental/.test(a) },
+  { key: "atletas", label: "Atletas", match: (a) => /atleta|inscricao|experimental|avaliacao/.test(a) },
   { key: "chamadas", label: "Chamadas", match: (a) => /chamada|treino/.test(a) },
   { key: "mensalidades", label: "Mensalidades", match: (a) => /mensalidade|pago|pagamento/.test(a) },
   { key: "turmas", label: "Turmas", match: (a) => /categoria/.test(a) },

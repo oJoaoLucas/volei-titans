@@ -15,6 +15,8 @@ import { AthleteActions } from "@/components/admin/AthleteActions";
 import { DeleteAthleteButton } from "@/components/admin/DeleteAthleteButton";
 import { Button } from "@/components/ui/button";
 import { Panel } from "@/components/admin/Panel";
+import { AthleteTabs } from "@/components/ficha/AthleteTabs";
+import { POSITION_LABELS, type Position } from "@/lib/ficha/fundamentos";
 import { MONTH_NAMES, calculateAge, formatCurrency, formatDate, maskCpf, todayInSaoPaulo } from "@/lib/utils/format";
 
 function Row({ label, value }: { label: string; value: React.ReactNode }) {
@@ -113,6 +115,8 @@ export default async function AtletaDetailPage({
         <CaretLeft className="size-4" weight="bold" /> Voltar para a lista
       </Link>
 
+      <AthleteTabs athleteId={athlete.id} active="cadastro" voltar={voltar} />
+
       {/* resumo */}
       <header className="flex flex-wrap items-center gap-5 rounded-2xl border border-border bg-card p-4 md:p-5">
         <AthleteAvatar name={athlete.full_name} photoUrl={photoUrl} className="size-20 text-2xl md:size-24" />
@@ -121,6 +125,9 @@ export default async function AtletaDetailPage({
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <AthleteStatusBadge status={athlete.status} />
             <span className="text-sm font-semibold text-muted-foreground">{calculateAge(athlete.birth_date)} anos</span>
+            {athlete.position && (
+              <span className="text-sm font-semibold text-muted-foreground">{POSITION_LABELS[athlete.position as Position]}</span>
+            )}
             {athlete.categories.map((c) => (
               <span key={c.id} className="rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-primary">
                 {c.name}

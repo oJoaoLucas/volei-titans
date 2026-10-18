@@ -1,6 +1,7 @@
 import {
   CalendarCheck,
   ChartBar,
+  ChartPolar,
   ClockCounterClockwise,
   DownloadSimple,
   Gear,
@@ -34,6 +35,7 @@ export const NAV_GROUPS: { label: string | null; items: NavItem[] }[] = [
       { href: "/admin/experimentais", label: "Aula experimental", icon: HandWaving, badge: "trials" },
       { href: "/admin/mensalidades", label: "Mensalidades", icon: Wallet },
       { href: "/admin/relatorios", label: "Relatórios", icon: ChartBar },
+      { href: "/admin/ficha", label: "Ficha técnica", icon: ChartPolar },
     ],
   },
   {

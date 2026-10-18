@@ -33,13 +33,14 @@ export default function PrivacidadePage() {
           <li>Saúde: se toma medicamento contínuo, se tem alergia a remédio e se tem alguma doença, com o que você descrever.</li>
           <li>Menores de 18 anos: nome, CPF, RG e telefone do pai, mãe ou responsável.</li>
           <li>No dia a dia do time: turmas, presença nos treinos e mensalidades.</li>
+          <li>Ficha técnica: posição em quadra e as avaliações da comissão, com notas de 0 a 10 por fundamento e observações sobre o seu jogo.</li>
           <li>Na aula experimental: nome, WhatsApp e turma de interesse.</li>
         </ul>
       </LegalSection>
 
       <LegalSection title="Para que usamos">
         <p>
-          Para fazer seu cadastro, montar as turmas e chamadas, controlar mensalidades, falar com você pelo WhatsApp e,
+          Para fazer seu cadastro, montar as turmas e chamadas, controlar mensalidades, acompanhar sua evolução técnica, falar com você pelo WhatsApp e,
           principalmente, saber como agir e quem chamar se você passar mal ou se machucar durante os treinos.
         </p>
       </LegalSection>

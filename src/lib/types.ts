@@ -42,6 +42,8 @@ export type Athlete = {
   /** dia do vencimento (1 a 28) do atleta (null = usa o padrão) */
   fee_due_day: number | null;
   status: AthleteStatus;
+  /** posição principal em quadra (migration 0014; atualizada pela última avaliação que trouxer uma) */
+  position: string | null;
   rejection_reason: string | null;
   consent_lgpd_at: string | null;
   consent_terms_at: string | null;
