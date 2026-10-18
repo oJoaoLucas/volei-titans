@@ -39,6 +39,8 @@ export async function createCategoryAction(
     entityId: category.id,
   });
   revalidatePath("/admin/categorias");
+  // o quadro "Qual turma é a sua?" da página inicial lê as turmas
+  revalidatePath("/");
   return { error: null, ok: true };
 }
 
@@ -67,6 +69,8 @@ export async function updateCategoryAction(
     entityId: id,
   });
   revalidatePath("/admin/categorias");
+  // o quadro "Qual turma é a sua?" da página inicial lê as turmas
+  revalidatePath("/");
   return { error: null, ok: true };
 }
 
@@ -80,4 +84,6 @@ export async function toggleCategoryActiveAction(id: string, active: boolean) {
     entityId: id,
   });
   revalidatePath("/admin/categorias");
+  // o quadro "Qual turma é a sua?" da página inicial lê as turmas
+  revalidatePath("/");
 }

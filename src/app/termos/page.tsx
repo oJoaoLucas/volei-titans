@@ -1,12 +1,14 @@
 import { LegalPage, LegalSection } from "@/components/legal/LegalPage";
 import { TERMO_PARAGRAFOS, TERMO_TITULO } from "@/lib/terms";
 import { CONTACT_EMAIL } from "@/lib/contact";
+import { SITE } from "@/lib/site/content";
 
 export const viewport = { themeColor: "#0a0d19" };
 
 export const metadata = {
   title: "Termos de uso do Titans Araras",
-  alternates: { canonical: "/termos" },
+  // endereço completo: o metadataBase do layout raiz é o da inscrição e mandaria a canonical para lá
+  alternates: { canonical: `${SITE.url}/termos` },
 };
 
 export default function TermosPage() {

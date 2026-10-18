@@ -37,7 +37,7 @@ export const viewport: Viewport = {
   themeColor: "#001854",
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
+  // sem maximumScale: quem enxerga mal precisa poder ampliar a tela com os dedos
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -1,11 +1,13 @@
 import { LegalPage, LegalSection } from "@/components/legal/LegalPage";
 import { CONTACT_EMAIL } from "@/lib/contact";
+import { SITE } from "@/lib/site/content";
 
 export const viewport = { themeColor: "#0a0d19" };
 
 export const metadata = {
   title: "Política de privacidade do Titans Araras",
-  alternates: { canonical: "/privacidade" },
+  // endereço completo: o metadataBase do layout raiz é o da inscrição e mandaria a canonical para lá
+  alternates: { canonical: `${SITE.url}/privacidade` },
 };
 
 export default function PrivacidadePage() {
