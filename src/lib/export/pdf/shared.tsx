@@ -43,6 +43,7 @@ const LOGO_PATH = path.join(process.cwd(), "public", "icons", "icon-192.png");
 export function PdfHeader({ title, subtitle }: { title: string; subtitle: string }) {
   return (
     <View style={styles.header} fixed>
+      {/* eslint-disable-next-line jsx-a11y/alt-text -- Image do react-pdf não é <img> e não aceita alt */}
       <Image src={LOGO_PATH} style={styles.logo} />
       <View>
         <Text style={styles.headerTitle}>TITANS ARARAS</Text>

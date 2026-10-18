@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useState } from "react";
 import { toast } from "sonner";
 import { PencilSimple, Plus } from "@phosphor-icons/react/dist/ssr";
 import {
@@ -27,14 +27,15 @@ const initialState: CategoryFormState = { error: null, ok: false };
 export function CategoryDialog({ category }: { category?: Category }) {
   const [open, setOpen] = useState(false);
   const action = category ? updateCategoryAction.bind(null, category.id) : createCategoryAction;
-  const [state, formAction, isPending] = useActionState(action, initialState);
-
-  useEffect(() => {
-    if (state.ok) {
+  // fecha o diálogo assim que a action volta com sucesso (antes era um useEffect olhando state.ok)
+  const [state, formAction, isPending] = useActionState(async (prev: CategoryFormState, formData: FormData) => {
+    const result = await action(prev, formData);
+    if (result.ok) {
       toast.success("Salvo!");
       setOpen(false);
     }
-  }, [state.ok]);
+    return result;
+  }, initialState);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>

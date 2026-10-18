@@ -18,7 +18,7 @@ export function OpenTrainings({ trainings }: { trainings: (Training & { counts: 
         <PencilSimpleLine className="size-6 text-gold-text" weight="fill" />
         {trainings.length === 1 ? "1 chamada aberta" : `${trainings.length} chamadas abertas`}
       </h2>
-      <p className="mt-1 text-sm text-muted-foreground">Em andamento: falta tocar em "Chamada feita", então ainda não contam nos relatórios.</p>
+      <p className="mt-1 text-sm text-muted-foreground">Em andamento: falta tocar em &ldquo;Chamada feita&rdquo;, então ainda não contam nos relatórios.</p>
       <ul className="mt-3 flex flex-col gap-2">
         {trainings.map((t) => {
           const [, m, d] = t.date.split("-");

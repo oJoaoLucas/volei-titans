@@ -13,7 +13,7 @@ export function SiteFooter() {
       <div className="mx-auto grid max-w-[1320px] gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.3fr_1fr_1fr] lg:px-10">
         <div className="flex flex-col gap-4">
           <Link href="/" className="flex items-center gap-3" aria-label="Vôlei Titans Araras, ir para o início">
-            <Logo size={52} />
+            <Logo size={52} priority={false} />
             <span className="font-heading text-3xl leading-none tracking-wide">
               Titans <span className="text-gold">Araras</span>
             </span>

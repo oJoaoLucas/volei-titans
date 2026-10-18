@@ -88,7 +88,6 @@ export function WeekBoard({ turmas }: { turmas: SiteTurma[] }) {
                   type="button"
                   onClick={() => setSelectedId(isSelected ? null : t.id)}
                   aria-pressed={isSelected}
-                  aria-label={`${t.label}, ${daysInWords(t.days)}`}
                   className={cn(
                     "grid w-full grid-cols-1 items-center gap-3 px-5 py-4 text-left transition-colors duration-200 md:grid-cols-[minmax(11rem,1.4fr)_repeat(6,minmax(0,1fr))] md:gap-0 md:py-3",
                     isSelected ? "bg-[#001854] text-white" : "hover:bg-[#f5f6fa]"
@@ -96,6 +95,8 @@ export function WeekBoard({ turmas }: { turmas: SiteTurma[] }) {
                 >
                   <span className="flex items-center gap-2.5">
                     <span className="font-heading text-[1.7rem] leading-none tracking-wide">{t.label}</span>
+                    {/* os dias aparecem como pílulas ou barras (escondidas do leitor de tela); aqui vão por extenso */}
+                    <span className="sr-only">, {daysInWords(t.days)}</span>
                     {isSelected && <CheckCircle weight="fill" className="size-5 text-gold" aria-hidden="true" />}
                   </span>
 

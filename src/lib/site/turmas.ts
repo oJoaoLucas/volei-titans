@@ -19,6 +19,12 @@ function formatTime(time: string | null): string | null {
   return m && m !== "00" ? `${Number(h)}h${m}` : `${Number(h)}h`;
 }
 
+// Um dia da semana escrito por inteiro ou abreviado ("Seg", "Quarta", "Sábado", "Terça-feira").
+// Lista fechada de palavras: "Quadra" ou "Terceira" não são dias e ficam no nome.
+const DAY = "(?:seg(?:unda)?|ter(?:[çc]a)?|qua(?:rta)?|qui(?:nta)?|sex(?:ta)?|s[áa]b(?:ado)?|dom(?:ingo)?)(?:-feira)?";
+// um ou mais dias seguidos, separados por "/", "," ou " e " ("Seg/Qua", "Terça e Quinta")
+const DAYS_IN_NAME = new RegExp(`(?<!\\p{L})${DAY}(?:\\s*(?:/|,|\\se\\s)\\s*${DAY})*(?!\\p{L})`, "giu");
+
 /**
  * Turmas que aparecem no site: ativas, com dia de treino e sem a Comissão Técnica.
  * O nome no painel costuma trazer os dias ("30+ Feminino Seg/Qua"); no site os dias aparecem no
@@ -29,11 +35,7 @@ export function toSiteTurmas(categories: Category[]): SiteTurma[] {
     .filter((c) => c.active && c.training_days.length > 0 && !/comiss/i.test(c.name))
     .map((c) => {
       const naipe: SiteTurma["naipe"] = /femin/i.test(c.name) ? "feminino" : /mascul/i.test(c.name) ? "masculino" : null;
-      const label =
-        c.name
-          .replace(/\b(seg|ter|qua|qui|sex|s[áa]b|dom)[a-zçá-]*(\s*[/e,]\s*(seg|ter|qua|qui|sex|s[áa]b|dom)[a-zçá-]*)*\b/gi, "")
-          .replace(/\s{2,}/g, " ")
-          .trim() || c.name;
+      const label = c.name.replace(DAYS_IN_NAME, "").replace(/\s{2,}/g, " ").trim() || c.name;
       return { id: c.id, label, naipe, days: [...c.training_days].sort(), time: formatTime(c.training_time) };
     })
     .sort((a, b) => a.days[0] - b.days[0] || a.label.localeCompare(b.label, "pt-BR"));

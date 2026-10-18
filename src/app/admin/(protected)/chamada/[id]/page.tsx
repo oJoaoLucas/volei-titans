@@ -59,7 +59,7 @@ export default async function ChamadaDoDiaPage({ params }: { params: Promise<{ i
           </p>
           {!training.closed_at && (
             <p className="mt-1 text-sm text-muted-foreground">
-              Ela só entra nos relatórios quando você tocar em "Chamada feita". Dá para sair e continuar depois.
+              Ela só entra nos relatórios quando você tocar em &ldquo;Chamada feita&rdquo;. Dá para sair e continuar depois.
             </p>
           )}
         </div>

@@ -158,7 +158,7 @@ export function AttendanceForm({
             </>
           ) : saved.done ? (
             <>
-              <PencilSimpleLine className="size-4" weight="fill" /> Em andamento: salva, mas falta tocar em "Chamada feita"
+              <PencilSimpleLine className="size-4" weight="fill" /> Em andamento: salva, mas falta tocar em &ldquo;Chamada feita&rdquo;
             </>
           ) : (
             <>Em andamento. Todos começam como presentes: marque quem faltou.</>
