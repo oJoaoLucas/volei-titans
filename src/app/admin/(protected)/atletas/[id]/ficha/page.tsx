@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { CaretLeft, ChartPolar, PencilSimple, Plus } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "cn";
 import { getAthlete } from "@/lib/data/athletes";
-import { listEvaluations, listTeamLatest, TEAM_WINDOW_DAYS } from "@/lib/data/ficha";
+import { listEvaluations, listMeasurements, listTeamLatest, TEAM_WINDOW_DAYS } from "@/lib/data/ficha";
 import { getAthletePhotoUrl } from "@/lib/storage/photos";
 import { FUNDAMENTOS, POSITION_LABELS, type Position } from "@/lib/ficha/fundamentos";
 import {
@@ -24,6 +24,7 @@ import { RadarChart, RadarLegend, type RadarSeries } from "@/components/ficha/Ra
 import { LineChart } from "@/components/ficha/LineChart";
 import { QuerySelect } from "@/components/ficha/QuerySelect";
 import { DeleteEvaluationButton } from "@/components/ficha/DeleteEvaluationButton";
+import { MeasurementsPanel } from "@/components/ficha/MeasurementsPanel";
 import { MONTH_NAMES, categoryNames, formatDate } from "@/lib/utils/format";
 
 const AXES = FUNDAMENTOS.map((f) => ({ key: f.key, label: f.short }));
@@ -48,11 +49,28 @@ export default async function FichaTecnicaPage({
   const athlete = await getAthlete(id);
   if (!athlete) notFound();
 
-  const [photoUrl, evaluations, team] = await Promise.all([
+  const [photoUrl, evaluations, measurements, team] = await Promise.all([
     getAthletePhotoUrl(athlete.photo_path),
     listEvaluations(id),
+    listMeasurements(id),
     showGroup ? listTeamLatest({ categoryId: null }) : Promise.resolve([]),
   ]);
+
+  // links que trocam um parâmetro do endereço e mantêm os outros (gráficos, média do time)
+  const withParam = (key: string, value: string) => {
+    const p = new URLSearchParams();
+    for (const [k, v] of Object.entries(query)) if (typeof v === "string") p.set(k, v);
+    p.set(key, value);
+    return `?${p.toString()}`;
+  };
+  const measurementsPanel = (
+    <MeasurementsPanel
+      athleteId={id}
+      measurements={measurements}
+      chartKey={typeof query.medida === "string" ? query.medida : undefined}
+      chartHref={(k) => withParam("medida", k)}
+    />
+  );
 
   const newHref = `/admin/atletas/${id}/ficha/nova`;
   const position = athlete.position ? POSITION_LABELS[athlete.position as Position] : null;
@@ -86,13 +104,14 @@ export default async function FichaTecnicaPage({
           title="Ainda não tem avaliação"
           description="Dê nota de 0 a 10 em cada fundamento. Dá pra fazer no celular, na beira da quadra."
           action={
-            <Button asChild>
+            <Button asChild className="h-auto min-h-12 max-w-full py-2 whitespace-normal">
               <Link href={newHref}>
                 <Plus className="size-5" weight="bold" /> Fazer a primeira avaliação
               </Link>
             </Button>
           }
         />
+        {measurementsPanel}
       </div>
     );
   }
@@ -136,12 +155,7 @@ export default async function FichaTecnicaPage({
   const toSummary = compareTo ? summarize(monthly.get(compareTo)!.scores) : null;
   const monthOptions = monthsDesc.map((m) => ({ value: m, label: monthName(m) }));
 
-  const chipHref = (key: string) => {
-    const p = new URLSearchParams();
-    for (const [k, v] of Object.entries(query)) if (typeof v === "string") p.set(k, v);
-    p.set("evolucao", key);
-    return `?${p.toString()}`;
-  };
+  const chipHref = (key: string) => withParam("evolucao", key);
   const groupHref = (() => {
     const p = new URLSearchParams();
     for (const [k, v] of Object.entries(query)) if (typeof v === "string" && k !== "grupo") p.set(k, v);
@@ -230,7 +244,9 @@ export default async function FichaTecnicaPage({
         )}
       </Panel>
 
-      <Panel title="Evolução">
+      {measurementsPanel}
+
+      <Panel title="Evolução das notas">
         {monthsDesc.length < 2 ? (
           <p className="text-muted-foreground">A evolução aparece quando tiver avaliação em pelo menos dois meses diferentes.</p>
         ) : (
@@ -253,7 +269,8 @@ export default async function FichaTecnicaPage({
                 </Link>
               ))}
             </nav>
-            <LineChart points={evolutionPoints} label={evolutionLabel} className="mt-2" />
+            <p className="mt-2 font-semibold">{evolutionLabel}</p>
+            <LineChart points={evolutionPoints} label={evolutionLabel} />
             <p className="mt-1 text-sm text-muted-foreground">Vale a última avaliação de cada mês.</p>
           </>
         )}

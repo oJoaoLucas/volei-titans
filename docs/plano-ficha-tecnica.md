@@ -243,3 +243,15 @@ Testes: como não tem banco de teste, criar avaliações de teste numa atleta e 
    - (c) Login de atleta com Supabase Auth (link por e-mail). G, e mexe na segurança do sistema todo.
 2. **Nota geral é média simples ou com peso por posição?** Recomendo média simples, ignorando o que "não se aplica" (líbero sem saque/ataque/bloqueio). Peso por posição pode vir depois sem mudar o banco.
 3. **Todo mundo da comissão pode usar a mesma senha do painel?** Se sim, o plano fica como está. Se precisa de login por pessoa (ex.: técnico avalia mas não vê mensalidade), isso é um projeto à parte, G. Já está na lista como "Lote 5: login por pessoa com nome e papel"; se ele vier antes, o `actorName` passa a ser o avaliador de verdade e o campo "Avaliador" se preenche sozinho.
+
+---
+
+## 10. Medidas físicas (acrescentado em 18/10/2026)
+
+Pedido do João: peso, % de gordura etc. na ficha. Referências só de conceito: wger (peso, gordura, massa magra, altura) e openGym (peso ao longo do tempo). Pressão, frequência cardíaca e fotos ficaram de fora (dado de saúde demais para o uso do time).
+
+- Tabela `athlete_measurements` (migration 0015): data, peso, altura, % de gordura + método (bioimpedância, adipômetro, outro), cintura, alcance em pé, de ataque e de bloqueio, observações. Pelo menos uma medida por linha. RLS sem policy.
+- Calculado na hora: IMC, massa magra, impulsão de ataque e de bloqueio (alcance menos alcance em pé). Altura e alcance em pé usam o último valor conhecido quando a medição não traz.
+- Na aba Ficha técnica: painel "Medidas físicas" com a última medição, diferença para a anterior (sem cor de bom ou ruim), gráfico de peso, gordura, cintura e impulsão, e histórico com editar e excluir.
+- Formulário em `/ficha/medidas/nova`: aceita vírgula, já traz altura e alcance em pé, mostra "na última" e as contas ao vivo.
+- Fora da visão do time de propósito: ranking de peso ou gordura não faz sentido num time comunitário.

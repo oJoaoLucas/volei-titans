@@ -4,8 +4,8 @@ import { revalidatePath } from "next/cache";
 import { requireSession } from "@/lib/auth/session";
 import { listCoaches } from "@/lib/data/athletes";
 import { logAction } from "@/lib/data/audit";
-import { deleteEvaluation, getEvaluation, saveEvaluation } from "@/lib/data/ficha";
-import { evaluationSchema, type EvaluationInput } from "@/lib/validation/ficha";
+import { deleteEvaluation, deleteMeasurement, getEvaluation, saveEvaluation, saveMeasurement } from "@/lib/data/ficha";
+import { evaluationSchema, measurementSchema, type EvaluationInput, type MeasurementInput } from "@/lib/validation/ficha";
 import { todayInSaoPaulo } from "@/lib/utils/format";
 
 export type SaveEvaluationResult = { ok: true; id: string } | { ok: false; error: string };
@@ -66,5 +66,44 @@ export async function deleteEvaluationAction(athleteId: string, id: string) {
   const session = await requireSession();
   await deleteEvaluation(athleteId, id);
   await logAction({ actorName: session.actorName, action: "excluir_avaliacao", entity: "athlete_evaluations", entityId: id });
+  revalidateFicha(athleteId);
+}
+
+/** Cria (id nulo) ou edita uma medição física (peso, gordura, alcances). */
+export async function saveMeasurementAction(
+  athleteId: string,
+  id: string | null,
+  input: MeasurementInput
+): Promise<SaveEvaluationResult> {
+  const session = await requireSession();
+
+  const parsed = measurementSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0]?.message ?? "Confira as medidas." };
+  }
+  if (parsed.data.measured_on > todayInSaoPaulo()) {
+    return { ok: false, error: "A data da medição não pode ser no futuro." };
+  }
+
+  try {
+    const savedId = await saveMeasurement({ id, athleteId, values: parsed.data });
+    await logAction({
+      actorName: session.actorName,
+      action: id ? "editar_medida" : "criar_medida",
+      entity: "athlete_measurements",
+      entityId: savedId,
+    });
+    revalidateFicha(athleteId);
+    return { ok: true, id: savedId };
+  } catch (e) {
+    console.error("[ficha] falha ao gravar medidas:", e instanceof Error ? e.message : e);
+    return { ok: false, error: "Não deu pra salvar agora. Confira a internet e tente de novo; os números continuam aqui." };
+  }
+}
+
+export async function deleteMeasurementAction(athleteId: string, id: string) {
+  const session = await requireSession();
+  await deleteMeasurement(athleteId, id);
+  await logAction({ actorName: session.actorName, action: "excluir_medida", entity: "athlete_measurements", entityId: id });
   revalidateFicha(athleteId);
 }

@@ -3,7 +3,8 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { listActiveAthletesByCategory } from "@/lib/data/athletes";
 import { byNewest, type Evaluation, type Scores } from "@/lib/ficha/calculo";
 import type { Athlete } from "@/lib/types";
-import type { EvaluationValues } from "@/lib/validation/ficha";
+import type { EvaluationValues, MeasurementValues } from "@/lib/validation/ficha";
+import { INPUT_FIELDS, type Measurement } from "@/lib/ficha/medidas";
 import { todayInSaoPaulo } from "@/lib/utils/format";
 
 /** Janela da visão do time: vale a última avaliação de cada atleta feita nesses dias. */
@@ -99,4 +100,49 @@ export async function listTeamLatest(params: { categoryId: string | null }): Pro
     if (!latest.has(e.athlete_id)) latest.set(e.athlete_id, e);
   }
   return athletes.map((athlete) => ({ athlete, evaluation: latest.get(athlete.id) ?? null }));
+}
+
+// ---------------------------------------------------------------------------------------------
+// Medidas físicas (migration 0015). Peso e gordura são dado de saúde: só o painel lê.
+
+function toMeasurement(row: Record<string, unknown>): Measurement {
+  const m = { ...row } as Record<string, unknown>;
+  // numeric do Postgres pode chegar como texto; as contas precisam de número
+  for (const f of INPUT_FIELDS) m[f.key] = row[f.key] == null ? null : Number(row[f.key]);
+  return m as Measurement;
+}
+
+function byNewestMeasurement(a: Measurement, b: Measurement) {
+  return b.measured_on.localeCompare(a.measured_on) || b.created_at.localeCompare(a.created_at);
+}
+
+/** Medições de um atleta, da mais nova para a mais antiga. */
+export async function listMeasurements(athleteId: string): Promise<Measurement[]> {
+  const { data, error } = await supabaseAdmin.from("athlete_measurements").select("*").eq("athlete_id", athleteId);
+  if (error) throw new Error(error.message);
+  return data.map(toMeasurement).sort(byNewestMeasurement);
+}
+
+export async function saveMeasurement(params: { id: string | null; athleteId: string; values: MeasurementValues }): Promise<string> {
+  const row = { ...params.values, athlete_id: params.athleteId };
+  if (!params.id) {
+    const { data, error } = await supabaseAdmin.from("athlete_measurements").insert(row).select("id").single();
+    if (error) throw new Error(error.message);
+    return data.id as string;
+  }
+  const { data, error } = await supabaseAdmin
+    .from("athlete_measurements")
+    .update({ ...row, updated_at: new Date().toISOString() })
+    .eq("id", params.id)
+    .eq("athlete_id", params.athleteId)
+    .select("id")
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!data) throw new Error("Medição não encontrada");
+  return data.id as string;
+}
+
+export async function deleteMeasurement(athleteId: string, id: string) {
+  const { error } = await supabaseAdmin.from("athlete_measurements").delete().eq("id", id).eq("athlete_id", athleteId);
+  if (error) throw new Error(error.message);
 }
