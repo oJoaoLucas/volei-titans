@@ -217,6 +217,17 @@ body:has(.public-shell-navy) {
   background-color: #001854;
 }
 
+/* Painel no celular: o topo azul não descola ao puxar a tela. Sem o "elástico" vertical (iOS 16+) o menu
+   fica colado; onde o aparelho ainda deixar puxar, o que aparece é azul-marinho, da cor do topo.
+   O body vira azul e o cinza claro fica no próprio .admin-shell, então o conteúdo não muda. */
+html:has(.admin-shell),
+body:has(.admin-shell) {
+  overscroll-behavior-y: none;
+}
+body:has(.admin-shell) {
+  background-color: #001854;
+}
+
 @layer utilities {
   /* Alvo mínimo de toque de 48px exigido pelo UI/UX do sistema */
   .tap-target {

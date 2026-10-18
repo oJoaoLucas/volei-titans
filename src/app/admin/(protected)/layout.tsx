@@ -17,7 +17,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const counts = { pending, trials, open };
 
   return (
-    <div className="admin-shell min-h-dvh">
+    <div className="admin-shell min-h-dvh bg-background">
       <LiveRefresh topic="admin-changes" announceSignups />
       <AdminSidebar counts={counts} />
       <div className="flex min-h-dvh flex-col min-[1000px]:pl-60">
