@@ -1,7 +1,8 @@
 import Image from "next/image";
 import { cn } from "cn";
 
-const ASPECT_RATIO = 1187 / 1325; // dimensões reais de logo-titans.png
+// proporção de logo-titans.png (720 x 645 desde 18/10/2026; o original de 1325 x 1187 tem a mesma)
+const ASPECT_RATIO = 1187 / 1325;
 
 /** Brasão oficial (mascote arara) — /public/logo-titans.png. */
 /** `priority` baixa o logo antes do resto: ligado por padrão (quase sempre está no topo da tela). */

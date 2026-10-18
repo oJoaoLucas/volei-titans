@@ -44,9 +44,18 @@ export async function checkRateLimit(
   return { blocked: false, retryAfterMinutes: 0 };
 }
 
+/** Tentativas com mais de 24h não contam para nenhum bloqueio (o maior é de 60 min) e saem da tabela. */
+const KEEP_HOURS = 24;
+
 export async function registerAttempt(table: AttemptsTable, ip: string) {
   const { error } = await supabaseAdmin.from(table).insert({ ip });
   if (error) {
     console.error(`[rate-limit] falha ao registrar tentativa em ${table}:`, error.message);
+  }
+  // limpeza a cada tentativa nova: a tabela não cresce para sempre e não guarda IP à toa (LGPD)
+  const cutoff = new Date(Date.now() - KEEP_HOURS * 60 * 60_000).toISOString();
+  const { error: cleanupError } = await supabaseAdmin.from(table).delete().lt("attempted_at", cutoff);
+  if (cleanupError) {
+    console.error(`[rate-limit] falha ao limpar ${table}:`, cleanupError.message);
   }
 }

@@ -11,16 +11,9 @@ import {
   getGalleryPhoto,
   updateGalleryPhoto,
 } from "@/lib/data/gallery";
-import {
-  addInstagramPost,
-  deleteInstagramPost,
-  listInstagramPosts,
-  MAX_INSTAGRAM_POSTS,
-  reorderInstagramPosts,
-} from "@/lib/data/instagram";
 import { removeGalleryImage, uploadGalleryImage } from "@/lib/storage/gallery";
 import { GALLERY_TAGS } from "@/lib/types";
-import { galleryPhotoUpdateSchema, galleryTagsSchema, parseInstagramUrl, type GalleryPhotoUpdateInput } from "@/lib/validation/site";
+import { galleryPhotoUpdateSchema, galleryTagsSchema, type GalleryPhotoUpdateInput } from "@/lib/validation/site";
 
 type Result = { ok: boolean; error?: string };
 
@@ -121,42 +114,4 @@ export async function deleteGalleryPhotoAction(id: string) {
   await removeGalleryImage(photo.storage_path);
   await logAction({ actorName: session.actorName, action: "excluir_foto_galeria", entity: "gallery_photos", entityId: id });
   refresh();
-}
-
-export async function addInstagramPostAction(url: string): Promise<Result> {
-  const session = await requireSession();
-  const parsed = parseInstagramUrl(String(url ?? ""));
-  if (!parsed) return { ok: false, error: "Cole o link de um post ou reel do Instagram (instagram.com/p/... ou /reel/...)." };
-  const current = await listInstagramPosts();
-  if (current.length >= MAX_INSTAGRAM_POSTS) {
-    return { ok: false, error: `O painel guarda até ${MAX_INSTAGRAM_POSTS} links. Remova um antes de adicionar outro.` };
-  }
-  try {
-    await addInstagramPost({ ...parsed, created_by: session.actorName });
-  } catch (e) {
-    return { ok: false, error: message(e) };
-  }
-  await logAction({ actorName: session.actorName, action: "adicionar_post_instagram", entity: "instagram_posts", entityId: null });
-  refresh();
-  return { ok: true };
-}
-
-export async function removeInstagramPostAction(id: string) {
-  const session = await requireSession();
-  await deleteInstagramPost(id);
-  await logAction({ actorName: session.actorName, action: "remover_post_instagram", entity: "instagram_posts", entityId: id });
-  refresh();
-}
-
-export async function moveInstagramPostAction(id: string, direction: "up" | "down"): Promise<Result> {
-  await requireSession();
-  const posts = await listInstagramPosts();
-  const ids = posts.map((p) => p.id);
-  const from = ids.indexOf(id);
-  const to = direction === "up" ? from - 1 : from + 1;
-  if (from < 0 || to < 0 || to >= ids.length) return { ok: true };
-  [ids[from], ids[to]] = [ids[to], ids[from]];
-  await reorderInstagramPosts(ids);
-  refresh();
-  return { ok: true };
 }

@@ -26,7 +26,7 @@
 | **Painel de gestão** | Comissão técnica | Atletas, chamada, mensalidades, relatórios, turmas, exportações e histórico |
 | **Site público** | Quem ainda não conhece o time | Landing page com as turmas da semana, galeria de fotos e contato |
 
-> O **site público** está na branch [`landingpage1.0`](../../tree/landingpage1.0). A `main` guarda a versão em produção do sistema (inscrição e painel).
+> Tudo isso está na `main`, que é a versão em produção: site em voleititansararas.com.br, ficha em `inscricao.` e painel em `painel.`.
 
 ## Site público
 
@@ -103,7 +103,7 @@ O app precisa de um arquivo `.env.local` com as variáveis de ambiente do banco,
 | Branch | Para quê |
 | --- | --- |
 | `main` | Produção: cada push publica na hora |
-| `landingpage1.0` | Site público (landing e galeria) e a aba **Site** do painel |
+| `landingpage1.0` | Branch de trabalho do site público; anda junto com a `main` |
 
 ---
 

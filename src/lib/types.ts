@@ -141,12 +141,3 @@ export type GalleryPhoto = {
   created_by: string | null;
   created_at: string;
 };
-
-export type InstagramPost = {
-  id: string;
-  shortcode: string;
-  kind: "p" | "reel";
-  position: number;
-  created_by: string | null;
-  created_at: string;
-};

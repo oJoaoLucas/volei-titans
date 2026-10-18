@@ -7,28 +7,40 @@ export type HeroSlide = { src: string; width: number; height: number };
 
 const SECONDS = 6;
 
+/** Economia de dados ligada ou internet lenta: o carrossel não começa e fica só a foto principal. */
+function slowConnection(): boolean {
+  const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  return Boolean(connection?.saveData) || ["slow-2g", "2g", "3g"].includes(connection?.effectiveType ?? "");
+}
+
 /**
  * Fotos que passam por trás do hero, por cima da foto principal (que continua sendo a primeira
  * coisa a carregar). Cada foto entra por cima da anterior, devagar; no fim da volta todas somem
  * juntas e a foto principal reaparece. Só começa depois que a página terminou de carregar e fica
  * parado para quem pediu menos movimento.
  */
-export function HeroSlides({ slides }: { slides: HeroSlide[] }) {
+export function HeroSlides({ slides: allSlides }: { slides: HeroSlide[] }) {
   const [started, setStarted] = useState(false);
+  // no celular passam 3 fotos (menos coisa para baixar); no computador, todas
+  const [limit, setLimit] = useState(allSlides.length);
+  const slides = allSlides.slice(0, limit);
   // -1 = só a foto principal; k = fotos 0..k já entraram
   const [index, setIndex] = useState(-1);
   // quantas fotos já foram montadas (a próxima é baixada antes de aparecer; nunca desmonta no meio da volta)
   const [mounted, setMounted] = useState(1);
 
   useEffect(() => {
-    if (slides.length === 0 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const start = () => setStarted(true);
+    if (allSlides.length === 0 || window.matchMedia("(prefers-reduced-motion: reduce)").matches || slowConnection()) return;
+    const start = () => {
+      if (!window.matchMedia("(min-width: 64rem)").matches) setLimit(Math.min(3, allSlides.length));
+      setStarted(true);
+    };
     // um tempo fixo depois do load basta: não precisa de requestIdleCallback (nem existe no Safari)
     const whenIdle = () => window.setTimeout(start, 1500);
     if (document.readyState === "complete") whenIdle();
     else window.addEventListener("load", whenIdle, { once: true });
     return () => window.removeEventListener("load", whenIdle);
-  }, [slides.length]);
+  }, [allSlides.length]);
 
   useEffect(() => {
     if (!started) return;
