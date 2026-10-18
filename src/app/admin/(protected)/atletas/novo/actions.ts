@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { requireSession } from "@/lib/auth/session";
 import { athleteFormSchema, parseAthleteFormData } from "@/lib/validation/athlete";
 import { createAthlete, findAthleteByCpf, updateAthletePhoto } from "@/lib/data/athletes";
-import { uploadAthletePhoto } from "@/lib/storage/photos";
+import { readAthletePhoto, uploadAthletePhoto } from "@/lib/storage/photos";
 import { logAction } from "@/lib/data/audit";
 import type { AthleteActionState } from "@/components/inscricao/AthleteForm";
 
@@ -20,6 +20,9 @@ export async function adminCreateAthleteAction(
     return { error: parsed.error.issues[0]?.message ?? "Confira os dados do formulário.", ok: false };
   }
 
+  const photo = await readAthletePhoto(formData);
+  if (photo && "error" in photo) return { error: photo.error, ok: false };
+
   const existing = await findAthleteByCpf(parsed.data.cpf);
   if (existing) {
     return {
@@ -34,8 +37,7 @@ export async function adminCreateAthleteAction(
     withConsents: false,
   });
 
-  const photo = formData.get("photo");
-  if (photo instanceof File && photo.size > 0) {
+  if (photo) {
     const path = await uploadAthletePhoto(athlete.id, photo);
     await updateAthletePhoto(athlete.id, path);
   }

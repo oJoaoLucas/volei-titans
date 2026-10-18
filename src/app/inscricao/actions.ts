@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { publicAthleteFormSchema, parseAthleteFormData } from "@/lib/validation/athlete";
 import { createAthlete, deleteAthlete, findAthleteByCpf, updateAthletePhoto } from "@/lib/data/athletes";
-import { uploadAthletePhoto } from "@/lib/storage/photos";
+import { readAthletePhoto, uploadAthletePhoto } from "@/lib/storage/photos";
 import { checkRateLimit, getClientIp, registerAttempt } from "@/lib/auth/rate-limit";
 import { logAction } from "@/lib/data/audit";
 import { notifyAdmins } from "@/lib/push";
@@ -44,6 +44,9 @@ export async function publicSignupAction(
     return { error: parsed.error.issues[0]?.message ?? "Confira os dados do formulário.", ok: false };
   }
 
+  const photo = await readAthletePhoto(formData);
+  if (photo && "error" in photo) return { error: photo.error, ok: false };
+
   const existing = await findAthleteByCpf(parsed.data.cpf);
   if (existing?.status === "pendente") {
     return { error: "Esse CPF já tem uma inscrição esperando aprovação da comissão.", ok: false };
@@ -63,8 +66,7 @@ export async function publicSignupAction(
     withConsents: true,
   });
 
-  const photo = formData.get("photo");
-  if (photo instanceof File && photo.size > 0) {
+  if (photo) {
     const path = await uploadAthletePhoto(athlete.id, photo);
     await updateAthletePhoto(athlete.id, path);
   }
