@@ -10,7 +10,7 @@ import { listGalleryForAdmin } from "@/lib/data/gallery";
 export const metadata = { title: "Site | Titans Araras" };
 
 // A aba "Posts salvos" (links do Instagram) saiu em 18/10/2026: a página inicial não mostra posts
-// desde a troca pelo "Fale com o Titans". A tabela instagram_posts continua no banco, sem uso.
+// desde a troca pelo "Fale com o Titans". A tabela instagram_posts sai na migration 0016.
 export default async function SitePage() {
   const photos = await listGalleryForAdmin();
 
