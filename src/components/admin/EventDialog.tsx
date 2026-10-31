@@ -85,20 +85,21 @@ export function EventDialog({ event }: { event?: TeamEvent }) {
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent>
+      {/* rolagem própria: com o teclado do celular aberto o fim do formulário continua alcançável */}
+      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{event ? "Editar evento" : "Novo evento"}</DialogTitle>
         </DialogHeader>
 
         <form
-          className="flex flex-col gap-4"
+          className="flex flex-col gap-3"
           noValidate
           onSubmit={(e) => {
             e.preventDefault();
             if (!isPending) submit();
           }}
         >
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-1.5">
             <Label htmlFor="event-title">Evento</Label>
             <Input
               id="event-title"
@@ -116,7 +117,7 @@ export function EventDialog({ event }: { event?: TeamEvent }) {
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_9rem] sm:gap-2">
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-1.5">
               <Label htmlFor="event-date">Data</Label>
               <Input
                 id="event-date"
@@ -132,7 +133,7 @@ export function EventDialog({ event }: { event?: TeamEvent }) {
               />
               {fieldError("date")}
             </div>
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-1.5">
               <Label htmlFor="event-time">
                 Horário <span className="font-normal text-muted-foreground">(opcional)</span>
               </Label>
@@ -146,7 +147,7 @@ export function EventDialog({ event }: { event?: TeamEvent }) {
             </div>
           </div>
 
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-1.5">
             <Label htmlFor="event-location">Local</Label>
             <Input
               id="event-location"
@@ -163,7 +164,7 @@ export function EventDialog({ event }: { event?: TeamEvent }) {
             {fieldError("location")}
           </div>
 
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-1.5">
             <Label htmlFor="event-city">Cidade</Label>
             <Input
               id="event-city"
@@ -179,15 +180,16 @@ export function EventDialog({ event }: { event?: TeamEvent }) {
             {fieldError("city")}
           </div>
 
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-1.5">
             <Label htmlFor="event-notes">
-              Informações adicionais <span className="font-normal text-muted-foreground">(opcional)</span>
+              Observações <span className="font-normal text-muted-foreground">(opcional)</span>
             </Label>
             <Textarea
               id="event-notes"
               value={notes}
               maxLength={1000}
               onChange={(e) => setNotes(e.target.value)}
+              className="min-h-16"
               placeholder="Horário de saída, ponto de encontro, uniforme, quem vai..."
             />
           </div>

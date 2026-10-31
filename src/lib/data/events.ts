@@ -4,29 +4,34 @@ import type { TeamEvent } from "@/lib/types";
 
 type EventFields = Pick<TeamEvent, "title" | "event_date" | "event_time" | "location" | "city" | "notes">;
 
-/**
- * Próximos (de hoje em diante, do mais perto ao mais longe) e os que já passaram
- * (do mais recente ao mais antigo, até `pastLimit`). Evento de hoje fica em "próximos" o dia todo.
- */
-export async function listEvents(today: string, pastLimit = 20): Promise<{ upcoming: TeamEvent[]; past: TeamEvent[] }> {
-  const [upcoming, past] = await Promise.all([
-    supabaseAdmin
-      .from("team_events")
-      .select("*")
-      .gte("event_date", today)
-      .order("event_date", { ascending: true })
-      .order("event_time", { ascending: true, nullsFirst: true }),
-    supabaseAdmin
-      .from("team_events")
-      .select("*")
-      .lt("event_date", today)
-      .order("event_date", { ascending: false })
-      .order("event_time", { ascending: false, nullsFirst: false })
-      .limit(pastLimit),
-  ]);
-  if (upcoming.error) throw new Error(upcoming.error.message);
-  if (past.error) throw new Error(past.error.message);
-  return { upcoming: upcoming.data as TeamEvent[], past: past.data as TeamEvent[] };
+/** Próximos: de hoje em diante, do mais perto ao mais longe. Evento de hoje fica aqui o dia todo. */
+export async function listUpcomingAll(today: string): Promise<TeamEvent[]> {
+  const { data, error } = await supabaseAdmin
+    .from("team_events")
+    .select("*")
+    .gte("event_date", today)
+    .order("event_date", { ascending: true })
+    .order("event_time", { ascending: true, nullsFirst: true });
+  if (error) throw new Error(error.message);
+  return data as TeamEvent[];
+}
+
+/** Eventos que já passaram (Relatórios → Eventos antigos), do mais recente ao mais antigo, por página. */
+export async function listPastEventsPage(
+  today: string,
+  page: number,
+  pageSize: number
+): Promise<{ items: TeamEvent[]; total: number }> {
+  const start = (page - 1) * pageSize;
+  const { data, error, count } = await supabaseAdmin
+    .from("team_events")
+    .select("*", { count: "exact" })
+    .lt("event_date", today)
+    .order("event_date", { ascending: false })
+    .order("event_time", { ascending: false, nullsFirst: false })
+    .range(start, start + pageSize - 1);
+  if (error) throw new Error(error.message);
+  return { items: data as TeamEvent[], total: count ?? 0 };
 }
 
 /** Próximos eventos para o quadro do Início: de hoje até `days` dias à frente, no máximo `limit`. */

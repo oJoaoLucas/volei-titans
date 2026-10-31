@@ -496,6 +496,8 @@ export function AthleteForm({
   return (
     <form
       ref={formRef}
+      // sem isso, um toque antes do React carregar manda os campos (CPF, telefone) na URL
+      method="post"
       onSubmit={handleSubmit}
       onInput={isPublic ? clearFixedErrors : undefined}
       onClick={isPublic ? clearFixedErrors : undefined}

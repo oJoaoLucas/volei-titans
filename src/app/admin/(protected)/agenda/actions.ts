@@ -32,8 +32,9 @@ export async function createEventAction(input: EventInput): Promise<Result> {
   const event = await createEvent({ ...parsed.fields, created_by: session.actorName });
   await logAction({ actorName: session.actorName, action: "criar_evento", entity: "team_events", entityId: event.id });
   revalidatePath("/admin/agenda");
-  // os próximos eventos também aparecem no quadro da equipe, no Início
+  // os próximos eventos também aparecem no quadro da equipe, no Início, e os antigos nos Relatórios
   revalidatePath("/admin");
+  revalidatePath("/admin/relatorios");
   return { ok: true };
 }
 
@@ -45,8 +46,9 @@ export async function updateEventAction(id: string, input: EventInput): Promise<
   await updateEvent(id, parsed.fields);
   await logAction({ actorName: session.actorName, action: "editar_evento", entity: "team_events", entityId: id });
   revalidatePath("/admin/agenda");
-  // os próximos eventos também aparecem no quadro da equipe, no Início
+  // os próximos eventos também aparecem no quadro da equipe, no Início, e os antigos nos Relatórios
   revalidatePath("/admin");
+  revalidatePath("/admin/relatorios");
   return { ok: true };
 }
 
@@ -55,6 +57,7 @@ export async function deleteEventAction(id: string) {
   await deleteEvent(id);
   await logAction({ actorName: session.actorName, action: "remover_evento", entity: "team_events", entityId: id });
   revalidatePath("/admin/agenda");
-  // os próximos eventos também aparecem no quadro da equipe, no Início
+  // os próximos eventos também aparecem no quadro da equipe, no Início, e os antigos nos Relatórios
   revalidatePath("/admin");
+  revalidatePath("/admin/relatorios");
 }

@@ -1,9 +1,11 @@
 import Link from "next/link";
-import { CalendarCheck, CaretLeft, CaretRight, ChartBar, ClockCounterClockwise, PencilSimpleLine, UsersThree, WhatsappLogo, Warning } from "@phosphor-icons/react/dist/ssr";
+import { CalendarCheck, CalendarDots, CaretLeft, CaretRight, ChartBar, ClockCounterClockwise, PencilSimpleLine, UsersThree, WhatsappLogo, Warning } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "cn";
 import { getMonthlyAttendanceReport } from "@/lib/data/attendance-report";
 import { listTrainingsPage, listTrainingsWithCounts } from "@/lib/data/trainings";
 import { listCategories } from "@/lib/data/categories";
+import { listPastEventsPage } from "@/lib/data/events";
+import { EventRow } from "@/components/admin/EventRow";
 import { getSettings } from "@/lib/data/settings";
 import { MonthNav } from "@/components/admin/MonthNav";
 import { PageHeader } from "@/components/admin/PageHeader";
@@ -21,6 +23,7 @@ const TABS = [
   { value: "atletas", label: "Atletas", icon: UsersThree },
   { value: "presenca", label: "Tabela P/F/J", icon: ChartBar },
   { value: "historico", label: "Chamadas antigas", icon: ClockCounterClockwise },
+  { value: "eventos", label: "Eventos antigos", icon: CalendarDots },
 ] as const;
 
 const HISTORY_PAGE_SIZE = 15;
@@ -57,14 +60,19 @@ export default async function RelatoriosPage({
   const to = `${yyyyMm}-${String(new Date(Date.UTC(y, m, 0)).getUTCDate()).padStart(2, "0")}`;
 
   const isHistory = aba === "historico";
-  const [categories, settings, report, trainings, history] = await Promise.all([
+  const isEvents = aba === "eventos";
+  // abas sem mês nem turma: não precisam do relatório de presença
+  const noMonth = isHistory || isEvents;
+  const today = todayInSaoPaulo();
+  const [categories, settings, report, trainings, history, pastEvents] = await Promise.all([
     listCategories(),
     getSettings(),
-    isHistory ? Promise.resolve({ trainings: [], rows: [] } as Awaited<ReturnType<typeof getMonthlyAttendanceReport>>) : getMonthlyAttendanceReport(yyyyMm, categoryId),
-    isHistory ? Promise.resolve([]) : listTrainingsWithCounts({ from, to, categoryId }),
+    noMonth ? Promise.resolve({ trainings: [], rows: [] } as Awaited<ReturnType<typeof getMonthlyAttendanceReport>>) : getMonthlyAttendanceReport(yyyyMm, categoryId),
+    noMonth ? Promise.resolve([]) : listTrainingsWithCounts({ from, to, categoryId }),
     isHistory
       ? listTrainingsPage({ from: histFrom, to: histTo, categoryId, page: histPage, pageSize: HISTORY_PAGE_SIZE })
       : Promise.resolve({ items: [], total: 0 }),
+    isEvents ? listPastEventsPage(today, histPage, HISTORY_PAGE_SIZE) : Promise.resolve({ items: [], total: 0 }),
   ]);
 
   const keep = { categoria: categoryId ?? undefined };
@@ -99,13 +107,15 @@ export default async function RelatoriosPage({
       <PageHeader
         title="Relatórios"
         description={
-          isHistory
+          isEvents
+            ? "Amistosos, jogos e eventos que já passaram. Saem da Agenda sozinhos no dia seguinte."
+            : isHistory
             ? "Consulte, confira e edite chamadas de qualquer época."
             : `${MONTH_NAMES[m - 1]} de ${y} · ${categoryName ?? "todas as turmas"}`
         }
       />
 
-      {isHistory ? (
+      {isEvents ? null : isHistory ? (
         <form method="get" className="flex flex-wrap items-end gap-3 rounded-2xl border border-border bg-card p-4">
           <input type="hidden" name="aba" value="historico" />
           {categoryId && <input type="hidden" name="categoria" value={categoryId} />}
@@ -164,7 +174,7 @@ export default async function RelatoriosPage({
         })}
       </div>
 
-      {!isHistory && (
+      {!noMonth && (
       <div className="grid grid-cols-3 gap-2 text-center">
         <div className="rounded-2xl bg-secondary py-4">
           <p className="font-heading text-5xl leading-none">{doneTrainings.length}</p>
@@ -430,6 +440,61 @@ export default async function RelatoriosPage({
                     <Button asChild variant="outline" size="sm">
                       <Link href={historyParams({ pagina: String(histPage + 1) })}>
                         Mais antigas <CaretRight className="size-4" weight="bold" />
+                      </Link>
+                    </Button>
+                  ) : (
+                    <span />
+                  )}
+                </nav>
+              )}
+            </>
+          )}
+        </section>
+      )}
+      {isEvents && (
+        <section>
+          {pastEvents.items.length === 0 ? (
+            <EmptyState
+              icon={CalendarDots}
+              title={histPage > 1 ? "Essa página não existe" : "Nenhum evento antigo"}
+              description={histPage > 1 ? "Volte para o começo da lista." : "Quando a data de um evento da Agenda passar, ele aparece aqui."}
+              action={
+                histPage > 1 ? (
+                  <Button asChild variant="outline" size="sm">
+                    <Link href="/admin/relatorios?aba=eventos">Ver todos</Link>
+                  </Button>
+                ) : undefined
+              }
+            />
+          ) : (
+            <>
+              <p className="mb-2 text-sm font-semibold text-muted-foreground" aria-live="polite">
+                {(histPage - 1) * HISTORY_PAGE_SIZE + 1} a {(histPage - 1) * HISTORY_PAGE_SIZE + pastEvents.items.length} de {pastEvents.total}{" "}
+                {pastEvents.total === 1 ? "evento" : "eventos"}
+              </p>
+              <ul className="divide-y divide-border rounded-2xl border border-border bg-card p-4">
+                {pastEvents.items.map((event) => (
+                  <EventRow key={event.id} event={event} today={today} past />
+                ))}
+              </ul>
+              {pastEvents.total > HISTORY_PAGE_SIZE && (
+                <nav aria-label="Páginas" className="mt-4 flex items-center justify-between gap-3">
+                  {histPage > 1 ? (
+                    <Button asChild variant="outline" size="sm">
+                      <Link href={histPage - 1 > 1 ? `/admin/relatorios?aba=eventos&pagina=${histPage - 1}` : "/admin/relatorios?aba=eventos"}>
+                        <CaretLeft className="size-4" weight="bold" /> Mais recentes
+                      </Link>
+                    </Button>
+                  ) : (
+                    <span />
+                  )}
+                  <span className="text-sm font-semibold text-muted-foreground">
+                    Página {histPage} de {Math.ceil(pastEvents.total / HISTORY_PAGE_SIZE)}
+                  </span>
+                  {histPage * HISTORY_PAGE_SIZE < pastEvents.total ? (
+                    <Button asChild variant="outline" size="sm">
+                      <Link href={`/admin/relatorios?aba=eventos&pagina=${histPage + 1}`}>
+                        Mais antigos <CaretRight className="size-4" weight="bold" />
                       </Link>
                     </Button>
                   ) : (

@@ -33,13 +33,8 @@ function whenLine(event: TeamEvent) {
 
 /** Mensagem de um evento (o *texto* sai em negrito no WhatsApp). */
 export function whatsappEvento(event: TeamEvent) {
-  const lines = [
-    `*${event.title}*`,
-    `📅 ${whenLine(event)}`,
-    `📍 ${event.location}, ${event.city}`,
-    `Como chegar: ${mapsUrl(event)}`,
-  ];
-  if (event.notes) lines.push("", event.notes);
+  const lines = [`*${event.title}*`, `📅 ${whenLine(event)}`, `📍 ${event.location}, ${event.city}`];
+  if (event.notes) lines.push("", "*Observações:*", event.notes);
   return shareLink(lines.join("\n"));
 }
 
@@ -47,7 +42,7 @@ export function whatsappEvento(event: TeamEvent) {
 export function whatsappAgenda(events: TeamEvent[]) {
   const blocks = events.map((event) => {
     const lines = [`*${whenLine(event)}*`, event.title, `📍 ${event.location}, ${event.city}`];
-    if (event.notes) lines.push(event.notes);
+    if (event.notes) lines.push(`Observações: ${event.notes}`);
     return lines.join("\n");
   });
   return shareLink(["*Agenda do Titans Araras* 🏐", ...blocks].join("\n\n"));
