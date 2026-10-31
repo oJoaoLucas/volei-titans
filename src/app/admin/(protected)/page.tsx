@@ -140,7 +140,7 @@ export default async function AdminHomePage() {
         ))}
       </ul>
 
-      <TeamBoard notices={data.notices} today={data.today} />
+      <TeamBoard notices={data.notices} events={data.events} today={data.today} />
 
       {/* Precisa de atenção */}
       {hasAttention && (

@@ -4,6 +4,7 @@ import { listOpenTrainings, listTrainingsWithCounts } from "@/lib/data/trainings
 import { listCategories } from "@/lib/data/categories";
 import { countNewTrialRequests, countScheduledTrials } from "@/lib/data/trials";
 import { listActiveNotices } from "@/lib/data/notices";
+import { listUpcomingEvents } from "@/lib/data/events";
 import { getFeesSummaryForMonth } from "@/lib/data/fees";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import type { Athlete, AttendanceStatus, Category } from "@/lib/types";
@@ -101,12 +102,13 @@ export async function getDashboardData() {
   const day = Number(today.slice(8, 10));
   const weekday = new Date(`${today}T12:00:00Z`).getUTCDay();
 
-  const [categories, pendingCount, newTrialCount, scheduledTrialCount, notices, feesSummary, birthdays, activeAthletes, todayTrainings, openTrainings] = await Promise.all([
+  const [categories, pendingCount, newTrialCount, scheduledTrialCount, notices, events, feesSummary, birthdays, activeAthletes, todayTrainings, openTrainings] = await Promise.all([
     listCategories({ onlyActive: true }),
     countPendingAthletes(),
     countNewTrialRequests(),
     countScheduledTrials(),
     listActiveNotices(),
+    listUpcomingEvents(today),
     getFeesSummaryForMonth(yyyyMm),
     listBirthdaysInMonth(month),
     listActiveAthletesByCategory(null),
@@ -143,6 +145,7 @@ export async function getDashboardData() {
     newTrialCount,
     scheduledTrialCount,
     notices,
+    events,
     feesSummary,
     perCategory,
     avgAttendancePct,

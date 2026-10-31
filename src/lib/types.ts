@@ -126,6 +126,20 @@ export type TeamNotice = {
   created_at: string;
 };
 
+/** Evento da agenda do time (amistoso, jogo, festa). Só a comissão vê. */
+export type TeamEvent = {
+  id: string;
+  title: string;
+  event_date: string;
+  event_time: string | null;
+  location: string;
+  city: string;
+  notes: string | null;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
 /** Etiquetas do filtro da galeria do site (mesma lista do check da migration 0012). */
 export const GALLERY_TAGS = ["feminino", "masculino", "jogos", "treinos"] as const;
 export type GalleryTag = (typeof GALLERY_TAGS)[number];

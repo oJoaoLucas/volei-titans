@@ -1,5 +1,6 @@
 import {
   CalendarCheck,
+  CalendarDots,
   ChartBar,
   ChartPolar,
   ClockCounterClockwise,
@@ -30,6 +31,7 @@ export const NAV_GROUPS: { label: string | null; items: NavItem[] }[] = [
     items: [
       { href: "/admin", label: "Início", icon: House, exact: true },
       { href: "/admin/chamada", label: "Chamada", icon: CalendarCheck, badge: "open" },
+      { href: "/admin/agenda", label: "Agenda", icon: CalendarDots },
       { href: "/admin/atletas", label: "Atletas", icon: Users },
       { href: "/admin/inscricoes", label: "Inscrições", icon: Tray, badge: "pending" },
       { href: "/admin/experimentais", label: "Aula experimental", icon: HandWaving, badge: "trials" },
