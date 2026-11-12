@@ -1,8 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { roleForPassword } from "@/lib/auth/password";
-import { ROLE_ACTOR } from "@/lib/auth/roles";
+import { checkRolePassword } from "@/lib/auth/password";
+import { isRole, ROLE_ACTOR } from "@/lib/auth/roles";
 import { createSession } from "@/lib/auth/session";
 import { checkRateLimit, getClientIp, registerAttempt } from "@/lib/auth/rate-limit";
 import { logAction } from "@/lib/data/audit";
@@ -20,6 +20,10 @@ export async function loginAction(_prev: LoginState, formData: FormData): Promis
   if (!parsed.success) {
     return { error: "Digite a senha." };
   }
+  const role = formData.get("role");
+  if (!isRole(role)) {
+    return { error: "Escolha o usuário." };
+  }
 
   const ip = await getClientIp();
   const rateLimit = await checkRateLimit("login_attempts", ip, {
@@ -32,8 +36,7 @@ export async function loginAction(_prev: LoginState, formData: FormData): Promis
     };
   }
 
-  const role = await roleForPassword(parsed.data.password);
-  if (!role) {
+  if (!(await checkRolePassword(role, parsed.data.password))) {
     await registerAttempt("login_attempts", ip);
     return { error: "Senha incorreta." };
   }

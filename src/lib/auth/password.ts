@@ -2,28 +2,23 @@ import "server-only";
 import bcrypt from "bcryptjs";
 import type { Role } from "@/lib/auth/roles";
 
-/** Compara a senha digitada com o hash guardado em ADMIN_PASSWORD_HASH. */
-export async function verifyAdminPassword(password: string): Promise<boolean> {
-  const hash = process.env.ADMIN_PASSWORD_HASH;
-  if (!hash) {
-    throw new Error("Falta a variável ADMIN_PASSWORD_HASH no .env.local");
-  }
-  return bcrypt.compare(password, hash);
-}
+/** Hash bcrypt de cada login (a senha em si não fica guardada em lugar nenhum). Sem hash, o login não existe. */
+const HASH_VAR: Record<Role, string> = {
+  admin: "ADMIN_PASSWORD_HASH",
+  comissao: "COMISSAO_PASSWORD_HASH",
+  financeiro: "FINANCEIRO_PASSWORD_HASH",
+};
+
+// hash válido de uma senha qualquer: quando o login não existe, a conta leva o mesmo tempo
+const DUMMY_HASH = "$2b$12$PuSHLvbkubwOuIc8jEGq0uE6QLhYdOX/gn8mh9fvjVfOHlZj6ReDO";
 
 /**
- * Descobre o papel pela senha: cada login tem a sua (hash bcrypt nas variáveis abaixo; a senha
- * em si não fica guardada em lugar nenhum). Confere as três sempre, para o tempo de resposta não
- * entregar qual delas existe. Sem hash configurado, aquele login simplesmente não existe.
+ * Confere a senha do usuário escolhido na tela de login (igual ao sistema do Jura: cada pessoa
+ * escolhe quem é e só entra com a senha daquele usuário). Assim uma senha nunca abre outro papel.
  */
-export async function roleForPassword(password: string): Promise<Role | null> {
-  const hashes: [Role, string | undefined][] = [
-    ["admin", process.env.ADMIN_PASSWORD_HASH],
-    ["comissao", process.env.COMISSAO_PASSWORD_HASH],
-    ["financeiro", process.env.FINANCEIRO_PASSWORD_HASH],
-  ];
-  if (!hashes[0][1]) throw new Error("Falta a variável ADMIN_PASSWORD_HASH no .env.local");
-  const results = await Promise.all(hashes.map(([, h]) => (h ? bcrypt.compare(password, h) : Promise.resolve(false))));
-  const i = results.findIndex(Boolean);
-  return i === -1 ? null : hashes[i][0];
+export async function checkRolePassword(role: Role, password: string): Promise<boolean> {
+  if (!process.env.ADMIN_PASSWORD_HASH) throw new Error("Falta a variável ADMIN_PASSWORD_HASH no .env.local");
+  const hash = process.env[HASH_VAR[role]];
+  const ok = await bcrypt.compare(password, hash || DUMMY_HASH);
+  return !!hash && ok;
 }

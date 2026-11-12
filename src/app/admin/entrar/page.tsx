@@ -16,7 +16,7 @@ export default function LoginPage() {
       <section className="flex flex-col justify-center rounded-t-[2.5rem] bg-background px-6 py-10 text-foreground md:w-[28rem] md:rounded-none md:px-12">
         <div className="mx-auto w-full max-w-sm">
           <h2 className="text-3xl">Entrar</h2>
-          <p className="mt-2 mb-7 text-muted-foreground">Digite a sua senha (comissão, financeiro ou admin).</p>
+          <p className="mt-2 mb-7 text-muted-foreground">Escolha o seu usuário e digite a senha.</p>
           <LoginForm />
         </div>
       </section>
