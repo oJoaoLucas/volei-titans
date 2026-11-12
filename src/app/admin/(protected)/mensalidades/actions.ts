@@ -50,8 +50,7 @@ export async function markFeePaidAction(id: string, paymentMethod: string, formD
   let uploaded: string | null = null;
   try {
     if (file) uploaded = await uploadFinanceFile("mensalidades", file);
-    await markFeePaid(id, { paymentMethod: parsed.data, paidAt: todayInSaoPaulo() });
-    if (uploaded) await setFeeReceipt(id, uploaded);
+    await markFeePaid(id, { paymentMethod: parsed.data, paidAt: todayInSaoPaulo(), receiptPath: uploaded });
   } catch {
     await removeFinanceFiles([uploaded]);
     return { ok: false, error: "Não deu pra salvar agora. Tente de novo." };

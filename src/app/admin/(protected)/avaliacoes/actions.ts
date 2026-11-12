@@ -85,6 +85,8 @@ export async function saveAssessmentAction(id: string, payload: AssessmentPayloa
   if (typeof clean === "string") return { ok: false, error: clean };
   const current = await getAssessment(id);
   if (!current) return { ok: false, error: "Avaliação não encontrada." };
+  // fechada (e talvez já liberada pro atleta): só muda depois de "Reabrir" no resultado
+  if (current.status === "fechada") return { ok: false, error: "Esta avaliação está fechada. Reabra no resultado para mudar." };
   await saveAssessmentPayload(id, clean);
   revalidatePath(`/admin/avaliacoes/${id}/resultado`);
   return { ok: true, savedAt: new Date().toISOString() };

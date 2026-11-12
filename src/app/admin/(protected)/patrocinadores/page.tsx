@@ -1,3 +1,4 @@
+import { todayInSaoPaulo } from "@/lib/utils/format";
 import Link from "next/link";
 import { Handshake } from "@phosphor-icons/react/dist/ssr";
 import { listSponsors } from "@/lib/data/finance";
@@ -11,7 +12,7 @@ import { formatCurrency, formatDate } from "@/lib/utils/format";
 export default async function PatrocinadoresPage() {
   const sponsors = await listSponsors();
   const logos = await financeFileUrls(sponsors.map((s) => s.logo_path));
-  const year = new Date().getFullYear();
+  const year = Number(todayInSaoPaulo().slice(0, 4));
   const totalYear = sponsors.reduce((a, s) => a + s.total_year, 0);
 
   return (

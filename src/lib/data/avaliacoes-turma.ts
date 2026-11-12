@@ -1,6 +1,6 @@
 import "server-only";
 import { listActiveAthletesByCategory } from "@/lib/data/athletes";
-import { listAthleteAssessments, type FullAssessment } from "@/lib/data/avaliacoes";
+import { listAssessmentsForAthletes, type FullAssessment } from "@/lib/data/avaliacoes";
 import { compare, DERIVED, indicatorMeta, SKILLS, TESTS, type Change } from "@/lib/avaliacao/protocolo";
 
 /** Indicadores principais: o que entra nas médias da turma, no ranking e nas colunas de mudança. */
@@ -55,9 +55,10 @@ export function describeChange(key: string, c: Change): string {
 
 export async function loadTurmaOverview(categoryId: string, today: string): Promise<TurmaOverview> {
   const base = await listActiveAthletesByCategory(categoryId);
+  const byAthlete = await listAssessmentsForAthletes(base.map((a) => a.id), { onlyClosed: true });
   const athletes: TurmaAthlete[] = await Promise.all(
     base.map(async (a) => {
-      const closed = await listAthleteAssessments(a.id, { onlyClosed: true });
+      const closed = byAthlete.get(a.id) ?? [];
       const latest = closed[0] ?? null;
       const previous = closed[1] ?? null;
       const changes: Record<string, Change> = {};

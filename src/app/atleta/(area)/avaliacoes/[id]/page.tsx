@@ -29,8 +29,9 @@ export default async function MinhaAvaliacaoPage({ params }: { params: Promise<{
   const released = await listAthleteAssessments(athlete.id, { onlyClosed: true, onlyReleased: true });
   const a = released.find((x) => x.id === id);
   if (!a) notFound();
-  const [all, anamneses, team] = await Promise.all([
-    listAthleteAssessments(athlete.id, { onlyClosed: true }),
+  // anterior, primeira e metas só das liberadas: o que o professor não liberou não aparece nem na comparação
+  const all = released;
+  const [anamneses, team] = await Promise.all([
     listSubmitted(athlete.id),
     teamIndicatorValues(),
   ]);

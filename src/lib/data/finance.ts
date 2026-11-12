@@ -1,5 +1,6 @@
 import "server-only";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { todayInSaoPaulo } from "@/lib/utils/format";
 import { removeFinanceFiles } from "@/lib/storage/finance";
 
 /* ---------- tipos ---------- */
@@ -78,7 +79,7 @@ export async function expenseSuggestions(): Promise<{ places: string[]; descript
 /* ---------- patrocinadores ---------- */
 
 export async function listSponsors(): Promise<(Sponsor & { total_year: number; last_paid_on: string | null })[]> {
-  const year = new Date().toISOString().slice(0, 4);
+  const year = todayInSaoPaulo().slice(0, 4);
   const [{ data: sponsors, error }, { data: pays, error: pErr }] = await Promise.all([
     supabaseAdmin.from("sponsors").select("*").order("active", { ascending: false }).order("name"),
     supabaseAdmin.from("sponsor_payments").select("sponsor_id, amount, paid_on"),
@@ -173,20 +174,33 @@ export type CashEntry = { date: string; kind: "mensalidade" | "patrocinio" | "ga
  * Mensalidade entra pela data do pagamento; patrocínio pela data do pagamento; gasto pela data do gasto.
  * Saldo anterior = tudo que entrou menos tudo que saiu antes do mês (desde o começo do sistema).
  */
+/** Soma uma coluna de valores paginando (a API devolve no máximo 1000 linhas por vez). */
+async function sumPaged(build: (from: number, to: number) => PromiseLike<{ data: { amount: unknown }[] | null; error: { message: string } | null }>): Promise<number> {
+  let total = 0;
+  for (let start = 0; ; start += 1000) {
+    const { data, error } = await build(start, start + 999);
+    if (error) throw new Error(error.message);
+    total += (data ?? []).reduce((a, r) => a + Number(r.amount), 0);
+    if (!data || data.length < 1000) return total;
+  }
+}
+
+// mesmo dia: entradas antes das saídas, sempre na mesma ordem (o Nº da planilha e do .zip precisa bater)
+const KIND_ORDER = { mensalidade: 0, patrocinio: 1, gasto: 2 } as const;
+
 export async function cashBook(yyyyMm: string) {
   const { from, to } = monthRange(yyyyMm);
   const [fees, pays, exps, prevFees, prevPays, prevExps, monthFees] = await Promise.all([
     supabaseAdmin.from("monthly_fees").select("amount, paid_at, payment_method, receipt_path, reference_month, athletes(full_name)").eq("status", "pago").gte("paid_at", from).lt("paid_at", to),
     supabaseAdmin.from("sponsor_payments").select("amount, paid_on, payment_method, receipt_path, notes, sponsors(name)").gte("paid_on", from).lt("paid_on", to),
     supabaseAdmin.from("expenses").select("*").gte("spent_on", from).lt("spent_on", to),
-    supabaseAdmin.from("monthly_fees").select("amount").eq("status", "pago").lt("paid_at", from),
-    supabaseAdmin.from("sponsor_payments").select("amount").lt("paid_on", from),
-    supabaseAdmin.from("expenses").select("amount").lt("spent_on", from),
+    sumPaged((a, b) => supabaseAdmin.from("monthly_fees").select("amount").eq("status", "pago").lt("paid_at", from).order("id").range(a, b)),
+    sumPaged((a, b) => supabaseAdmin.from("sponsor_payments").select("amount").lt("paid_on", from).order("id").range(a, b)),
+    sumPaged((a, b) => supabaseAdmin.from("expenses").select("amount").lt("spent_on", from).order("id").range(a, b)),
     // situação das mensalidades com referência neste mês (quem pagou e quem não pagou)
     supabaseAdmin.from("monthly_fees").select("amount, status, due_date, paid_at, payment_method, receipt_path, athletes(full_name)").eq("reference_month", from),
   ]);
-  for (const r of [fees, pays, exps, prevFees, prevPays, prevExps, monthFees]) if (r.error) throw new Error(r.error.message);
-  const sum = (rows: { amount: unknown }[] | null) => (rows ?? []).reduce((a, r) => a + Number(r.amount), 0);
+  for (const r of [fees, pays, exps, monthFees]) if (r.error) throw new Error(r.error.message);
 
   type FeeRow = { amount: unknown; paid_at: string; payment_method: string | null; receipt_path: string | null; reference_month: string; athletes: { full_name: string } | null };
   type PayRow = { amount: unknown; paid_on: string; payment_method: string | null; receipt_path: string | null; notes: string | null; sponsors: { name: string } | null };
@@ -203,9 +217,9 @@ export async function cashBook(yyyyMm: string) {
       date: e.spent_on, kind: "gasto" as const, who: e.place || "-", detail: `${e.description} (${categoryLabel(e.category)})`,
       method: e.payment_method, amount: -Number(e.amount), receipt_path: e.receipt_path,
     })),
-  ].sort((a, b) => a.date.localeCompare(b.date));
+  ].sort((a, b) => a.date.localeCompare(b.date) || KIND_ORDER[a.kind] - KIND_ORDER[b.kind] || a.who.localeCompare(b.who) || a.amount - b.amount || a.detail.localeCompare(b.detail));
 
-  const opening = sum(prevFees.data) + sum(prevPays.data) - sum(prevExps.data);
+  const opening = prevFees + prevPays - prevExps;
   const inFees = entries.filter((e) => e.kind === "mensalidade").reduce((a, e) => a + e.amount, 0);
   const inSponsors = entries.filter((e) => e.kind === "patrocinio").reduce((a, e) => a + e.amount, 0);
   const out = -entries.filter((e) => e.kind === "gasto").reduce((a, e) => a + e.amount, 0);

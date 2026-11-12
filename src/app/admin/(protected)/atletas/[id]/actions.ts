@@ -1,5 +1,6 @@
 "use server";
 
+import { supabaseAdmin } from "@/lib/supabase/admin";
 import { revalidatePath } from "next/cache";
 import { requireSession } from "@/lib/auth/session";
 import { approveAthlete, deleteAthlete, setAthleteStatus, updateAssociationFields } from "@/lib/data/athletes";
@@ -40,6 +41,9 @@ export async function setAthleteStatusAction(id: string, status: "ativo" | "inat
 /** Exclusão definitiva: apaga o atleta e tudo que é dele. O histórico guarda só que houve exclusão, sem dados pessoais. */
 export async function deleteAthleteAction(id: string) {
   const session = await requireSession();
+  // mensalidade paga é dinheiro que entrou: apagar o atleta mudaria a prestação de contas dos meses passados
+  const { count } = await supabaseAdmin.from("monthly_fees").select("id", { count: "exact", head: true }).eq("athlete_id", id).eq("status", "pago");
+  if (count) throw new Error("Este atleta tem mensalidade paga. Inative em vez de excluir, para não mudar a prestação de contas.");
   await deleteAthlete(id);
   await logAction({ actorName: session.actorName, action: "excluir_atleta", entity: "athletes", entityId: id });
   for (const path of ["/admin", "/admin/atletas", "/admin/inscricoes", "/admin/mensalidades", "/admin/chamada", "/admin/relatorios", "/admin/categorias"]) {

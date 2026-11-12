@@ -2,6 +2,7 @@ import "server-only";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { todayInSaoPaulo } from "@/lib/utils/format";
 import type { MonthlyFee, PaymentMethod } from "@/lib/types";
+import { removeFinanceFiles } from "@/lib/storage/finance";
 
 function firstDayOfMonth(yyyyMm: string): string {
   return `${yyyyMm}-01`;
@@ -77,11 +78,11 @@ export async function createManualFee(input: {
 
 export async function markFeePaid(
   id: string,
-  input: { paymentMethod: PaymentMethod; paidAt: string }
+  input: { paymentMethod: PaymentMethod; paidAt: string; receiptPath?: string | null }
 ) {
   const { error } = await supabaseAdmin
     .from("monthly_fees")
-    .update({ status: "pago", payment_method: input.paymentMethod, paid_at: input.paidAt })
+    .update({ status: "pago", payment_method: input.paymentMethod, paid_at: input.paidAt, ...(input.receiptPath ? { receipt_path: input.receiptPath } : {}) })
     .eq("id", id);
   if (error) throw new Error(error.message);
 }
@@ -120,8 +121,10 @@ export async function getFeesSummaryForMonth(yyyyMm: string) {
 }
 
 export async function deleteFee(id: string) {
-  const { error } = await supabaseAdmin.from("monthly_fees").delete().eq("id", id);
+  const { data, error } = await supabaseAdmin.from("monthly_fees").delete().eq("id", id).select("receipt_path");
   if (error) throw new Error(error.message);
+  // o comprovante do Pix não sai sozinho do armazenamento
+  await removeFinanceFiles((data ?? []).map((f) => f.receipt_path as string | null));
 }
 
 /** Apaga as mensalidades ainda pendentes do mês (as já pagas ficam). Retorna quantas foram apagadas. */
@@ -131,8 +134,9 @@ export async function deletePendingFeesForMonth(yyyyMm: string): Promise<number>
     .delete()
     .eq("reference_month", firstDayOfMonth(yyyyMm))
     .eq("status", "pendente")
-    .select("id");
+    .select("id, receipt_path");
   if (error) throw new Error(error.message);
+  await removeFinanceFiles((data ?? []).map((f) => f.receipt_path as string | null));
   return data?.length ?? 0;
 }
 

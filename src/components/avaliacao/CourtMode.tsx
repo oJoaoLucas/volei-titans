@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowCounterClockwise, CaretLeft, CaretRight, CloudArrowUp, CloudCheck, CloudSlash, Pause, Play, Timer } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "cn";
 import { saveAssessmentAction } from "@/app/admin/(protected)/avaliacoes/actions";
+import { useCanEdit } from "@/components/admin/EditLock";
 import { Input } from "@/components/ui/input";
 import {
   SCORE_LABEL, SERVE_TYPES, SKILLS, SKILL_EXECUTIONS, TACTICS, TACTIC_SCALE, TECHNIQUE, TESTS, best, fmt, skillAverage,
@@ -204,8 +205,16 @@ export function CourtMode({ id, initial, updatedAt, blocked, lastIndicators, pho
   const restored = !!local;
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const latest = useRef(p);
+  // outro aparelho assumiu este atleta: para de gravar (senão sobrescreveria o que ele lançou)
+  const canEdit = useCanEdit();
+  const canEditRef = useRef(canEdit);
+  useEffect(() => {
+    canEditRef.current = canEdit;
+    if (!canEdit && timer.current) clearTimeout(timer.current);
+  }, [canEdit]);
 
   const push = useCallback(async () => {
+    if (!canEditRef.current) return;
     setSync("salvando");
     try {
       const r = await saveAssessmentAction(id, latest.current);

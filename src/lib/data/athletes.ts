@@ -1,5 +1,6 @@
 import "server-only";
 import { deleteAthletePhoto } from "@/lib/storage/photos";
+import { removeFinanceFiles } from "@/lib/storage/finance";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import type { Athlete, AthleteSource, AthleteStatus, Category } from "@/lib/types";
 import type { AthleteFormValues } from "@/lib/validation/athlete";
@@ -245,19 +246,26 @@ export async function deleteAthlete(id: string) {
   if (error) throw new Error(error.message);
 
   // arquivos que o banco não apaga sozinho: atestados e fotos de avaliação (pastas com o id do atleta)
-  const [certs, photos] = await Promise.all([
+  const [certs, photos, screenings, fees] = await Promise.all([
     supabaseAdmin.from("medical_certificates").select("storage_path").eq("athlete_id", id),
     supabaseAdmin.from("assessment_photos").select("storage_path, assessments!inner(athlete_id)").eq("assessments.athlete_id", id),
+    // assinatura da ficha de saúde (dado pessoal: tem que sair junto)
+    supabaseAdmin.from("health_screenings").select("signature_path").eq("athlete_id", id).not("signature_path", "is", null),
+    supabaseAdmin.from("monthly_fees").select("receipt_path").eq("athlete_id", id).not("receipt_path", "is", null),
   ]);
 
   const { error: deleteError } = await supabaseAdmin.from("athletes").delete().eq("id", id);
   if (deleteError) throw new Error(deleteError.message);
 
   if (data?.photo_path) await deleteAthletePhoto(data.photo_path);
-  const certPaths = (certs.data ?? []).map((c) => c.storage_path as string);
+  const certPaths = [
+    ...(certs.data ?? []).map((c) => c.storage_path as string),
+    ...(screenings.data ?? []).map((h) => h.signature_path as string),
+  ];
   if (certPaths.length) await supabaseAdmin.storage.from("athlete-documents").remove(certPaths);
   const photoPaths = (photos.data ?? []).map((p) => p.storage_path as string);
   if (photoPaths.length) await supabaseAdmin.storage.from("assessment-photos").remove(photoPaths);
+  await removeFinanceFiles((fees.data ?? []).map((f) => f.receipt_path as string | null));
 }
 
 /**

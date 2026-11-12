@@ -54,6 +54,9 @@ export const HANDS = ["destra", "canhota", "ambidestra"];
 export const FEET = ["direito", "esquerdo", "nao_sei"];
 
 export async function createAssessment(athleteId: string, assessedOn: string, evaluator: string): Promise<string> {
+  // já tem uma em andamento (toque duplo, ou outro aparelho começou): continua nela em vez de criar outra
+  const { data: draft } = await supabaseAdmin.from("assessments").select("id").eq("athlete_id", athleteId).eq("status", "rascunho").limit(1);
+  if (draft?.[0]) return draft[0].id as string;
   const { data: last } = await supabaseAdmin.from("assessments").select("number").eq("athlete_id", athleteId).order("number", { ascending: false }).limit(1);
   const number = ((last?.[0]?.number as number | undefined) ?? 0) + 1;
   // mão dominante e pé de impulsão já vêm da última anamnese (o professor confere na quadra)
@@ -67,7 +70,14 @@ export async function createAssessment(athleteId: string, assessedOn: string, ev
       dominant_hand: pick(ans.mao, HANDS), takeoff_foot: pick(ans.pe, FEET) })
     .select("id")
     .single();
-  if (error) throw new Error(error.message);
+  if (error) {
+    // dois toques ao mesmo tempo: o banco barra o segundo rascunho (índice único); usa o que entrou
+    if (error.code === "23505") {
+      const { data: again } = await supabaseAdmin.from("assessments").select("id").eq("athlete_id", athleteId).eq("status", "rascunho").limit(1);
+      if (again?.[0]) return again[0].id as string;
+    }
+    throw new Error(error.message);
+  }
   return data.id as string;
 }
 
@@ -132,6 +142,27 @@ export async function listAthleteAssessments(athleteId: string, opts: { onlyClos
   return list.map((a) => assemble(a, parts));
 }
 
+/** Avaliações de vários atletas de uma vez (2 idas ao banco por bloco, em vez de 6 por atleta). Mais nova primeiro. */
+export async function listAssessmentsForAthletes(athleteIds: string[], opts: { onlyClosed?: boolean } = {}): Promise<Map<string, FullAssessment[]>> {
+  const out = new Map<string, FullAssessment[]>();
+  // blocos de 100 para a lista de ids caber no endereço da consulta
+  for (let i = 0; i < athleteIds.length; i += 100) {
+    let q = supabaseAdmin.from("assessments").select("*").in("athlete_id", athleteIds.slice(i, i + 100)).order("number", { ascending: false });
+    if (opts.onlyClosed) q = q.eq("status", "fechada");
+    const { data, error } = await q;
+    if (error) throw new Error(error.message);
+    const list = (data ?? []) as Assessment[];
+    if (!list.length) continue;
+    const parts = await loadParts(list.map((a) => a.id));
+    for (const a of list) {
+      const arr = out.get(a.athlete_id) ?? [];
+      arr.push(assemble(a, parts));
+      out.set(a.athlete_id, arr);
+    }
+  }
+  return out;
+}
+
 /** Lista do painel: avaliações recentes com o nome do atleta. */
 export async function listRecentAssessments(limit = 40) {
   const { data, error } = await supabaseAdmin
@@ -191,9 +222,14 @@ export async function saveAssessmentPayload(id: string, p: AssessmentPayload) {
 export async function saveOpinion(id: string, o: Opinion, goals: Goal[], nextDate: string | null) {
   const { error } = await supabaseAdmin.from("assessment_opinions").upsert({ assessment_id: id, ...o, updated_at: new Date().toISOString() });
   if (error) throw new Error(error.message);
+  // o "atingiu ou não" é conferido quando a próxima avaliação fecha: mantém para a mesma meta
+  const { data: before } = await supabaseAdmin.from("assessment_goals").select("indicator, description, achieved, checked_at").eq("assessment_id", id);
+  const keep = new Map((before ?? []).map((b) => [`${b.indicator}|${b.description}`, b]));
   const { error: dErr } = await supabaseAdmin.from("assessment_goals").delete().eq("assessment_id", id);
   if (dErr) throw new Error(dErr.message);
-  const rows = goals.filter((g) => g.description.trim()).map((g) => ({ assessment_id: id, indicator: g.indicator || "livre", description: g.description, target: g.target, achieved: g.achieved }));
+  const rows = goals.filter((g) => g.description.trim()).map((g) => ({ assessment_id: id, indicator: g.indicator || "livre", description: g.description, target: g.target,
+    achieved: g.achieved ?? keep.get(`${g.indicator || "livre"}|${g.description}`)?.achieved ?? null,
+    checked_at: keep.get(`${g.indicator || "livre"}|${g.description}`)?.checked_at ?? null }));
   if (rows.length) {
     const { error: iErr } = await supabaseAdmin.from("assessment_goals").insert(rows);
     if (iErr) throw new Error(iErr.message);

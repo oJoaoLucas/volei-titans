@@ -76,6 +76,8 @@ export async function getAthleteSession(): Promise<AthleteSession | null> {
   if (!login || !athlete) return null;
   if (login.session_version !== token.v) return null;
   if (athlete.status !== "ativo") return null;
+  // ainda com a provisória: a sessão vale só enquanto ela vale (72 h), mesmo com o cookie de 180 dias
+  if (login.must_change && login.temp_expires_at && Date.parse(login.temp_expires_at) < Date.now()) return null;
   return { athlete, mustChange: login.must_change };
 }
 
