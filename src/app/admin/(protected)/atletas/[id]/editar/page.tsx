@@ -7,6 +7,8 @@ import { getAthletePhotoUrl } from "@/lib/storage/photos";
 import { listCategories } from "@/lib/data/categories";
 import { getSettings } from "@/lib/data/settings";
 import { getSession } from "@/lib/auth/session";
+import { ROLE_LABEL } from "@/lib/auth/roles";
+import { EditLockGate } from "@/components/admin/EditLock";
 import { seesMoney } from "@/lib/auth/roles";
 import { updateAthleteAction } from "./actions";
 
@@ -31,6 +33,7 @@ export default async function EditarAtletaPage({ params }: { params: Promise<{ i
         <CaretLeft className="size-4" weight="bold" /> Voltar pro perfil
       </Link>
       <h1 className="text-3xl">Editar atleta</h1>
+      <EditLockGate lockKey={`atleta:${id}`} who={session ? ROLE_LABEL[session.role] : "Alguém"}>
       <AthleteForm
         mode="admin"
         categories={categories}
@@ -41,6 +44,7 @@ export default async function EditarAtletaPage({ params }: { params: Promise<{ i
         defaultFee={{ amount: Number(settings.fee_amount), dueDay: settings.due_day }}
         showFee={money}
       />
+      </EditLockGate>
     </div>
   );
 }

@@ -80,7 +80,7 @@ export function SponsorDialog({ sponsor, logoUrl }: { sponsor?: Sponsor; logoUrl
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
+      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{sponsor ? "Editar patrocinador" : "Novo patrocinador"}</DialogTitle>
         </DialogHeader>
@@ -124,7 +124,7 @@ export function SponsorDialog({ sponsor, logoUrl }: { sponsor?: Sponsor; logoUrl
                 </button>
               </p>
             )}
-            <ReceiptInput name="logo" label={hasLogo ? "Trocar o logo" : "Logo"} imageOnly onBusy={setBusy} />
+            <ReceiptInput compact name="logo" label={hasLogo ? "Trocar o logo" : "Logo"} imageOnly onBusy={setBusy} />
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-2">

@@ -93,7 +93,7 @@ export function SponsorPaymentDialog({
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
+      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{payment ? "Editar pagamento" : "Registrar pagamento"}</DialogTitle>
         </DialogHeader>
@@ -135,7 +135,7 @@ export function SponsorPaymentDialog({
 
           <div className="flex flex-col gap-1.5">
             <span className="text-sm font-semibold">Forma de pagamento</span>
-            <div role="radiogroup" aria-label="Forma de pagamento" className="flex flex-wrap gap-2">
+            <div role="radiogroup" aria-label="Forma de pagamento" className="flex flex-wrap gap-1.5">
               {FINANCE_METHODS.map(([value, label]) => (
                 <button
                   key={value}
@@ -144,7 +144,7 @@ export function SponsorPaymentDialog({
                   aria-checked={method === value}
                   onClick={() => setMethod(value)}
                   className={cn(
-                    "h-10 rounded-full px-4 text-base font-semibold transition-[background-color,color] duration-150",
+                    "h-8 rounded-full px-3 text-sm font-semibold transition-[background-color,color] duration-150",
                     method === value ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground hover:bg-secondary/70"
                   )}
                 >
@@ -177,7 +177,7 @@ export function SponsorPaymentDialog({
                 </button>
               </p>
             )}
-            <ReceiptInput label={hasReceipt ? "Trocar o comprovante" : "Comprovante"} onBusy={setBusy} />
+            <ReceiptInput compact label={hasReceipt ? "Trocar o comprovante" : "Comprovante"} onBusy={setBusy} />
           </div>
 
           <div className="flex flex-col gap-1.5">

@@ -16,6 +16,7 @@ export function ReceiptInput({
   imageOnly = false,
   current,
   onBusy,
+  compact = false,
   className,
 }: {
   name?: string;
@@ -26,6 +27,8 @@ export function ReceiptInput({
   current?: string | null;
   /** avisa enquanto a foto está sendo reduzida (para travar o botão de salvar) */
   onBusy?: (busy: boolean) => void;
+  /** botões mais baixos e rótulos curtos (formulários largos do financeiro) */
+  compact?: boolean;
   className?: string;
 }) {
   const hidden = useRef<HTMLInputElement>(null);
@@ -69,17 +72,17 @@ export function ReceiptInput({
 
   const accept = imageOnly ? "image/*" : "image/*,application/pdf";
   return (
-    <div className={cn("flex flex-col gap-1.5", className)}>
+    <div className={cn("flex flex-col", compact ? "gap-1" : "gap-1.5", className)}>
       <span className="text-sm font-semibold">{label} <span className="font-normal text-muted-foreground">(opcional)</span></span>
       {/* o que vai no formulário */}
       <input ref={hidden} type="file" name={name} accept={accept} className="hidden" tabIndex={-1} aria-hidden="true" />
       {file ? (
-        <div className="flex items-center gap-3 rounded-xl border border-border bg-secondary/40 p-2">
+        <div className={cn("flex items-center gap-3 rounded-xl border border-border bg-secondary/40", compact ? "p-1" : "p-2")}>
           {file.preview ? (
             // eslint-disable-next-line @next/next/no-img-element -- prévia local (blob:)
-            <img src={file.preview} alt="" className="size-14 rounded-lg object-cover" />
+            <img src={file.preview} alt="" className={cn("rounded-lg object-cover", compact ? "size-8" : "size-14")} />
           ) : (
-            <span className="flex size-14 items-center justify-center rounded-lg bg-card"><FilePdf className="size-7 text-destructive" /></span>
+            <span className={cn("flex items-center justify-center rounded-lg bg-card", compact ? "size-8" : "size-14")}><FilePdf className={cn("text-destructive", compact ? "size-5" : "size-7")} /></span>
           )}
           <span className="min-w-0 flex-1 truncate text-sm">{file.name}</span>
           <button type="button" onClick={clear} aria-label="Tirar anexo" className="flex size-10 items-center justify-center rounded-full text-muted-foreground hover:bg-card">
@@ -88,12 +91,12 @@ export function ReceiptInput({
         </div>
       ) : (
         <div className="flex gap-2">
-          <label className="flex h-10 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full border border-input bg-card text-sm font-bold">
+          <label className={cn("flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-full border border-input bg-card text-sm font-bold", compact ? "h-9" : "h-10")}>
             <Camera className="size-5" /> {working ? "Preparando..." : imageOnly ? "Tirar foto" : "Foto"}
             <input type="file" accept="image/*" capture="environment" className="sr-only" disabled={working} onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }} />
           </label>
-          <label className="flex h-10 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full border border-input bg-card text-sm font-bold">
-            <Paperclip className="size-5" /> {imageOnly ? "Da galeria" : "Arquivo ou PDF"}
+          <label className={cn("flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-full border border-input bg-card text-sm font-bold", compact ? "h-9" : "h-10")}>
+            <Paperclip className="size-5" /> {imageOnly ? "Da galeria" : compact ? "Arquivo" : "Arquivo ou PDF"}
             <input type="file" accept={accept} className="sr-only" disabled={working} onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }} />
           </label>
         </div>

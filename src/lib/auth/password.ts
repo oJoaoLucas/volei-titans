@@ -26,7 +26,8 @@ function cleanHash(role: Role, raw: string | undefined): string | undefined {
     .replace(/\\\$/g, "$")
     .trim();
   if (!/^\$2[aby]\$\d{2}\$[./A-Za-z0-9]{53}$/.test(hash)) {
-    console.warn(`[login] ${HASH_VAR[role]} não parece um hash bcrypt (tamanho ${hash.length}, começa com "${hash.slice(0, 4)}"). Confira a variável na Vercel.`);
+    // nunca mostrar nem um pedaço do valor: se alguém colou a senha em vez do hash, ela vazaria no log
+    console.warn(`[login] ${HASH_VAR[role]} não é um hash bcrypt (tamanho ${hash.length}; o certo tem 60 e começa com $2b$). Cole o hash, não a senha.`);
     return undefined;
   }
   return hash;

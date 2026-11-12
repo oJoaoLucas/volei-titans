@@ -12,6 +12,9 @@ import { CourtModeClient as CourtMode } from "@/components/avaliacao/CourtModeCl
 import { Button } from "@/components/ui/button";
 import { formatDate, todayInSaoPaulo } from "@/lib/utils/format";
 import { closeAssessmentAction } from "../actions";
+import { getSession } from "@/lib/auth/session";
+import { ROLE_LABEL } from "@/lib/auth/roles";
+import { EditLockGate } from "@/components/admin/EditLock";
 
 export const metadata = { title: "Modo quadra | Titans Araras" };
 
@@ -34,6 +37,7 @@ export default async function ModoQuadraPage({ params }: { params: Promise<{ id:
   // sem atestado com triagem SIM, os testes físicos ficam travados (medidas continuam liberadas)
   const blocked = !!screening && screening.any_yes && screening.certificate_status === "pendente";
   const previous = history.find((h) => h.number < a.number) ?? null;
+  const session = await getSession();
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-4">
@@ -66,6 +70,7 @@ export default async function ModoQuadraPage({ params }: { params: Promise<{ id:
         </details>
       )}
 
+      <EditLockGate lockKey={`atleta:${athlete.id}`} who={session ? ROLE_LABEL[session.role] : "Alguém"} what="a avaliação deste atleta">
       <CourtMode id={a.id} initial={a.payload} updatedAt={a.updated_at} blocked={blocked} lastIndicators={previous?.indicators ?? null}
         photos={photos} photosAllowed={photosAllowed} />
 
@@ -75,6 +80,7 @@ export default async function ModoQuadraPage({ params }: { params: Promise<{ id:
         </Button>
         <p className="mt-1.5 text-center text-xs text-muted-foreground">Confira se está &quot;Salvo&quot; no topo antes de fechar.</p>
       </form>
+      </EditLockGate>
     </div>
   );
 }
