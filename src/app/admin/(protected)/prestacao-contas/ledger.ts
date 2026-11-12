@@ -6,7 +6,7 @@ export function parseMonth(raw: string | null | undefined): string {
   return raw && /^\d{4}-(0[1-9]|1[0-2])$/.test(raw) ? raw : todayInSaoPaulo().slice(0, 7);
 }
 
-export const KIND_LABEL: Record<CashEntry["kind"], string> = { mensalidade: "Mensalidade", patrocinio: "Patrocínio", gasto: "Gasto" };
+export const KIND_LABEL: Record<CashEntry["kind"], string> = { mensalidade: "Mensalidade", patrocinio: "Patrocínio", entrada: "Outra entrada", gasto: "Gasto" };
 
 export type NumberedEntry = CashEntry & { n: number; balance: number };
 

@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { ReceiptInput } from "@/components/admin/ReceiptInput";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import { deleteExpenseAction, saveExpenseAction } from "@/app/admin/(protected)/gastos/actions";
+import { deleteOtherIncomeAction, saveOtherIncomeAction } from "@/app/admin/(protected)/entradas/actions";
 import { cn } from "cn";
 
 export type ExpenseFormData = {
@@ -25,7 +26,25 @@ export type ExpenseFormData = {
   hasReceipt: boolean;
 };
 
+/** Textos de cada tipo: o mesmo formulário lança gasto (saída) e outra entrada (rifa, evento, doação...). */
+const COPY = {
+  gasto: {
+    noun: "gasto", title: "Lançar gasto", editTitle: "Editar gasto", what: "O que foi comprado", whatPh: "Ex: 6 bolas de vôlei",
+    where: "Onde", whereHint: "(loja)", wherePh: "Ex: Casa do Esporte", category: "Categoria",
+    saved: "Gasto lançado!", updated: "Gasto atualizado!", dup: "Esse gasto já tinha sido salvo.", del: "Apagar este gasto?", deleted: "Gasto apagado.", delBtn: "Apagar gasto",
+    hint: "Preencha o que foi comprado, onde e quanto custou.",
+  },
+  entrada: {
+    noun: "entrada", title: "Lançar entrada", editTitle: "Editar entrada", what: "De onde veio o dinheiro", whatPh: "Ex: Rifa da camisa autografada",
+    where: "Quem pagou", whereHint: "(opcional)", wherePh: "Ex: Prefeitura, nome da pessoa", category: "Tipo",
+    saved: "Entrada lançada!", updated: "Entrada atualizada!", dup: "Essa entrada já tinha sido salva.", del: "Apagar esta entrada?", deleted: "Entrada apagada.", delBtn: "Apagar entrada",
+    hint: "Preencha de onde veio o dinheiro, quem pagou e quanto entrou.",
+  },
+} as const;
+
 type Props = {
+  /** gasto (saída) ou outra entrada de dinheiro. Padrão: gasto */
+  kind?: keyof typeof COPY;
   /** com `expense` o diálogo edita; sem, lança um gasto novo */
   expense?: ExpenseFormData;
   /** link do comprovante que já existe (só na edição) */
@@ -74,7 +93,7 @@ function Chips({ label, options, value, onChange, optional }: { label: string; o
 }
 
 /** Formulário em si. Recebe `key` do pai: trocar a chave limpa tudo e gera um novo código anti-duplicidade. */
-function ExpenseForm({ expense, receiptHref, categories, methods, places, descriptions, today, onDone }: Omit<Props, "children" | "triggerClassName" | "triggerLabel"> & { onDone: (closeDialog: boolean) => void }) {
+function ExpenseForm({ kind = "gasto", expense, receiptHref, categories, methods, places, descriptions, today, onDone }: Omit<Props, "children" | "triggerClassName" | "triggerLabel"> & { onDone: (closeDialog: boolean) => void }) {
   const router = useRouter();
   const [requestId] = useState(() => crypto.randomUUID());
   const [category, setCategory] = useState(expense?.category ?? "outros");
@@ -83,7 +102,10 @@ function ExpenseForm({ expense, receiptHref, categories, methods, places, descri
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
-  const listId = `gasto-${expense?.id ?? "novo"}`;
+  const listId = `${kind}-${expense?.id ?? "novo"}`;
+  const t = COPY[kind];
+  const save = kind === "entrada" ? saveOtherIncomeAction : saveExpenseAction;
+  const remove = kind === "entrada" ? deleteOtherIncomeAction : deleteExpenseAction;
 
   function submit(form: HTMLFormElement) {
     setError(null);
@@ -91,7 +113,7 @@ function ExpenseForm({ expense, receiptHref, categories, methods, places, descri
     startTransition(async () => {
       let result;
       try {
-        result = await saveExpenseAction(fd);
+        result = await save(fd);
       } catch {
         setError("Não deu pra salvar agora. Confira a internet e tente de novo.");
         return;
@@ -100,8 +122,8 @@ function ExpenseForm({ expense, receiptHref, categories, methods, places, descri
         setError(result.error ?? "Não deu pra salvar agora.");
         return;
       }
-      if (result.duplicate) toast.info("Esse gasto já tinha sido salvo.");
-      else toast.success(expense ? "Gasto atualizado!" : "Gasto lançado!");
+      if (result.duplicate) toast.info(t.dup);
+      else toast.success(expense ? t.updated : t.saved);
       router.refresh();
       onDone(!!expense);
     });
@@ -125,13 +147,13 @@ function ExpenseForm({ expense, receiptHref, categories, methods, places, descri
       {/* linha 1: o que e onde (lado a lado no computador) */}
       <div className="grid gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1.4fr)]">
         <div className="flex flex-col gap-1">
-          <Label htmlFor={`${listId}-desc`} className="text-sm">O que foi comprado</Label>
-          <Input id={`${listId}-desc`} name="description" list={`${listId}-descs`} defaultValue={expense?.description} maxLength={200} required autoComplete="off" placeholder="Ex: 6 bolas de vôlei" className="sm:h-9 sm:text-sm" />
+          <Label htmlFor={`${listId}-desc`} className="text-sm">{t.what}</Label>
+          <Input id={`${listId}-desc`} name="description" list={`${listId}-descs`} defaultValue={expense?.description} maxLength={200} required autoComplete="off" placeholder={t.whatPh} className="sm:h-9 sm:text-sm" />
           <datalist id={`${listId}-descs`}>{descriptions.map((d) => <option key={d} value={d} />)}</datalist>
         </div>
         <div className="flex flex-col gap-1">
-          <Label htmlFor={`${listId}-place`} className="text-sm">Onde <span className="font-normal text-muted-foreground">(loja)</span></Label>
-          <Input id={`${listId}-place`} name="place" list={`${listId}-places`} defaultValue={expense?.place ?? ""} maxLength={120} autoComplete="off" placeholder="Ex: Casa do Esporte" className="sm:h-9 sm:text-sm" />
+          <Label htmlFor={`${listId}-place`} className="text-sm">{t.where} <span className="font-normal text-muted-foreground">{t.whereHint}</span></Label>
+          <Input id={`${listId}-place`} name="place" list={`${listId}-places`} defaultValue={expense?.place ?? ""} maxLength={120} autoComplete="off" placeholder={t.wherePh} className="sm:h-9 sm:text-sm" />
           <datalist id={`${listId}-places`}>{places.map((p) => <option key={p} value={p} />)}</datalist>
         </div>
       </div>
@@ -157,7 +179,7 @@ function ExpenseForm({ expense, receiptHref, categories, methods, places, descri
         </div>
       </div>
 
-      <Chips label="Categoria" options={categories} value={category} onChange={(v) => setCategory(v || "outros")} />
+      <Chips label={t.category} options={categories} value={category} onChange={(v) => setCategory(v || "outros")} />
       <Chips label="Forma de pagamento" options={methods} value={method} onChange={setMethod} optional />
 
       {/* última linha: observação e o botão (lado a lado no computador) */}
@@ -167,7 +189,7 @@ function ExpenseForm({ expense, receiptHref, categories, methods, places, descri
           <Textarea id={`${listId}-obs`} name="notes" rows={1} defaultValue={expense?.notes ?? ""} maxLength={1000} className="min-h-10 sm:min-h-9 sm:py-1.5 sm:text-sm" />
         </div>
         <Button type="submit" disabled={isPending || busy} className="h-10 sm:h-9 sm:px-6">
-          {isPending ? "Salvando..." : busy ? "Preparando a foto..." : expense ? "Salvar" : "Lançar gasto"}
+          {isPending ? "Salvando..." : busy ? "Preparando a foto..." : expense ? "Salvar" : t.title}
         </Button>
       </div>
 
@@ -177,17 +199,17 @@ function ExpenseForm({ expense, receiptHref, categories, methods, places, descri
         <div className="flex justify-end">
           <ConfirmButton
             variant="destructive"
-            title="Apagar este gasto?"
+            title={t.del}
             description="O lançamento e o comprovante dele serão apagados. Isso não dá pra desfazer."
             confirmLabel="Apagar"
-            successMessage="Gasto apagado."
+            successMessage={t.deleted}
             onConfirm={async () => {
-              await deleteExpenseAction(expense.id);
+              await remove(expense.id);
               router.refresh();
               onDone(true);
             }}
           >
-            Apagar gasto
+            {t.delBtn}
           </ConfirmButton>
         </div>
       )}
@@ -200,6 +222,7 @@ export function ExpenseDialog({ children, triggerClassName, triggerLabel, ...pro
   const [open, setOpen] = useState(false);
   const [round, setRound] = useState(0);
   const editing = !!props.expense;
+  const t = COPY[props.kind ?? "gasto"];
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -209,8 +232,8 @@ export function ExpenseDialog({ children, triggerClassName, triggerLabel, ...pro
       {/* rolagem própria: com o teclado do celular aberto o fim do formulário continua alcançável */}
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>{editing ? "Editar gasto" : "Lançar gasto"}</DialogTitle>
-          <DialogDescription className="sr-only">{editing ? "Mude os dados do gasto ou apague o lançamento." : "Preencha o que foi comprado, onde e quanto custou."}</DialogDescription>
+          <DialogTitle>{editing ? t.editTitle : t.title}</DialogTitle>
+          <DialogDescription className="sr-only">{editing ? `Mude os dados do ${t.noun === "gasto" ? "gasto" : "lançamento"} ou apague.` : t.hint}</DialogDescription>
         </DialogHeader>
         <ExpenseForm
           key={round}

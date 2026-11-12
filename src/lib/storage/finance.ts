@@ -9,7 +9,7 @@ export const FINANCE_FILE_MAX_BYTES = 4 * 1024 * 1024;
 
 type FileType = "application/pdf" | "image/jpeg" | "image/png" | "image/webp";
 export type FinanceFile = { bytes: ArrayBuffer; type: FileType };
-export type FinanceFolder = "gastos" | "patrocinios" | "mensalidades" | "logos";
+export type FinanceFolder = "gastos" | "entradas" | "patrocinios" | "mensalidades" | "logos";
 
 const EXT: Record<FileType, string> = { "application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 

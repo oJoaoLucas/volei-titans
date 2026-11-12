@@ -60,12 +60,13 @@ export default async function PrestacaoContasPage({ searchParams }: { searchPara
       )}
 
       <Panel title="Saldo do mês">
-        <dl className="grid grid-cols-2 gap-3 md:grid-cols-5">
+        <dl className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
           <Box label="Saldo anterior" value={book.opening} />
           <Box label="+ Mensalidades" value={book.inFees} tone="in" />
           <Box label="+ Patrocínios" value={book.inSponsors} tone="in" />
+          <Box label="+ Outras entradas" value={book.inOther} tone="in" />
           <Box label="− Gastos" value={book.out} tone="out" />
-          <div className="col-span-2 rounded-2xl bg-header px-4 py-3 text-header-foreground md:col-span-1">
+          <div className="rounded-2xl bg-header px-4 py-3 text-header-foreground">
             <dt className="text-sm text-header-foreground/80">= Saldo final</dt>
             <dd className="font-heading text-xl leading-none tabular-nums">{formatCurrency(book.closing)}</dd>
           </div>

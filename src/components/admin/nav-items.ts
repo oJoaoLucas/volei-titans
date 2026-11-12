@@ -2,6 +2,7 @@ import {
   CalendarCheck,
   CalendarDots,
   ChartBar,
+  Coins,
   ClockCounterClockwise,
   DownloadSimple,
   FirstAid,
@@ -49,6 +50,7 @@ export const NAV_GROUPS: { label: string | null; items: NavItem[] }[] = [
     label: "Financeiro",
     items: [
       { href: "/admin/mensalidades", label: "Mensalidades", icon: Wallet },
+      { href: "/admin/entradas", label: "Outras entradas", icon: Coins },
       { href: "/admin/gastos", label: "Gastos", icon: Receipt },
       { href: "/admin/patrocinadores", label: "Patrocinadores", icon: Handshake },
       { href: "/admin/prestacao-contas", label: "Prestação de contas", icon: Scales },

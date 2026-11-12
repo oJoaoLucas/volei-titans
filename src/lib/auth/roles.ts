@@ -47,6 +47,7 @@ const ROUTES: [string, Role[]][] = [
   ["/admin/atletas", ALL], // lista e cadastro básico; as abas abaixo são só do time
   ["/admin/mensalidades", MONEY],
   ["/admin/gastos", MONEY],
+  ["/admin/entradas", MONEY],
   ["/admin/patrocinadores", MONEY],
   ["/admin/prestacao-contas", MONEY],
   ["/admin/financeiro", MONEY], // comprovantes e logos (arquivos)

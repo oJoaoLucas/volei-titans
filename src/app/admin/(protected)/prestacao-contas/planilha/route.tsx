@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import ExcelJS from "exceljs";
 import { requireSession } from "@/lib/auth/session";
 import { MONEY } from "@/lib/auth/roles";
-import { categoryLabel, listExpenses, methodLabel } from "@/lib/data/finance";
+import { categoryLabel, incomeCategoryLabel, listExpenses, listOtherIncomes, methodLabel } from "@/lib/data/finance";
 import { todayInSaoPaulo } from "@/lib/utils/format";
 import { KIND_LABEL, numberedCashBook, parseMonth } from "../ledger";
 
@@ -31,7 +31,7 @@ export async function GET(request: NextRequest) {
   await requireSession(MONEY);
   const yyyyMm = parseMonth(request.nextUrl.searchParams.get("mes"));
   const today = todayInSaoPaulo();
-  const [book, expenses] = await Promise.all([numberedCashBook(yyyyMm), listExpenses(yyyyMm)]);
+  const [book, expenses, incomes] = await Promise.all([numberedCashBook(yyyyMm), listExpenses(yyyyMm), listOtherIncomes(yyyyMm)]);
   const noReceipt = book.entries.filter((e) => !e.receipt_path).length;
 
   const wb = new ExcelJS.Workbook();
@@ -43,16 +43,17 @@ export async function GET(request: NextRequest) {
     ["Saldo anterior", book.opening],
     ["Entradas: mensalidades", book.inFees],
     ["Entradas: patrocínios", book.inSponsors],
-    ["Total de entradas", book.inFees + book.inSponsors],
+    ["Entradas: outras (rifa, evento, doação...)", book.inOther],
+    ["Total de entradas", book.inFees + book.inSponsors + book.inOther],
     ["Saídas: gastos", book.out],
     ["Saldo final", book.closing],
     ["Lançamentos sem comprovante", noReceipt],
   ]);
   // "Mês" e a contagem não são dinheiro
   resumo.getCell("B2").numFmt = "@";
-  resumo.getCell("B9").numFmt = "0";
+  resumo.getCell("B10").numFmt = "0";
   resumo.getCell("B2").alignment = { horizontal: "right" };
-  for (const r of [6, 8]) resumo.getRow(r).font = { bold: true };
+  for (const r of [7, 9]) resumo.getRow(r).font = { bold: true };
 
   addSheet(wb, "Livro caixa", [
     { header: "Nº", width: 6 }, { header: "Data", width: 13, fmt: DATE_FMT }, { header: "Tipo", width: 14 }, { header: "Quem", width: 30 },
@@ -82,6 +83,13 @@ export async function GET(request: NextRequest) {
     { header: "Data", width: 13, fmt: DATE_FMT }, { header: "Patrocinador", width: 32 }, { header: "Detalhe", width: 36 },
     { header: "Forma", width: 15 }, { header: "Valor", width: 14, fmt: MONEY_FMT }, { header: "Comprovante nº", width: 16 },
   ], book.entries.filter((e) => e.kind === "patrocinio").map((e) => [toDate(e.date), e.who, e.detail, methodLabel(e.method), e.amount, e.receipt_path ? e.n : "sem"]));
+
+  addSheet(wb, "Outras entradas", [
+    { header: "Data", width: 13, fmt: DATE_FMT }, { header: "De onde veio", width: 36 }, { header: "Quem pagou", width: 26 }, { header: "Tipo", width: 18 },
+    { header: "Forma", width: 15 }, { header: "Valor", width: 14, fmt: MONEY_FMT }, { header: "Tem comprovante", width: 18 }, { header: "Observação", width: 36 },
+  ], [...(incomes ?? [])].sort((a, b) => a.received_on.localeCompare(b.received_on)).map((e) => [
+    toDate(e.received_on), e.description, e.source, incomeCategoryLabel(e.category), methodLabel(e.payment_method), e.amount, e.receipt_path ? "sim" : "não", e.notes,
+  ]));
 
   const buffer = await wb.xlsx.writeBuffer();
   return new NextResponse(new Uint8Array(buffer as ArrayBuffer), {

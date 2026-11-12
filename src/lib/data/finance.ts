@@ -5,11 +5,15 @@ import { removeFinanceFiles } from "@/lib/storage/finance";
 
 /* ---------- tipos ---------- */
 
-import { EXPENSE_CATEGORIES, categoryLabel } from "@/lib/finance-labels";
-export { FINANCE_METHODS, EXPENSE_CATEGORIES, methodLabel, categoryLabel } from "@/lib/finance-labels";
+import { EXPENSE_CATEGORIES, categoryLabel, incomeCategoryLabel } from "@/lib/finance-labels";
+export { FINANCE_METHODS, EXPENSE_CATEGORIES, INCOME_CATEGORIES, methodLabel, categoryLabel, incomeCategoryLabel } from "@/lib/finance-labels";
 
 export type Expense = {
   id: string; spent_on: string; description: string; place: string | null; amount: number; category: string;
+  payment_method: string | null; receipt_path: string | null; notes: string | null; created_by: string | null; created_at: string;
+};
+export type OtherIncome = {
+  id: string; received_on: string; description: string; source: string | null; amount: number; category: string;
   payment_method: string | null; receipt_path: string | null; notes: string | null; created_by: string | null; created_at: string;
 };
 export type Sponsor = {
@@ -74,6 +78,58 @@ export async function expenseSuggestions(): Promise<{ places: string[]; descript
   const { data } = await supabaseAdmin.from("expenses").select("place, description").order("created_at", { ascending: false }).limit(200);
   const uniq = (xs: (string | null)[]) => [...new Set(xs.filter((x): x is string => !!x && x.trim().length > 0).map((x) => x.trim()))].slice(0, 30);
   return { places: uniq((data ?? []).map((d) => d.place)), descriptions: uniq((data ?? []).map((d) => d.description)) };
+}
+
+/* ---------- outras entradas (rifa, evento, doação...) ---------- */
+
+/** Tabela ainda não criada (migration 0027 não rodou): o resto do financeiro segue funcionando. */
+const missingTable = (e: { code?: string } | null | undefined) => e?.code === "PGRST205" || e?.code === "42P01";
+
+/** null = falta rodar a migration 0027. */
+export async function listOtherIncomes(yyyyMm: string): Promise<OtherIncome[] | null> {
+  const { from, to } = monthRange(yyyyMm);
+  const { data, error } = await supabaseAdmin.from("other_incomes").select("*").gte("received_on", from).lt("received_on", to)
+    .order("received_on", { ascending: false }).order("created_at", { ascending: false });
+  if (missingTable(error)) return null;
+  if (error) throw new Error(error.message);
+  return (data ?? []).map(num) as OtherIncome[];
+}
+
+export async function getOtherIncome(id: string): Promise<OtherIncome | null> {
+  const { data, error } = await supabaseAdmin.from("other_incomes").select("*").eq("id", id).maybeSingle();
+  if (error) throw new Error(error.message);
+  return data ? (num(data) as OtherIncome) : null;
+}
+
+export type OtherIncomeInput = Omit<OtherIncome, "id" | "created_at" | "created_by" | "receipt_path">;
+
+/** Devolve false quando a mesma entrada já tinha sido gravada (mesmo client_request_id). */
+export async function createOtherIncome(input: OtherIncomeInput & { receipt_path: string | null; created_by: string; client_request_id: string | null }): Promise<boolean> {
+  const { error } = await supabaseAdmin.from("other_incomes").insert(input);
+  if (error?.code === "23505" && input.client_request_id) return false;
+  if (error) throw new Error(error.message);
+  return true;
+}
+
+export async function updateOtherIncome(id: string, input: OtherIncomeInput, newReceipt?: string | null) {
+  const old = newReceipt !== undefined ? await getOtherIncome(id) : null;
+  const { error } = await supabaseAdmin.from("other_incomes").update({ ...input, ...(newReceipt !== undefined ? { receipt_path: newReceipt } : {}) }).eq("id", id);
+  if (error) throw new Error(error.message);
+  if (old?.receipt_path && old.receipt_path !== newReceipt) await removeFinanceFiles([old.receipt_path]);
+}
+
+export async function deleteOtherIncome(id: string) {
+  const old = await getOtherIncome(id);
+  const { error } = await supabaseAdmin.from("other_incomes").delete().eq("id", id);
+  if (error) throw new Error(error.message);
+  await removeFinanceFiles([old?.receipt_path]);
+}
+
+/** De quem veio e descrições já usadas, para sugerir no campo. */
+export async function otherIncomeSuggestions(): Promise<{ places: string[]; descriptions: string[] }> {
+  const { data } = await supabaseAdmin.from("other_incomes").select("source, description").order("created_at", { ascending: false }).limit(200);
+  const uniq = (xs: (string | null)[]) => [...new Set(xs.filter((x): x is string => !!x && x.trim().length > 0).map((x) => x.trim()))].slice(0, 30);
+  return { places: uniq((data ?? []).map((d) => d.source)), descriptions: uniq((data ?? []).map((d) => d.description)) };
 }
 
 /* ---------- patrocinadores ---------- */
@@ -167,7 +223,7 @@ export async function setFeeReceipt(feeId: string, receiptPath: string | null) {
 
 /* ---------- prestação de contas ---------- */
 
-export type CashEntry = { date: string; kind: "mensalidade" | "patrocinio" | "gasto"; who: string; detail: string; method: string | null; amount: number; receipt_path: string | null };
+export type CashEntry = { date: string; kind: "mensalidade" | "patrocinio" | "entrada" | "gasto"; who: string; detail: string; method: string | null; amount: number; receipt_path: string | null };
 
 /**
  * Livro caixa do mês (regime de caixa: vale a data em que o dinheiro entrou ou saiu).
@@ -186,11 +242,11 @@ async function sumPaged(build: (from: number, to: number) => PromiseLike<{ data:
 }
 
 // mesmo dia: entradas antes das saídas, sempre na mesma ordem (o Nº da planilha e do .zip precisa bater)
-const KIND_ORDER = { mensalidade: 0, patrocinio: 1, gasto: 2 } as const;
+const KIND_ORDER = { mensalidade: 0, patrocinio: 1, entrada: 2, gasto: 3 } as const;
 
 export async function cashBook(yyyyMm: string) {
   const { from, to } = monthRange(yyyyMm);
-  const [fees, pays, exps, prevFees, prevPays, prevExps, monthFees] = await Promise.all([
+  const [fees, pays, exps, prevFees, prevPays, prevExps, monthFees, incs, prevIncs] = await Promise.all([
     supabaseAdmin.from("monthly_fees").select("amount, paid_at, payment_method, receipt_path, reference_month, athletes(full_name)").eq("status", "pago").gte("paid_at", from).lt("paid_at", to),
     supabaseAdmin.from("sponsor_payments").select("amount, paid_on, payment_method, receipt_path, notes, sponsors(name)").gte("paid_on", from).lt("paid_on", to),
     supabaseAdmin.from("expenses").select("*").gte("spent_on", from).lt("spent_on", to),
@@ -199,7 +255,14 @@ export async function cashBook(yyyyMm: string) {
     sumPaged((a, b) => supabaseAdmin.from("expenses").select("amount").lt("spent_on", from).order("id").range(a, b)),
     // situação das mensalidades com referência neste mês (quem pagou e quem não pagou)
     supabaseAdmin.from("monthly_fees").select("amount, status, due_date, paid_at, payment_method, receipt_path, athletes(full_name)").eq("reference_month", from),
+    supabaseAdmin.from("other_incomes").select("*").gte("received_on", from).lt("received_on", to),
+    // sem a tabela (migration 0027 pendente) as outras entradas contam como zero
+    sumPaged((a, b) => supabaseAdmin.from("other_incomes").select("amount").lt("received_on", from).order("id").range(a, b)).catch((e: Error) => {
+      if (/other_incomes/.test(e.message) && /schema cache|does not exist/.test(e.message)) return 0;
+      throw e;
+    }),
   ]);
+  if (incs.error && !missingTable(incs.error)) throw new Error(incs.error.message);
   for (const r of [fees, pays, exps, monthFees]) if (r.error) throw new Error(r.error.message);
 
   type FeeRow = { amount: unknown; paid_at: string; payment_method: string | null; receipt_path: string | null; reference_month: string; athletes: { full_name: string } | null };
@@ -213,15 +276,20 @@ export async function cashBook(yyyyMm: string) {
       date: p.paid_on, kind: "patrocinio" as const, who: p.sponsors?.name ?? "Patrocinador", detail: p.notes || "Patrocínio",
       method: p.payment_method, amount: Number(p.amount), receipt_path: p.receipt_path,
     })),
+    ...((incs.data ?? []) as OtherIncome[]).map((e) => ({
+      date: e.received_on, kind: "entrada" as const, who: e.source || "-", detail: `${e.description} (${incomeCategoryLabel(e.category)})`,
+      method: e.payment_method, amount: Number(e.amount), receipt_path: e.receipt_path,
+    })),
     ...((exps.data ?? []) as Expense[]).map((e) => ({
       date: e.spent_on, kind: "gasto" as const, who: e.place || "-", detail: `${e.description} (${categoryLabel(e.category)})`,
       method: e.payment_method, amount: -Number(e.amount), receipt_path: e.receipt_path,
     })),
   ].sort((a, b) => a.date.localeCompare(b.date) || KIND_ORDER[a.kind] - KIND_ORDER[b.kind] || a.who.localeCompare(b.who) || a.amount - b.amount || a.detail.localeCompare(b.detail));
 
-  const opening = prevFees + prevPays - prevExps;
+  const opening = prevFees + prevPays + prevIncs - prevExps;
   const inFees = entries.filter((e) => e.kind === "mensalidade").reduce((a, e) => a + e.amount, 0);
   const inSponsors = entries.filter((e) => e.kind === "patrocinio").reduce((a, e) => a + e.amount, 0);
+  const inOther = entries.filter((e) => e.kind === "entrada").reduce((a, e) => a + e.amount, 0);
   const out = -entries.filter((e) => e.kind === "gasto").reduce((a, e) => a + e.amount, 0);
   type MonthFee = { amount: unknown; status: string; due_date: string; paid_at: string | null; payment_method: string | null; receipt_path: string | null; athletes: { full_name: string } | null };
   const feesOfMonth = ((monthFees.data ?? []) as unknown as MonthFee[])
@@ -232,5 +300,5 @@ export async function cashBook(yyyyMm: string) {
     total: ((exps.data ?? []) as Expense[]).filter((e) => e.category === k).reduce((a, e) => a + Number(e.amount), 0),
   })).filter((c) => c.total > 0);
 
-  return { opening, inFees, inSponsors, out, closing: opening + inFees + inSponsors - out, entries, feesOfMonth, byCategory };
+  return { opening, inFees, inSponsors, inOther, out, closing: opening + inFees + inSponsors + inOther - out, entries, feesOfMonth, byCategory, incomesReady: !missingTable(incs.error) };
 }
