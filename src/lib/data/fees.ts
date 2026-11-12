@@ -11,14 +11,21 @@ function firstDayOfMonth(yyyyMm: string): string {
 export async function listFeesForMonth(yyyyMm: string): Promise<MonthlyFee[]> {
   const query = supabaseAdmin
     .from("monthly_fees")
-    .select("*, athletes!inner(*)")
+    .select("*, athletes!inner(*, athlete_categories(categories(name)))")
     .eq("reference_month", firstDayOfMonth(yyyyMm));
 
   const { data, error } = await query.order("full_name", {
     referencedTable: "athletes",
   });
   if (error) throw new Error(error.message);
-  return data as unknown as MonthlyFee[];
+  // turma do atleta (para a planilha), no mesmo formato de `Athlete.categories`
+  type Row = MonthlyFee & { athletes: (MonthlyFee["athletes"] & { athlete_categories?: { categories: { name: string } | null }[] }) | null };
+  return (data as unknown as Row[]).map((f) => {
+    if (!f.athletes) return f;
+    const { athlete_categories, ...athlete } = f.athletes;
+    const categories = (athlete_categories ?? []).map((ac) => ac.categories).filter((c): c is { name: string } => !!c);
+    return { ...f, athletes: { ...athlete, categories } as unknown as MonthlyFee["athletes"] };
+  });
 }
 
 export async function generateMonthlyFees(params: {

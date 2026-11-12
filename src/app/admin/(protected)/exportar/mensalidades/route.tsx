@@ -4,7 +4,9 @@ import { requireSession } from "@/lib/auth/session";
 import { MONEY } from "@/lib/auth/roles";
 import { listFeesForMonth } from "@/lib/data/fees";
 import { buildCsv } from "@/lib/export/csv";
-import { buildExcelBuffer } from "@/lib/export/excel";
+import { addSummary, addTable, newWorkbook, workbookBuffer, xDate, XLSX_TYPE } from "@/lib/export/xlsx";
+import { methodLabel } from "@/lib/finance-labels";
+import { categoryNames, MONTH_NAMES } from "@/lib/utils/format";
 import { FeesPdf } from "@/lib/export/pdf/FeesPdf";
 import { formatCurrency, formatDate, todayInSaoPaulo } from "@/lib/utils/format";
 
@@ -19,7 +21,7 @@ export async function GET(request: NextRequest) {
   const yyyyMm = searchParams.get("mes") ?? todayInSaoPaulo().slice(0, 7);
 
   const fees = await listFeesForMonth(yyyyMm);
-  const filterLabel = yyyyMm;
+  const filterLabel = `${MONTH_NAMES[Number(yyyyMm.slice(5, 7)) - 1]} de ${yyyyMm.slice(0, 4)}`;
   const filename = `titans_mensalidades_${yyyyMm}`;
 
   const headers = ["Atleta", "Valor", "Status", "Vencimento", "Pago em", "Forma"];
@@ -33,17 +35,58 @@ export async function GET(request: NextRequest) {
   ]);
 
   if (format === "xlsx") {
-    const buffer = await buildExcelBuffer({
-      sheetName: "Mensalidades",
-      headers,
-      rows,
-      formats: ["text", "currency", "text", "text", "text", "text"],
+    const today = todayInSaoPaulo();
+    const situation = (f: (typeof fees)[number]) => (f.status === "pago" ? "Pago" : f.due_date < today ? "Atrasado" : "Pendente");
+    const sum = (xs: typeof fees) => xs.reduce((a, f) => a + Number(f.amount), 0);
+    const paid = fees.filter((f) => f.status === "pago");
+    const late = fees.filter((f) => situation(f) === "Atrasado");
+    const open = fees.filter((f) => situation(f) === "Pendente");
+    const period = `${MONTH_NAMES[Number(yyyyMm.slice(5, 7)) - 1]} de ${yyyyMm.slice(0, 4)}`;
+
+    const wb = newWorkbook();
+    addSummary(wb, {
+      title: "Mensalidades",
+      subtitle: period,
+      items: [
+        { label: "Mensalidades lançadas", value: fees.length, type: "int" },
+        { label: "Pagaram", value: paid.length, type: "int", tone: "ok" },
+        { label: "Atrasadas", value: late.length, type: "int", tone: late.length ? "bad" : undefined },
+        { label: "Ainda no prazo", value: open.length, type: "int" },
+        { label: "Recebido", value: sum(paid), type: "money", tone: "ok" },
+        { label: "Atrasado", value: sum(late), type: "money", tone: late.length ? "bad" : undefined },
+        { label: "A receber no prazo", value: sum(open), type: "money" },
+        { label: "Total previsto no mês", value: sum(fees), type: "money", strong: true },
+        { label: "Adimplência", value: fees.length ? paid.length / fees.length : null, type: "percent" },
+      ],
     });
-    return new NextResponse(new Uint8Array(buffer), {
-      headers: {
-        "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        "Content-Disposition": `attachment; filename="${filename}.xlsx"`,
-      },
+    addTable(wb, {
+      name: "Mensalidades",
+      title: "Mensalidades",
+      subtitle: period,
+      columns: [
+        { header: "Atleta" },
+        { header: "Turma" },
+        { header: "Valor", type: "money", total: "sum" },
+        { header: "Vencimento", type: "date" },
+        { header: "Situação", type: "center" },
+        { header: "Pago em", type: "date" },
+        { header: "Forma", type: "center" },
+      ],
+      rows: fees.map((f) => [
+        f.athletes?.full_name ?? "Atleta",
+        categoryNames(f.athletes?.categories),
+        Number(f.amount),
+        xDate(f.due_date),
+        situation(f),
+        xDate(f.paid_at),
+        f.payment_method ? methodLabel(f.payment_method) : null,
+      ]),
+      totalLabel: `Total (${fees.length})`,
+      tone: (i, v) => (i === 4 ? (v === "Pago" ? "ok" : v === "Atrasado" ? "bad" : "warn") : null),
+      empty: "Nenhuma mensalidade lançada neste mês.",
+    });
+    return new NextResponse(await workbookBuffer(wb), {
+      headers: { "Content-Type": XLSX_TYPE, "Content-Disposition": `attachment; filename="${filename}.xlsx"` },
     });
   }
 

@@ -1,4 +1,4 @@
-import { FileXls, FileZip, Paperclip } from "@phosphor-icons/react/dist/ssr";
+import { FilePdf, FileXls, FileZip, Paperclip } from "@phosphor-icons/react/dist/ssr";
 import { requireSession } from "@/lib/auth/session";
 import { MONEY } from "@/lib/auth/roles";
 import { methodLabel } from "@/lib/data/finance";
@@ -41,6 +41,9 @@ export default async function PrestacaoContasPage({ searchParams }: { searchPara
       <div className="flex flex-col gap-2 sm:flex-row">
         <a href={`/admin/prestacao-contas/planilha?mes=${yyyyMm}`} className="inline-flex h-10 items-center justify-center gap-2 rounded-pill bg-primary px-5 text-base font-bold text-primary-foreground hover:bg-primary/90">
           <FileXls className="size-5" /> Baixar planilha
+        </a>
+        <a href={`/admin/prestacao-contas/pdf?mes=${yyyyMm}`} className="inline-flex h-10 items-center justify-center gap-2 rounded-pill bg-primary px-5 text-base font-bold text-primary-foreground hover:bg-primary/90">
+          <FilePdf className="size-5" /> Baixar PDF
         </a>
         {withReceipt > 0 ? (
           <a href={`/admin/prestacao-contas/comprovantes?mes=${yyyyMm}`} className="inline-flex h-10 items-center justify-center gap-2 rounded-pill border border-border bg-background px-5 text-base font-bold hover:bg-muted">

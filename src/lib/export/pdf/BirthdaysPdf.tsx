@@ -1,5 +1,5 @@
-import { Document, Page, View, Text } from "@react-pdf/renderer";
-import { styles, PdfHeader, PdfFooter } from "./shared";
+import { Document, Page, Text } from "@react-pdf/renderer";
+import { styles, PdfHeader, PdfFooter, PdfTable } from "./shared";
 import type { Athlete } from "@/lib/types";
 import { categoryNames } from "@/lib/utils/format";
 
@@ -12,34 +12,31 @@ export function BirthdaysPdf({
   filterLabel: string;
   generatedAt: string;
 }) {
+  const sorted = athletes
+    .slice()
+    .sort((a, b) => a.birth_date.slice(5, 10).localeCompare(b.birth_date.slice(5, 10)) || a.full_name.localeCompare(b.full_name, "pt-BR"));
+
   return (
-    <Document>
+    <Document title="Aniversariantes" author="Titans Araras">
       <Page size="A4" style={styles.page}>
         <PdfHeader title="Aniversariantes" subtitle={filterLabel} />
         <Text style={styles.title}>Aniversariantes do mês</Text>
-        <Text style={styles.meta}>{filterLabel} · {athletes.length} atleta(s)</Text>
+        <Text style={styles.meta}>
+          {filterLabel} · {athletes.length} atleta(s)
+        </Text>
 
-        <View style={styles.table}>
-          <View style={styles.thRow}>
-            <Text style={[styles.td, { flexGrow: 2 }]}>Nome</Text>
-            <Text style={styles.td}>Data</Text>
-            <Text style={styles.td}>Telefone</Text>
-            <Text style={styles.td}>Categoria</Text>
-          </View>
-          {athletes
-            .slice()
-            .sort((a, b) => a.birth_date.slice(5, 10).localeCompare(b.birth_date.slice(5, 10)))
-            .map((a) => (
-              <View style={styles.tr} key={a.id}>
-                <Text style={[styles.td, { flexGrow: 2 }]}>{a.full_name}</Text>
-                <Text style={styles.td}>
-                  {a.birth_date.slice(8, 10)}/{a.birth_date.slice(5, 7)}
-                </Text>
-                <Text style={styles.td}>{a.phone}</Text>
-                <Text style={styles.td}>{categoryNames(a.categories)}</Text>
-              </View>
-            ))}
-        </View>
+        <PdfTable
+          rows={sorted}
+          rowKey={(a) => a.id}
+          emptyText="Nenhum aniversariante neste mês."
+          columns={[
+            { header: "Dia", flex: 0.7, align: "center", cell: (a) => ({ text: `${a.birth_date.slice(8, 10)}/${a.birth_date.slice(5, 7)}`, bold: true }) },
+            { header: "Nome", flex: 3, cell: (a) => a.full_name },
+            { header: "Telefone", flex: 1.6, cell: (a) => a.phone },
+            { header: "Categoria", flex: 1.8, cell: (a) => categoryNames(a.categories) },
+          ]}
+          totals={[`${athletes.length}`, "aniversariante(s)", "", ""]}
+        />
 
         <PdfFooter generatedAt={generatedAt} />
       </Page>

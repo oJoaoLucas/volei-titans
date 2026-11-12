@@ -1,5 +1,5 @@
-import { Document, Page, View, Text } from "@react-pdf/renderer";
-import { styles, PdfHeader, PdfFooter } from "./shared";
+import { Document, Page, Text } from "@react-pdf/renderer";
+import { styles, PdfHeader, PdfFooter, PdfTable, C } from "./shared";
 import { formatDate, categoryNames } from "@/lib/utils/format";
 import type { Athlete } from "@/lib/types";
 
@@ -9,6 +9,7 @@ const STATUS_LABEL: Record<string, string> = {
   inativo: "Inativo",
   recusado: "Recusado",
 };
+const STATUS_COLOR: Record<string, string> = { pendente: C.amber, ativo: C.green, inativo: C.muted, recusado: C.red };
 
 export function AthleteListPdf({
   athletes,
@@ -19,33 +20,40 @@ export function AthleteListPdf({
   filterLabel: string;
   generatedAt: string;
 }) {
+  const count = (s: string) => athletes.filter((a) => a.status === s).length;
+  const resumo = ["ativo", "pendente", "inativo", "recusado"]
+    .filter((s) => count(s) > 0)
+    .map((s) => `${STATUS_LABEL[s]}: ${count(s)}`)
+    .join(" · ");
+
   return (
-    <Document>
+    <Document title="Lista de atletas" author="Titans Araras">
       <Page size="A4" style={styles.page}>
         <PdfHeader title="Lista de atletas" subtitle={filterLabel} />
         <Text style={styles.title}>Atletas</Text>
-        <Text style={styles.meta}>{filterLabel} · {athletes.length} atleta(s)</Text>
+        <Text style={styles.meta}>
+          {filterLabel} · {athletes.length} atleta(s){resumo ? ` · ${resumo}` : ""}
+        </Text>
 
-        <View style={styles.table}>
-          <View style={styles.thRow}>
-            <Text style={styles.td}>Nome</Text>
-            <Text style={styles.td}>Telefone</Text>
-            <Text style={styles.td}>Turmas</Text>
-            <Text style={styles.td}>Uniforme</Text>
-            <Text style={styles.td}>Status</Text>
-            <Text style={styles.td}>Inscrito em</Text>
-          </View>
-          {athletes.map((a) => (
-            <View style={styles.tr} key={a.id}>
-              <Text style={styles.td}>{a.full_name}</Text>
-              <Text style={styles.td}>{a.phone}</Text>
-              <Text style={styles.td}>{categoryNames(a.categories)}</Text>
-              <Text style={styles.td}>{a.uniform_size ?? "-"}</Text>
-              <Text style={styles.td}>{STATUS_LABEL[a.status]}</Text>
-              <Text style={styles.td}>{formatDate(a.created_at)}</Text>
-            </View>
-          ))}
-        </View>
+        <PdfTable
+          rows={athletes}
+          rowKey={(a) => a.id}
+          emptyText="Nenhum atleta neste filtro."
+          columns={[
+            { header: "Nome", flex: 2.6, cell: (a) => a.full_name },
+            { header: "Telefone", flex: 1.5, cell: (a) => a.phone },
+            { header: "Turmas", flex: 1.6, cell: (a) => categoryNames(a.categories) },
+            { header: "Uniforme", flex: 0.9, align: "center", cell: (a) => a.uniform_size ?? "-" },
+            {
+              header: "Status",
+              flex: 1,
+              align: "center",
+              cell: (a) => ({ text: STATUS_LABEL[a.status] ?? a.status, color: STATUS_COLOR[a.status], bold: true }),
+            },
+            { header: "Inscrito em", flex: 1.1, align: "center", cell: (a) => formatDate(a.created_at.slice(0, 10)) },
+          ]}
+          totals={[`Total: ${athletes.length}`, "", "", "", "", ""]}
+        />
 
         <PdfFooter generatedAt={generatedAt} />
       </Page>

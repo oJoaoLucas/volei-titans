@@ -1,52 +1,70 @@
-import { Document, Page, View, Text } from "@react-pdf/renderer";
-import { styles, PdfHeader, PdfFooter } from "./shared";
-import { formatCurrency, formatDate } from "@/lib/utils/format";
+import { Document, Page, Text } from "@react-pdf/renderer";
+import { styles, PdfHeader, PdfFooter, PdfTable, SummaryBoxes, C } from "./shared";
+import { formatCurrency, formatDate, todayInSaoPaulo } from "@/lib/utils/format";
+import { methodLabel } from "@/lib/finance-labels";
 import type { MonthlyFee } from "@/lib/types";
-
-const STATUS_LABEL: Record<string, string> = { pago: "Pago", pendente: "Pendente" };
-const METHOD_LABEL: Record<string, string> = { pix: "Pix", dinheiro: "Dinheiro", cartao: "Cartão" };
 
 export function FeesPdf({
   fees,
   filterLabel,
   generatedAt,
+  today = todayInSaoPaulo(),
 }: {
   fees: MonthlyFee[];
   filterLabel: string;
   generatedAt: string;
+  /** Data de hoje (AAAA-MM-DD) para decidir quem está atrasado. Opcional. */
+  today?: string;
 }) {
-  const received = fees.filter((f) => f.status === "pago").reduce((s, f) => s + Number(f.amount), 0);
-  const pending = fees.filter((f) => f.status === "pendente").reduce((s, f) => s + Number(f.amount), 0);
+  const overdue = (f: MonthlyFee) => f.status === "pendente" && f.due_date.slice(0, 10) < today;
+  const sum = (list: MonthlyFee[]) => list.reduce((s, f) => s + Number(f.amount), 0);
+  const paid = fees.filter((f) => f.status === "pago");
+  const late = fees.filter(overdue);
+  const pending = fees.filter((f) => f.status === "pendente" && !overdue(f));
+  const sorted = fees.slice().sort((a, b) => (a.athletes?.full_name ?? "").localeCompare(b.athletes?.full_name ?? "", "pt-BR"));
 
   return (
-    <Document>
+    <Document title={`Mensalidades ${filterLabel}`} author="Titans Araras">
       <Page size="A4" style={styles.page}>
         <PdfHeader title="Mensalidades" subtitle={filterLabel} />
         <Text style={styles.title}>Mensalidades do mês</Text>
         <Text style={styles.meta}>
-          {filterLabel} · Recebido {formatCurrency(received)} · Pendente {formatCurrency(pending)}
+          {filterLabel} · {paid.length} de {fees.length} pagaram
         </Text>
 
-        <View style={styles.table}>
-          <View style={styles.thRow}>
-            <Text style={[styles.td, { flexGrow: 2 }]}>Atleta</Text>
-            <Text style={styles.td}>Valor</Text>
-            <Text style={styles.td}>Status</Text>
-            <Text style={styles.td}>Vencimento</Text>
-            <Text style={styles.td}>Pago em</Text>
-            <Text style={styles.td}>Forma</Text>
-          </View>
-          {fees.map((fee) => (
-            <View style={styles.tr} key={fee.id}>
-              <Text style={[styles.td, { flexGrow: 2 }]}>{fee.athletes?.full_name ?? "—"}</Text>
-              <Text style={styles.td}>{formatCurrency(fee.amount)}</Text>
-              <Text style={styles.td}>{STATUS_LABEL[fee.status]}</Text>
-              <Text style={styles.td}>{formatDate(fee.due_date)}</Text>
-              <Text style={styles.td}>{fee.paid_at ? formatDate(fee.paid_at?.slice(0, 10)) : "—"}</Text>
-              <Text style={styles.td}>{fee.payment_method ? METHOD_LABEL[fee.payment_method] : "—"}</Text>
-            </View>
-          ))}
-        </View>
+        <SummaryBoxes
+          items={[
+            { label: `Recebido (${paid.length})`, value: formatCurrency(sum(paid)), color: C.green },
+            { label: `Pendente (${pending.length})`, value: formatCurrency(sum(pending)), color: C.amber },
+            { label: `Atrasado (${late.length})`, value: formatCurrency(sum(late)), color: C.red },
+            { label: "Total previsto", value: formatCurrency(sum(fees)) },
+          ]}
+        />
+
+        <PdfTable
+          rows={sorted}
+          rowKey={(f) => f.id}
+          emptyText="Nenhuma mensalidade neste mês."
+          columns={[
+            { header: "Atleta", flex: 2.6, cell: (f) => f.athletes?.full_name ?? "-" },
+            { header: "Valor", flex: 1.1, align: "right", cell: (f) => formatCurrency(f.amount) },
+            {
+              header: "Situação",
+              flex: 1.1,
+              align: "center",
+              cell: (f) =>
+                f.status === "pago"
+                  ? { text: "Pago", color: C.green, bold: true }
+                  : overdue(f)
+                    ? { text: "Atrasado", color: C.red, bold: true }
+                    : { text: "Pendente", color: C.amber, bold: true },
+            },
+            { header: "Vencimento", flex: 1.2, align: "center", cell: (f) => formatDate(f.due_date.slice(0, 10)) },
+            { header: "Pago em", flex: 1.2, align: "center", cell: (f) => (f.paid_at ? formatDate(f.paid_at.slice(0, 10)) : "-") },
+            { header: "Forma", flex: 1.2, cell: (f) => (f.payment_method ? methodLabel(f.payment_method) : "-") },
+          ]}
+          totals={[`Total (${fees.length})`, formatCurrency(sum(fees)), "", "", "", ""]}
+        />
 
         <PdfFooter generatedAt={generatedAt} />
       </Page>
