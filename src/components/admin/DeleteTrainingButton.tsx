@@ -20,7 +20,7 @@ export function DeleteTrainingButton({
   return (
     <ConfirmButton
       variant="ghost"
-      className="h-11 w-11 shrink-0 px-0 text-muted-foreground hover:text-destructive"
+      className="h-10 w-11 shrink-0 px-0 text-muted-foreground hover:text-destructive"
       label={`Excluir a chamada de ${turma}, ${dateLabel}`}
       title="Excluir essa chamada?"
       description={`Apaga a chamada de ${turma} do dia ${dateLabel}${presences > 0 ? ` e as ${presences} presenças marcadas nela` : ""}. Isso muda os relatórios e não tem volta. Se só a data estiver errada, use Editar chamada.`}

@@ -20,8 +20,8 @@ export function ReceivedScreen({
         <div className="pointer-events-none absolute top-1/2 left-1/2 size-[32rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/40 blur-3xl" />
         <Logo size={100} className="relative drop-shadow-xl" />
         <Icon className="relative size-14 text-gold" weight="fill" />
-        <h1 className="relative text-6xl leading-[0.95] md:text-8xl">{title}</h1>
-        <p className="relative max-w-sm text-lg text-header-foreground/85">{message}</p>
+        <h1 className="relative text-4xl leading-[0.95] md:text-8xl">{title}</h1>
+        <p className="relative max-w-sm text-base text-header-foreground/85">{message}</p>
         <div className="relative mt-2 flex w-full max-w-xs flex-col gap-3">
           {kind === "inscricao" ? (
             <>

@@ -77,7 +77,7 @@ export function SignupChooser({
                 aria-checked={selected}
                 onClick={() => choose(option.mode)}
                 className={cn(
-                  "relative flex min-h-12 min-w-0 items-center justify-center gap-1.5 rounded-full px-1.5 text-[0.85rem] font-bold transition-[color,transform] duration-150 active:scale-[0.97] min-[400px]:gap-2 min-[400px]:text-[0.95rem] sm:text-base",
+                  "relative flex min-h-10 min-w-0 items-center justify-center gap-1.5 rounded-full px-1.5 text-[0.85rem] font-bold transition-[color,transform] duration-150 active:scale-[0.97] min-[400px]:gap-2 min-[400px]:text-[0.95rem] sm:text-base",
                   selected ? "text-gold-foreground" : "text-muted-foreground hover:text-foreground"
                 )}
               >

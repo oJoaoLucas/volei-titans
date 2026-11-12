@@ -14,7 +14,7 @@ export function OpenTrainings({ trainings }: { trainings: (Training & { counts: 
 
   return (
     <section aria-label="Chamadas abertas" className="rounded-2xl border border-gold bg-gold/15 p-4 md:p-5">
-      <h2 className="flex items-center gap-2 text-3xl">
+      <h2 className="flex items-center gap-2 text-xl">
         <PencilSimpleLine className="size-6 text-gold-text" weight="fill" />
         {trainings.length === 1 ? "1 chamada aberta" : `${trainings.length} chamadas abertas`}
       </h2>
@@ -31,7 +31,7 @@ export function OpenTrainings({ trainings }: { trainings: (Training & { counts: 
                 className="flex items-center gap-3 rounded-xl bg-card px-3.5 py-3 transition-[transform,background-color] duration-150 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.98]"
               >
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-lg leading-tight font-bold">{t.categories?.name ?? "Todas as turmas"}</span>
+                  <span className="block truncate text-base leading-tight font-bold">{t.categories?.name ?? "Todas as turmas"}</span>
                   <span className="block text-sm text-muted-foreground">
                     {t.date === today ? "Hoje" : `${weekday}, ${d}/${m}`}
                     {saved > 0

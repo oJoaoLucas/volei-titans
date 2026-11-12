@@ -34,6 +34,7 @@ export function AthleteForm({
   photoUrl,
   defaultFee,
   prefill,
+  showFee = true,
 }: {
   mode: "public" | "admin";
   categories: Category[];
@@ -45,6 +46,8 @@ export function AthleteForm({
   defaultFee?: { amount: number; dueDay: number };
   /** dados iniciais para cadastrar alguém que veio de uma aula experimental (só admin) */
   prefill?: { full_name?: string; phone?: string; category_ids?: string[] };
+  /** campos de mensalidade: só para quem vê dinheiro (admin e financeiro); a comissão não vê */
+  showFee?: boolean;
 }) {
   const initialState: AthleteActionState = { error: null, ok: false };
   const [state, formAction, isPending] = useActionState(action, initialState);
@@ -433,7 +436,7 @@ export function AthleteForm({
         </div>
       )}
 
-      {mode === "admin" && (
+      {mode === "admin" && showFee && (
         <FormSection
           id="mensalidade"
           title="Mensalidade"

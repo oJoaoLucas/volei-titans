@@ -9,10 +9,10 @@ export default function AdminNotFound() {
       <span className="flex size-16 items-center justify-center rounded-full bg-primary/10 text-primary">
         <MagnifyingGlass className="size-8" weight="duotone" />
       </span>
-      <p className="font-heading text-6xl leading-none text-gold-text" aria-hidden="true">
+      <p className="font-heading text-4xl leading-none text-gold-text" aria-hidden="true">
         404
       </p>
-      <h1 className="text-4xl">Não encontramos isso</h1>
+      <h1 className="text-2xl">Não encontramos isso</h1>
       <p className="text-muted-foreground">
         Pode ter sido apagado por outra pessoa da equipe ou o endereço está errado. Volte para o início e tente de novo.
       </p>

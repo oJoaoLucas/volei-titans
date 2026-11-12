@@ -3,6 +3,8 @@ import { CaretLeft } from "@phosphor-icons/react/dist/ssr";
 import { AthleteForm } from "@/components/inscricao/AthleteForm";
 import { listCategories } from "@/lib/data/categories";
 import { getSettings } from "@/lib/data/settings";
+import { getSession } from "@/lib/auth/session";
+import { seesMoney } from "@/lib/auth/roles";
 import { getTrialRequest } from "@/lib/data/trials";
 import { adminCreateAthleteAction } from "./actions";
 
@@ -11,6 +13,7 @@ export default async function NovoAtletaPage({
 }: {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
+  const session = await getSession();
   const params = await searchParams;
   const [categories, settings] = await Promise.all([listCategories({ onlyActive: true }), getSettings()]);
 
@@ -27,13 +30,14 @@ export default async function NovoAtletaPage({
       <Link href="/admin/atletas" className="flex w-fit items-center gap-1 text-sm font-semibold text-primary">
         <CaretLeft className="size-4" weight="bold" /> Atletas
       </Link>
-      <h1 className="text-5xl">Novo atleta</h1>
+      <h1 className="text-3xl">Novo atleta</h1>
       <AthleteForm
         mode="admin"
         categories={categories}
         action={adminCreateAthleteAction}
         submitLabel="Cadastrar atleta"
         defaultFee={{ amount: Number(settings.fee_amount), dueDay: settings.due_day }}
+        showFee={!!session && seesMoney(session.role)}
         prefill={prefill}
       />
     </div>

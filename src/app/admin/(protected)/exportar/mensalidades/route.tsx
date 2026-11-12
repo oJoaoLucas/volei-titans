@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { renderToBuffer } from "@react-pdf/renderer";
 import { requireSession } from "@/lib/auth/session";
+import { MONEY } from "@/lib/auth/roles";
 import { listFeesForMonth } from "@/lib/data/fees";
 import { buildCsv } from "@/lib/export/csv";
 import { buildExcelBuffer } from "@/lib/export/excel";
@@ -11,7 +12,7 @@ const STATUS_LABEL: Record<string, string> = { pago: "Pago", pendente: "Pendente
 const METHOD_LABEL: Record<string, string> = { pix: "Pix", dinheiro: "Dinheiro", cartao: "Cartão" };
 
 export async function GET(request: NextRequest) {
-  await requireSession();
+  await requireSession(MONEY);
 
   const searchParams = request.nextUrl.searchParams;
   const format = searchParams.get("format") ?? "csv";
@@ -27,7 +28,7 @@ export async function GET(request: NextRequest) {
     formatCurrency(f.amount),
     STATUS_LABEL[f.status],
     formatDate(f.due_date),
-    f.paid_at ? formatDate(f.paid_at) : "—",
+    f.paid_at ? formatDate(f.paid_at?.slice(0, 10)) : "—",
     f.payment_method ? METHOD_LABEL[f.payment_method] : "—",
   ]);
 

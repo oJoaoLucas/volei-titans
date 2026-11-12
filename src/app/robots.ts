@@ -7,7 +7,7 @@ const ROOT_HOST = new URL(SITE.url).hostname;
 /**
  * Cada endereço tem o seu robots.txt:
  * - domínio raiz (site público): libera tudo, menos o painel, e aponta o sitemap;
- * - qualquer subdomínio (inscricao., painel.): o painel não aparece em buscador de jeito nenhum;
+ * - qualquer subdomínio (inscricao., painel., atleta.): o painel não aparece em buscador de jeito nenhum;
  *   a ficha de inscrição também fica de fora, o site público é a vitrine.
  */
 export default async function robots(): Promise<MetadataRoute.Robots> {
@@ -23,7 +23,7 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
     return { rules: [{ userAgent: "*", disallow: "/" }] };
   }
   return {
-    rules: [{ userAgent: "*", allow: "/", disallow: ["/admin", "/admin/", "/api/"] }],
+    rules: [{ userAgent: "*", allow: "/", disallow: ["/admin", "/admin/", "/api/", "/atleta", "/atleta/"] }],
     sitemap: `${SITE.url}/sitemap.xml`,
   };
 }

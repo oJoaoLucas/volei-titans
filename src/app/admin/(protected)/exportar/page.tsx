@@ -2,8 +2,11 @@ import { Cake, ChartBar, Users, Wallet } from "@phosphor-icons/react/dist/ssr";
 import { DownloadMenu } from "@/components/admin/DownloadMenu";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { MONTH_NAMES, todayInSaoPaulo } from "@/lib/utils/format";
+import { getSession } from "@/lib/auth/session";
+import { canAccess } from "@/lib/auth/roles";
 
-export default function ExportarPage() {
+export default async function ExportarPage() {
+  const role = (await getSession())?.role ?? "comissao";
   const yyyyMm = todayInSaoPaulo().slice(0, 7);
   const monthLabel = `${MONTH_NAMES[Number(yyyyMm.slice(5, 7)) - 1]} de ${yyyyMm.slice(0, 4)}`;
 
@@ -46,14 +49,14 @@ export default function ExportarPage() {
       />
 
       <ul className="grid gap-4 md:grid-cols-2">
-        {items.map((item) => (
+        {items.filter((item) => canAccess(role, item.href.split("?")[0])).map((item) => (
           <li key={item.title} className="flex min-w-0 flex-col gap-4 rounded-2xl border border-border bg-card p-4 md:p-5">
             <div className="flex items-start gap-3">
-              <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
                 <item.icon className="size-7" weight="duotone" />
               </span>
               <div className="min-w-0">
-                <h2 className="text-2xl">{item.title}</h2>
+                <h2 className="text-xl">{item.title}</h2>
                 <p className="mt-1 text-muted-foreground">{item.content}</p>
                 <p className="mt-1 text-sm font-semibold">{item.scope}</p>
               </div>

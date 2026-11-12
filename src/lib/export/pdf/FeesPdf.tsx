@@ -42,7 +42,7 @@ export function FeesPdf({
               <Text style={styles.td}>{formatCurrency(fee.amount)}</Text>
               <Text style={styles.td}>{STATUS_LABEL[fee.status]}</Text>
               <Text style={styles.td}>{formatDate(fee.due_date)}</Text>
-              <Text style={styles.td}>{fee.paid_at ? formatDate(fee.paid_at) : "—"}</Text>
+              <Text style={styles.td}>{fee.paid_at ? formatDate(fee.paid_at?.slice(0, 10)) : "—"}</Text>
               <Text style={styles.td}>{fee.payment_method ? METHOD_LABEL[fee.payment_method] : "—"}</Text>
             </View>
           ))}

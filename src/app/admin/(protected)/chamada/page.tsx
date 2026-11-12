@@ -62,7 +62,7 @@ export default async function ChamadaPage({
     return (
       <li className="flex flex-wrap items-center gap-x-4 gap-y-3 py-4 first:pt-0 last:pb-0">
         <div className="min-w-0 flex-1 basis-56">
-          <p className="text-lg leading-tight font-bold">{category.name}</p>
+          <p className="text-base leading-tight font-bold">{category.name}</p>
           <p className="mt-0.5 text-sm text-muted-foreground">
             {athleteCounts[category.id] ?? 0} atletas ativos
             {category.training_time ? ` · ${category.training_time.slice(0, 5)}` : ""}
@@ -165,7 +165,7 @@ export default async function ChamadaPage({
 
               {others.length > 0 && (
                 <details className="group mt-4 rounded-2xl border border-border">
-                  <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-4 font-semibold">
+                  <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between px-4 font-semibold">
                     Fazer chamada de outra turma
                     <CaretRight className="size-5 transition-transform group-open:rotate-90" weight="bold" />
                   </summary>

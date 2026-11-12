@@ -2,6 +2,11 @@
 
 # dependencies
 /node_modules
+# fora do iCloud (o iCloud ignora pastas .nosync); node_modules é um atalho para ela
+/node_modules.nosync
+/node_modules.velho
+/.next.nosync
+/.next.velho
 /.pnp
 .pnp.*
 .yarn/*
@@ -14,6 +19,7 @@
 /coverage
 
 # next.js
+/.next
 /.next/
 /out/
 
@@ -41,3 +47,4 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+/scripts-teste

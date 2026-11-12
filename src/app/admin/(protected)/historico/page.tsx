@@ -104,7 +104,7 @@ export default async function HistoricoPage({
             href={href(f.key, 1)}
             aria-current={filter.key === f.key ? "page" : undefined}
             className={cn(
-              "flex h-11 items-center rounded-full px-4 text-base font-semibold transition-[background-color,color] duration-150",
+              "flex h-10 items-center rounded-full px-4 text-base font-semibold transition-[background-color,color] duration-150",
               filter.key === f.key ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground hover:bg-secondary/70"
             )}
           >

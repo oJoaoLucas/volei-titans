@@ -1,7 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { verifyAdminPassword } from "@/lib/auth/password";
+import { roleForPassword } from "@/lib/auth/password";
+import { ROLE_ACTOR } from "@/lib/auth/roles";
 import { createSession } from "@/lib/auth/session";
 import { checkRateLimit, getClientIp, registerAttempt } from "@/lib/auth/rate-limit";
 import { logAction } from "@/lib/data/audit";
@@ -31,14 +32,14 @@ export async function loginAction(_prev: LoginState, formData: FormData): Promis
     };
   }
 
-  const ok = await verifyAdminPassword(parsed.data.password);
-  if (!ok) {
+  const role = await roleForPassword(parsed.data.password);
+  if (!role) {
     await registerAttempt("login_attempts", ip);
     return { error: "Senha incorreta." };
   }
 
-  const actorName = "admin";
-  await createSession(actorName);
+  const actorName = ROLE_ACTOR[role];
+  await createSession(actorName, role);
   await logAction({ actorName, action: "login", entity: "sessao" });
 
   redirect("/admin");

@@ -16,6 +16,19 @@ export type Category = {
 export type Athlete = {
   id: string;
   full_name: string;
+  /** ficha completa (migration 0019): ficam vazios até o atleta preencher na área dele */
+  rg?: string | null;
+  address_street?: string | null;
+  address_number?: string | null;
+  address_complement?: string | null;
+  address_district?: string | null;
+  address_city?: string | null;
+  address_state?: string | null;
+  address_cep?: string | null;
+  registration_number?: number | null;
+  /** uso da associação (migration 0024): só a comissão vê */
+  is_captain?: boolean;
+  staff_notes?: string | null;
   birth_date: string;
   phone: string;
   email: string | null;
@@ -86,6 +99,7 @@ export type MonthlyFee = {
   status: FeeStatus;
   paid_at: string | null;
   payment_method: PaymentMethod | null;
+  receipt_path?: string | null;
   created_at: string;
   athletes?: Athlete | null;
 };

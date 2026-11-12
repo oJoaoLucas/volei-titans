@@ -244,10 +244,20 @@ export async function deleteAthlete(id: string) {
   const { data, error } = await supabaseAdmin.from("athletes").select("photo_path").eq("id", id).maybeSingle();
   if (error) throw new Error(error.message);
 
+  // arquivos que o banco não apaga sozinho: atestados e fotos de avaliação (pastas com o id do atleta)
+  const [certs, photos] = await Promise.all([
+    supabaseAdmin.from("medical_certificates").select("storage_path").eq("athlete_id", id),
+    supabaseAdmin.from("assessment_photos").select("storage_path, assessments!inner(athlete_id)").eq("assessments.athlete_id", id),
+  ]);
+
   const { error: deleteError } = await supabaseAdmin.from("athletes").delete().eq("id", id);
   if (deleteError) throw new Error(deleteError.message);
 
   if (data?.photo_path) await deleteAthletePhoto(data.photo_path);
+  const certPaths = (certs.data ?? []).map((c) => c.storage_path as string);
+  if (certPaths.length) await supabaseAdmin.storage.from("athlete-documents").remove(certPaths);
+  const photoPaths = (photos.data ?? []).map((p) => p.storage_path as string);
+  if (photoPaths.length) await supabaseAdmin.storage.from("assessment-photos").remove(photoPaths);
 }
 
 /**
@@ -264,4 +274,10 @@ export async function listCoaches(): Promise<Pick<Athlete, "id" | "full_name">[]
   const seen = new Map<string, Pick<Athlete, "id" | "full_name">>();
   for (const a of lists.flat()) seen.set(a.id, { id: a.id, full_name: a.full_name });
   return [...seen.values()].sort((a, b) => a.full_name.localeCompare(b.full_name));
+}
+
+/** Campos de uso da associação (migration 0024). */
+export async function updateAssociationFields(id: string, values: { is_captain: boolean; staff_notes: string | null }) {
+  const { error } = await supabaseAdmin.from("athletes").update(values).eq("id", id);
+  if (error) throw new Error(error.message);
 }

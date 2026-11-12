@@ -31,17 +31,17 @@ export function MonthNav({
     <div className="flex items-center justify-between gap-2 rounded-full bg-secondary p-1.5">
       <Link
         href={buildHref(basePath, shiftMonth(yyyyMm, -1), extra)}
-        className="flex size-12 items-center justify-center rounded-full bg-card text-primary shadow-sm active:scale-95"
+        className="flex size-10 items-center justify-center rounded-full bg-card text-primary shadow-sm active:scale-95"
         aria-label="Mês anterior"
       >
         <CaretLeft className="size-6" weight="bold" />
       </Link>
-      <p className="font-heading text-3xl tracking-wide">
+      <p className="font-heading text-xl tracking-wide">
         {MONTH_NAMES[m - 1]} <span className="text-muted-foreground">{y}</span>
       </p>
       <Link
         href={buildHref(basePath, shiftMonth(yyyyMm, 1), extra)}
-        className="flex size-12 items-center justify-center rounded-full bg-card text-primary shadow-sm active:scale-95"
+        className="flex size-10 items-center justify-center rounded-full bg-card text-primary shadow-sm active:scale-95"
         aria-label="Próximo mês"
       >
         <CaretRight className="size-6" weight="bold" />

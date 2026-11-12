@@ -47,14 +47,14 @@ export function GalleryAdminGrid({ photos }: { photos: Photo[] }) {
         </div>
         <div className="space-y-2">
           <Label htmlFor="gallery_tag">Etiqueta</Label>
-          <select id="gallery_tag" value={tag} onChange={(e) => setTag(e.target.value)} className="h-11 w-full rounded-md border border-input bg-background px-3 text-sm">
+          <select id="gallery_tag" value={tag} onChange={(e) => setTag(e.target.value)} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
             <option value="">Todas as etiquetas</option>
             {GALLERY_TAGS.map((value) => <option key={value} value={value}>{GALLERY_TAG_LABELS[value]}</option>)}
           </select>
         </div>
         <div className="space-y-2">
           <Label htmlFor="gallery_visibility">Exibição</Label>
-          <select id="gallery_visibility" value={visibility} onChange={(e) => setVisibility(e.target.value)} className="h-11 w-full rounded-md border border-input bg-background px-3 text-sm">
+          <select id="gallery_visibility" value={visibility} onChange={(e) => setVisibility(e.target.value)} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
             <option value="todas">Todas as fotos</option>
             <option value="publicadas">Publicadas</option>
             <option value="ocultas">Ocultas</option>
@@ -207,7 +207,7 @@ function EditPhotoDialog({ photo, onClose }: { photo: Photo; onClose: () => void
                     aria-pressed={on}
                     onClick={() => setTags((prev) => (on ? prev.filter((x) => x !== t) : [...prev, t]))}
                     className={cn(
-                      "min-h-11 rounded-full border px-4 text-sm font-semibold transition-[background-color,color,border-color,transform] active:scale-[0.97]",
+                      "min-h-10 rounded-full border px-4 text-sm font-semibold transition-[background-color,color,border-color,transform] active:scale-[0.97]",
                       on ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background hover:border-primary"
                     )}
                   >

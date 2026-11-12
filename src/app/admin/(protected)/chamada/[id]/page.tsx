@@ -43,10 +43,10 @@ export default async function ChamadaDoDiaPage({ params }: { params: Promise<{ i
 
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
         <div className="min-w-0">
-          <h1 className="text-4xl md:text-5xl">
+          <h1 className="text-2xl md:text-3xl">
             {weekday}, {String(d).padStart(2, "0")}/{String(m).padStart(2, "0")}/{y}
           </h1>
-          <p className="mt-1 text-lg font-semibold text-primary">
+          <p className="mt-1 text-base font-semibold text-primary">
             {training.categories?.name ?? "Todas as turmas"}
           </p>
           <p className="mt-0.5 text-sm text-muted-foreground">

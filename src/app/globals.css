@@ -168,8 +168,9 @@
   }
 
   html {
-    /* Fonte base 18px (1rem = 18px) mantendo a escala do Tailwind proporcional */
-    font-size: 112.5%;
+    /* Sistema (painel, atleta, inscrição): base 16 px, no tamanho do Jura e do Moedin (11/11/2026).
+       O site público segue em 18 px a partir do tablet (regra logo abaixo). */
+    font-size: 100%;
     @apply font-sans;
   }
 
@@ -459,11 +460,11 @@ body:has(.site-shell) {
   }
 }
 
-/* celular: base de 16px no site público (o resto do app segue em 18px). Tudo em rem encolhe
-   junto e a página fica bem mais curta de ler e de rolar. */
-@media (max-width: 40rem) {
+/* site público: 18px a partir do tablet; no celular fica nos 16px da base (página mais curta de
+   ler e de rolar). O resto do app é 16px em qualquer tela. */
+@media (min-width: 40.0625rem) {
   html:has(.site-shell) {
-    font-size: 100%;
+    font-size: 112.5%;
   }
 }
 

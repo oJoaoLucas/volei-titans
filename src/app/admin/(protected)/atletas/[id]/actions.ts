@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireSession } from "@/lib/auth/session";
-import { approveAthlete, deleteAthlete, setAthleteStatus } from "@/lib/data/athletes";
+import { approveAthlete, deleteAthlete, setAthleteStatus, updateAssociationFields } from "@/lib/data/athletes";
 import { logAction } from "@/lib/data/audit";
 
 export async function approveAthleteAction(id: string) {
@@ -45,4 +45,19 @@ export async function deleteAthleteAction(id: string) {
   for (const path of ["/admin", "/admin/atletas", "/admin/inscricoes", "/admin/mensalidades", "/admin/chamada", "/admin/relatorios", "/admin/categorias"]) {
     revalidatePath(path);
   }
+}
+
+/** Capitão e observações da comissão (uso da associação; o atleta não vê). */
+export async function saveAssociationAction(id: string, formData: FormData): Promise<{ ok: boolean; error?: string }> {
+  const session = await requireSession();
+  const isCaptain = formData.get("is_captain") === "on";
+  const notes = String(formData.get("staff_notes") ?? "").trim().slice(0, 2000) || null;
+  try {
+    await updateAssociationFields(id, { is_captain: isCaptain, staff_notes: notes });
+  } catch {
+    return { ok: false, error: "Não deu pra salvar. Confira se a migration 0024 já rodou." };
+  }
+  await logAction({ actorName: session.actorName, action: "editar_uso_associacao", entity: "athletes", entityId: id });
+  revalidatePath(`/admin/atletas/${id}`);
+  return { ok: true };
 }

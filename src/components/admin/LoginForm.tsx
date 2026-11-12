@@ -23,7 +23,7 @@ export function LoginForm() {
           autoComplete="current-password"
           autoFocus
           placeholder="Senha"
-          className="h-14 rounded-full px-5 text-lg"
+          className="h-11 rounded-full px-5 text-base"
         />
       </div>
 

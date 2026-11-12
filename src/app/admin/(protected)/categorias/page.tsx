@@ -34,7 +34,7 @@ export default async function CategoriasPage() {
           return (
             <li key={category.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-3.5 first:pt-0 last:pb-0">
               <div className={category.active ? "min-w-0" : "min-w-0 opacity-70"}>
-                <p className="text-lg leading-tight font-bold">{category.name}</p>
+                <p className="text-base leading-tight font-bold">{category.name}</p>
                 <p className="mt-0.5 text-muted-foreground">
                   {category.training_days.length > 0
                     ? category.training_days

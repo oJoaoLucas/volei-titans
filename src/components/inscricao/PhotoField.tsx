@@ -64,7 +64,7 @@ export function PhotoField({
             </div>
           )}
         </div>
-        <label className="flex h-12 cursor-pointer items-center gap-2 rounded-pill border border-input px-4 text-base font-bold">
+        <label className="flex h-10 cursor-pointer items-center gap-2 rounded-pill border border-input px-4 text-base font-bold">
           <Camera className="size-5" />
           {preview ? "Trocar foto" : "Escolher foto"}
           <input

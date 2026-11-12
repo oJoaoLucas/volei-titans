@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "cn";
 import { NAV_GROUPS, type NavItem } from "@/components/admin/nav-items";
+import { canAccess, type Role } from "@/lib/auth/roles";
 
 /** pending = inscrições, trials = aulas experimentais novas, open = chamadas em andamento */
 export type NavCounts = { pending: number; trials: number; open: number };
@@ -19,10 +20,13 @@ function isActive(pathname: string, item: NavItem) {
  */
 export function AdminNav({
   counts,
+  role,
   variant,
   onNavigate,
 }: {
   counts: NavCounts;
+  /** papel do login: o menu mostra só o que ele pode abrir */
+  role: Role;
   variant: "sidebar" | "drawer";
   /** avisa quando alguém toca numa página (o menu do celular usa para fechar) */
   onNavigate?: () => void;
@@ -62,7 +66,7 @@ export function AdminNav({
           style={{ height: marker.h, transform: `translateY(${marker.y}px)` }}
         />
       )}
-      {NAV_GROUPS.map((group, index) => (
+      {NAV_GROUPS.map((g) => ({ ...g, items: g.items.filter((i) => canAccess(role, i.href)) })).filter((g) => g.items.length > 0).map((group, index) => (
         <div key={group.label ?? "main"} className={cn("flex flex-col", sidebar ? "gap-0.5" : "gap-1", index > 0 && "mt-4")}>
           {group.label && (
             <p className="px-3.5 pb-1 text-xs font-bold tracking-wider text-header-foreground/60 uppercase">{group.label}</p>
@@ -79,8 +83,8 @@ export function AdminNav({
                 aria-current={active ? "page" : undefined}
                 onClick={onNavigate}
                 className={cn(
-                  "relative z-10 flex items-center gap-3 rounded-xl px-3.5 font-semibold transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-gold",
-                  sidebar ? "min-h-11 text-[0.95rem]" : "min-h-13 text-lg",
+                  "relative z-10 flex items-center gap-2.5 rounded-xl px-3 font-semibold transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-gold",
+                  sidebar ? "min-h-10 text-sm" : "min-h-11 text-base",
                   active
                     ? sidebar
                       ? "text-header"

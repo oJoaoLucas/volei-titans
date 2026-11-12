@@ -5,8 +5,8 @@ export default function Loading() {
   return (
     <SkeletonShell>
       <SkeletonHeader />
-      <Skeleton className="h-14 w-full rounded-full md:max-w-md" />
-      <Skeleton className="h-12 w-full" />
+      <Skeleton className="h-11 w-full rounded-full md:max-w-md" />
+      <Skeleton className="h-10 w-full" />
       <SkeletonRows />
     </SkeletonShell>
   );

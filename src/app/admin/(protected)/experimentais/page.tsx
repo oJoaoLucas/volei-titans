@@ -182,7 +182,7 @@ export default async function ExperimentaisPage({
             href={t.key === "novas" ? "/admin/experimentais" : `/admin/experimentais?aba=${t.key}`}
             aria-current={tab === t.key ? "page" : undefined}
             className={cn(
-              "relative flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-full px-2 text-[0.95rem] font-semibold transition-colors md:px-5 md:text-base",
+              "relative flex min-h-10 min-w-0 items-center justify-center gap-1.5 rounded-full px-2 text-[0.95rem] font-semibold transition-colors md:px-5 md:text-base",
               tab === t.key ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
             )}
           >
@@ -204,7 +204,7 @@ export default async function ExperimentaisPage({
           <div className="flex flex-col gap-6">
             {groupByDate(visible).map(([date, list]) => (
               <section key={date} aria-label={dateHeading(date, today)}>
-                <h2 className="mb-3 flex items-center gap-2 text-2xl">
+                <h2 className="mb-3 flex items-center gap-2 text-xl">
                   <CalendarBlank className="size-6 text-primary" weight="fill" />
                   {dateHeading(date, today)}
                   <span className="rounded-full bg-secondary px-2 text-sm font-bold text-muted-foreground">{list.length}</span>

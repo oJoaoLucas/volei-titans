@@ -121,11 +121,11 @@ export default async function RelatoriosPage({
           {categoryId && <input type="hidden" name="categoria" value={categoryId} />}
           <div className="flex min-w-40 flex-1 flex-col gap-1.5">
             <label htmlFor="hist-de" className="text-sm font-medium">De</label>
-            <input id="hist-de" type="date" name="de" defaultValue={histFrom} max={histTo} className="h-12 rounded-md border border-input bg-background px-3 text-base outline-none focus-visible:ring-3 focus-visible:ring-ring/50" />
+            <input id="hist-de" type="date" name="de" defaultValue={histFrom} max={histTo} className="h-10 rounded-md border border-input bg-background px-3 text-base outline-none focus-visible:ring-3 focus-visible:ring-ring/50" />
           </div>
           <div className="flex min-w-40 flex-1 flex-col gap-1.5">
             <label htmlFor="hist-ate" className="text-sm font-medium">Até</label>
-            <input id="hist-ate" type="date" name="ate" defaultValue={histTo} min={histFrom} className="h-12 rounded-md border border-input bg-background px-3 text-base outline-none focus-visible:ring-3 focus-visible:ring-ring/50" />
+            <input id="hist-ate" type="date" name="ate" defaultValue={histTo} min={histFrom} className="h-10 rounded-md border border-input bg-background px-3 text-base outline-none focus-visible:ring-3 focus-visible:ring-ring/50" />
           </div>
           <div className="flex min-w-56 flex-1 flex-col gap-1.5">
             <span className="text-sm font-medium">Turma</span>
@@ -163,7 +163,7 @@ export default async function RelatoriosPage({
               role="tab"
               aria-selected={active}
               className={cn(
-                "flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full px-4 text-base font-semibold whitespace-nowrap transition-[background-color,color] duration-150",
+                "flex min-h-10 flex-1 items-center justify-center gap-2 rounded-full px-4 text-base font-semibold whitespace-nowrap transition-[background-color,color] duration-150",
                 active ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
               )}
             >
@@ -177,17 +177,17 @@ export default async function RelatoriosPage({
       {!noMonth && (
       <div className="grid grid-cols-3 gap-2 text-center">
         <div className="rounded-2xl bg-secondary py-4">
-          <p className="font-heading text-5xl leading-none">{doneTrainings.length}</p>
+          <p className="font-heading text-3xl leading-none">{doneTrainings.length}</p>
           <p className="mt-1 text-sm font-semibold text-muted-foreground">chamadas feitas</p>
         </div>
         <div className="rounded-2xl bg-secondary py-4">
-          <p className={cn("font-heading text-5xl leading-none", pctColor(avgPct, settings.min_attendance_pct))}>
+          <p className={cn("font-heading text-3xl leading-none", pctColor(avgPct, settings.min_attendance_pct))}>
             {avgPct !== null ? `${avgPct}%` : "-"}
           </p>
           <p className="mt-1 text-sm font-semibold text-muted-foreground">presença média</p>
         </div>
         <div className="rounded-2xl bg-secondary py-4">
-          <p className="font-heading text-5xl leading-none">{report.rows.length}</p>
+          <p className="font-heading text-3xl leading-none">{report.rows.length}</p>
           <p className="mt-1 text-sm font-semibold text-muted-foreground">atletas ativos</p>
         </div>
       </div>
@@ -213,11 +213,11 @@ export default async function RelatoriosPage({
                   <li key={t.id}>
                     <Link href={`/admin/chamada/${t.id}`} className="flex items-center gap-4 py-4">
                       <div className="w-16 shrink-0 text-center">
-                        <p className="font-heading text-4xl leading-none">{String(td).padStart(2, "0")}</p>
+                        <p className="font-heading text-2xl leading-none">{String(td).padStart(2, "0")}</p>
                         <p className="text-xs font-semibold text-muted-foreground">{weekday.slice(0, 3).toUpperCase()}</p>
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-lg leading-tight font-bold">{t.categories?.name ?? "Todas as turmas"}</p>
+                        <p className="truncate text-base leading-tight font-bold">{t.categories?.name ?? "Todas as turmas"}</p>
                         <div className="mt-2 flex h-2.5 overflow-hidden rounded-full bg-secondary" aria-hidden>
                           <span className="bg-success" style={{ width: `${(t.counts.presente / total) * 100}%` }} />
                           <span className="bg-gold" style={{ width: `${(t.counts.justificada / total) * 100}%` }} />
@@ -228,7 +228,7 @@ export default async function RelatoriosPage({
                           {t.counts.justificada > 0 ? `, ${t.counts.justificada} justificadas` : ""}
                         </p>
                       </div>
-                      <p className={cn("font-heading text-4xl", pctColor(pct, settings.min_attendance_pct))}>
+                      <p className={cn("font-heading text-2xl", pctColor(pct, settings.min_attendance_pct))}>
                         {pct !== null ? `${pct}%` : "-"}
                       </p>
                       <CaretRight className="size-5 text-muted-foreground" weight="bold" />
@@ -259,7 +259,7 @@ export default async function RelatoriosPage({
                     <li key={row.athlete.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-4">
                       <AthleteAvatar name={row.athlete.full_name} />
                       <div className="min-w-0 flex-1 basis-48">
-                        <Link href={`/admin/atletas/${row.athlete.id}`} className="text-lg leading-tight font-bold hover:underline">
+                        <Link href={`/admin/atletas/${row.athlete.id}`} className="text-base leading-tight font-bold hover:underline">
                           {row.athlete.full_name}
                         </Link>
                         <p className="text-sm text-muted-foreground">
@@ -271,7 +271,7 @@ export default async function RelatoriosPage({
                           </p>
                         )}
                       </div>
-                      <p className={cn("font-heading text-4xl", pctColor(row.pct, settings.min_attendance_pct))}>
+                      <p className={cn("font-heading text-2xl", pctColor(row.pct, settings.min_attendance_pct))}>
                         {row.pct !== null ? `${row.pct}%` : "-"}
                       </p>
                       {(low || row.absenceStreak >= 3) && (
@@ -332,7 +332,7 @@ export default async function RelatoriosPage({
                             </td>
                           );
                         })}
-                        <td className={cn("px-3 py-2 text-center font-heading text-2xl", pctColor(row.pct, settings.min_attendance_pct))}>
+                        <td className={cn("px-3 py-2 text-center font-heading text-xl", pctColor(row.pct, settings.min_attendance_pct))}>
                           {row.pct !== null ? `${row.pct}%` : "-"}
                         </td>
                       </tr>
@@ -384,7 +384,7 @@ export default async function RelatoriosPage({
                         className="flex min-w-0 flex-1 items-center gap-4 py-3.5 outline-none transition-colors duration-150 focus-visible:bg-secondary/60 [@media(hover:hover)]:hover:bg-secondary/40"
                       >
                         <div className="w-16 shrink-0 text-center">
-                          <p className="font-heading text-3xl leading-none">
+                          <p className="font-heading text-xl leading-none">
                             {String(td).padStart(2, "0")}/{String(tm).padStart(2, "0")}
                           </p>
                           <p className="text-xs font-semibold text-muted-foreground">
@@ -392,7 +392,7 @@ export default async function RelatoriosPage({
                           </p>
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-lg leading-tight font-bold">{t.categories?.name ?? "Todas as turmas"}</p>
+                          <p className="truncate text-base leading-tight font-bold">{t.categories?.name ?? "Todas as turmas"}</p>
                           <p className="truncate text-sm text-muted-foreground">
                             {t.coach?.full_name ? `Técnico: ${t.coach.full_name}` : "Sem técnico marcado"}
                           </p>

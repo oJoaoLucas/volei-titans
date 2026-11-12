@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { CheckCircle, Wallet } from "@phosphor-icons/react/dist/ssr";
+import { CheckCircle, Paperclip, Wallet } from "@phosphor-icons/react/dist/ssr";
 import { getFeesSummaryForMonth } from "@/lib/data/fees";
+import { financeFileHref } from "@/lib/storage/finance";
 import { getSettings } from "@/lib/data/settings";
 import { listActiveAthletesByCategory } from "@/lib/data/athletes";
 import { PageHeader } from "@/components/admin/PageHeader";
@@ -70,21 +71,21 @@ export default async function MensalidadesPage({
       <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="rounded-2xl bg-header px-4 py-4 text-header-foreground">
           <dt className="text-sm text-header-foreground/80">Recebido (R$)</dt>
-          <dd className="font-heading text-4xl leading-none sm:text-5xl">{formatCurrency(received)}</dd>
+          <dd className="font-heading text-2xl leading-none sm:text-3xl">{formatCurrency(received)}</dd>
           <p className="mt-1 text-sm text-header-foreground/70">
             {counts.pagas} {counts.pagas === 1 ? "mensalidade paga" : "mensalidades pagas"}
           </p>
         </div>
         <div className="rounded-2xl bg-header px-4 py-4 text-header-foreground">
           <dt className="text-sm text-header-foreground/80">A receber (R$)</dt>
-          <dd className="font-heading text-4xl leading-none text-gold sm:text-5xl">{formatCurrency(pending)}</dd>
+          <dd className="font-heading text-2xl leading-none text-gold sm:text-3xl">{formatCurrency(pending)}</dd>
           <p className="mt-1 text-sm text-header-foreground/70">
             {counts.abertas} {counts.abertas === 1 ? "mensalidade em aberto" : "mensalidades em aberto"}
           </p>
         </div>
         <div className="rounded-2xl border border-border bg-card px-4 py-4">
           <dt className="text-sm text-muted-foreground">Atrasadas (quantidade)</dt>
-          <dd className={cn("font-heading text-4xl leading-none sm:text-5xl", overdueCount > 0 && "text-destructive")}>{overdueCount}</dd>
+          <dd className={cn("font-heading text-2xl leading-none sm:text-3xl", overdueCount > 0 && "text-destructive")}>{overdueCount}</dd>
           <p className="mt-1 text-sm text-muted-foreground">{overdueCount === 1 ? "mensalidade venceu" : "mensalidades venceram"} sem pagamento</p>
         </div>
       </dl>
@@ -114,7 +115,7 @@ export default async function MensalidadesPage({
           {settled && (
             <p className="flex items-center gap-2 rounded-2xl bg-success/15 px-4 py-3 font-semibold text-success">
               <CheckCircle className="size-6 shrink-0" weight="fill" />
-              Mês quitado: as {all.length} mensalidades lançadas estão pagas.
+              Mês quitado: {all.length === 1 ? "a única mensalidade lançada está paga" : `as ${all.length} mensalidades lançadas estão pagas`}.
               {missingCount > 0 && <span className="font-medium"> {missingCount} atleta(s) ativo(s) ainda sem cobrança.</span>}
             </p>
           )}
@@ -125,7 +126,7 @@ export default async function MensalidadesPage({
                 href={`/admin/mensalidades?mes=${yyyyMm}${t.key === "todas" ? "" : `&status=${t.key}`}`}
                 aria-current={status === t.key ? "page" : undefined}
                 className={cn(
-                  "flex h-11 items-center rounded-full px-4 text-base font-semibold transition-[background-color,color] duration-150",
+                  "flex h-10 items-center rounded-full px-4 text-base font-semibold transition-[background-color,color] duration-150",
                   status === t.key ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground hover:bg-secondary/70"
                 )}
               >
@@ -143,16 +144,29 @@ export default async function MensalidadesPage({
                 <li key={fee.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-4">
                   <div className="min-w-0">
                     <p className="flex flex-wrap items-center gap-2">
-                      <Link href={`/admin/atletas/${fee.athlete_id}`} className="text-lg font-bold hover:underline">
+                      <Link href={`/admin/atletas/${fee.athlete_id}`} className="text-base font-bold hover:underline">
                         {fee.athletes?.full_name}
                       </Link>
                       <FeeStatusBadge status={fee.status} overdue={isOverdue(fee)} />
                     </p>
-                    <p className="text-muted-foreground">
-                      {formatCurrency(fee.amount)}, vence em {formatDate(fee.due_date)}
+                    <p className="flex flex-wrap items-center gap-x-3 text-muted-foreground">
+                      <span>
+                        {formatCurrency(fee.amount)}, vence em {formatDate(fee.due_date)}
+                      </span>
+                      {fee.status === "pago" && financeFileHref(fee.receipt_path) && (
+                        <a
+                          href={financeFileHref(fee.receipt_path)!}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`Ver o comprovante de ${fee.athletes?.full_name}`}
+                          className="inline-flex h-9 items-center gap-1 text-sm font-semibold text-primary underline"
+                        >
+                          <Paperclip className="size-4" /> Comprovante
+                        </a>
+                      )}
                     </p>
                   </div>
-                  <FeeActions fee={fee} />
+                  <FeeActions fee={fee} receiptHref={fee.status === "pago" ? financeFileHref(fee.receipt_path) : null} />
                 </li>
               ))}
             </ul>

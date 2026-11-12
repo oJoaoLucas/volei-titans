@@ -30,7 +30,7 @@ export function YesNoField({
           type="button"
           onClick={() => setChecked(false)}
           className={cn(
-            "flex h-12 flex-1 items-center justify-center rounded-field border border-input text-base font-bold transition-colors",
+            "flex h-10 flex-1 items-center justify-center rounded-field border border-input text-base font-bold transition-colors",
             !checked && "border-primary bg-primary text-primary-foreground"
           )}
         >
@@ -40,7 +40,7 @@ export function YesNoField({
           type="button"
           onClick={() => setChecked(true)}
           className={cn(
-            "flex h-12 flex-1 items-center justify-center rounded-field border border-input text-base font-bold transition-colors",
+            "flex h-10 flex-1 items-center justify-center rounded-field border border-input text-base font-bold transition-colors",
             checked && "border-primary bg-primary text-primary-foreground"
           )}
         >

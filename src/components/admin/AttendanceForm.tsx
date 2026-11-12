@@ -136,7 +136,7 @@ export function AttendanceForm({
         <div className="grid grid-cols-3 gap-2 text-center">
           {OPTIONS.map((opt) => (
             <div key={opt.value} className="rounded-2xl bg-secondary py-2.5">
-              <p className="font-heading text-3xl leading-none">{counts[opt.value]}</p>
+              <p className="font-heading text-xl leading-none">{counts[opt.value]}</p>
               <p className="mt-1 text-xs font-semibold text-muted-foreground">{PLURAL[opt.value]}</p>
             </div>
           ))}
@@ -173,7 +173,7 @@ export function AttendanceForm({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Buscar atleta"
-            className="h-12 w-full rounded-full border border-input bg-background pr-4 pl-11 text-base outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="h-10 w-full rounded-full border border-input bg-background pr-4 pl-11 text-base outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
           />
         </div>
         <Button variant="outline" onClick={() => markAll("presente")}>
@@ -188,7 +188,7 @@ export function AttendanceForm({
             <li key={athlete.id} className="py-4">
               <div className="flex items-center gap-3">
                 <AthleteAvatar name={athlete.full_name} photoUrl={photoUrl} />
-                <p className="flex-1 text-lg leading-tight font-bold">{athlete.full_name}</p>
+                <p className="flex-1 text-base leading-tight font-bold">{athlete.full_name}</p>
               </div>
               <div className="mt-3 grid grid-cols-3 gap-2">
                 {OPTIONS.map((opt) => {
@@ -201,7 +201,7 @@ export function AttendanceForm({
                       onClick={() => setStatus(athlete.id, opt.value)}
                       aria-pressed={active}
                       className={cn(
-                        "flex h-14 flex-col items-center justify-center gap-0.5 rounded-2xl border text-sm font-semibold transition-[transform,background-color,border-color,color] duration-150 ease-out active:scale-[0.97]",
+                        "flex h-11 flex-col items-center justify-center gap-0.5 rounded-2xl border text-sm font-semibold transition-[transform,background-color,border-color,color] duration-150 ease-out active:scale-[0.97]",
                         active ? ACTIVE_STYLE[opt.value] : "border-input bg-background text-muted-foreground hover:bg-secondary"
                       )}
                     >
@@ -231,10 +231,10 @@ export function AttendanceForm({
         </Button>
       ) : (
         <div className="sticky bottom-4 grid grid-cols-2 gap-2">
-          <Button variant="secondary" onClick={() => handleSave()} disabled={isPending} className="h-14 min-w-0 px-2 text-[0.95rem] shadow-lg">
+          <Button variant="secondary" onClick={() => handleSave()} disabled={isPending} className="h-11 min-w-0 px-2 text-[0.95rem] shadow-lg">
             {isPending ? "Salvando..." : "Continuar depois"}
           </Button>
-          <Button variant="success" onClick={() => handleSave(true)} disabled={isPending} className="h-14 min-w-0 gap-1.5 px-2 text-[0.95rem] shadow-lg">
+          <Button variant="success" onClick={() => handleSave(true)} disabled={isPending} className="h-11 min-w-0 gap-1.5 px-2 text-[0.95rem] shadow-lg">
             {isPending ? (
               "Salvando..."
             ) : (

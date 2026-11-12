@@ -20,14 +20,14 @@ export default function NotFound() {
         <p className="mt-4 font-heading text-[5.5rem] leading-none tracking-wide text-gold md:text-[7rem]" aria-hidden="true">
           404
         </p>
-        <h1 className="mt-1 text-4xl md:text-5xl">Bola fora!</h1>
-        <p className="mt-2 text-base text-white/80 md:text-lg">
+        <h1 className="mt-1 text-2xl md:text-3xl">Bola fora!</h1>
+        <p className="mt-2 text-base text-white/80 md:text-base">
           Não encontramos essa página. O endereço pode estar errado ou ela não existe mais.
         </p>
 
         <Link
           href="/"
-          className="mt-6 inline-flex h-14 items-center justify-center gap-2 rounded-pill bg-gold px-7 text-lg font-bold whitespace-nowrap text-gold-foreground transition-all hover:bg-gold/90 active:translate-y-px focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="mt-6 inline-flex h-11 items-center justify-center gap-2 rounded-pill bg-gold px-7 text-base font-bold whitespace-nowrap text-gold-foreground transition-all hover:bg-gold/90 active:translate-y-px focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           <House className="size-6" weight="bold" /> Voltar ao início
         </Link>

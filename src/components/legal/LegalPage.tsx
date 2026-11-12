@@ -10,10 +10,15 @@ export function LegalPage({
   title,
   intro,
   children,
+  version = LEGAL_VERSION,
+  updated = LEGAL_UPDATED,
 }: {
   title: string;
   intro: string;
   children: React.ReactNode;
+  /** cada página pode ter a sua versão: mudar a privacidade não muda os termos */
+  version?: string;
+  updated?: string;
 }) {
   return (
     <div className="public-shell dark min-h-dvh bg-background text-foreground">
@@ -22,10 +27,10 @@ export function LegalPage({
           <Logo size={72} />
         </Link>
 
-        <h1 className="mt-6 text-5xl leading-[0.95] sm:text-6xl">{title}</h1>
+        <h1 className="mt-6 text-3xl leading-[0.95] sm:text-4xl">{title}</h1>
         <p className="mt-3 text-muted-foreground">{intro}</p>
         <p className="mt-1 text-sm text-muted-foreground">
-          Versão {LEGAL_VERSION}, atualizada em {LEGAL_UPDATED}
+          Versão {version}, atualizada em {updated}
         </p>
 
         <div className="mt-8 flex flex-col gap-8">{children}</div>
@@ -52,7 +57,7 @@ export function LegalPage({
 export function LegalSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section>
-      <h2 className="text-3xl">{title}</h2>
+      <h2 className="text-xl">{title}</h2>
       <div className="mt-2 flex flex-col gap-3 leading-7 text-muted-foreground">{children}</div>
     </section>
   );

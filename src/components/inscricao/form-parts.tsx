@@ -26,7 +26,7 @@ export function FormSection({
   return (
     <section id={id} className="flex scroll-mt-24 flex-col gap-4">
       <div>
-        <h2 className="flex items-center gap-2.5 text-3xl md:text-4xl">
+        <h2 className="flex items-center gap-2.5 text-xl md:text-2xl">
           {Icon && <Icon className="size-6 shrink-0 text-gold md:size-7" weight="duotone" />}
           {title}
         </h2>
@@ -70,7 +70,7 @@ export function CategoryTiles({ categories, defaultIds = [] }: { categories: Cat
       {categories.map((c) => (
         <label
           key={c.id}
-          className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-input px-3.5 py-2.5 transition-[transform,background-color,border-color] duration-150 ease-out active:scale-[0.98] has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-primary/15"
+          className="flex min-h-10 cursor-pointer items-center gap-3 rounded-xl border border-input px-3.5 py-2.5 transition-[transform,background-color,border-color] duration-150 ease-out active:scale-[0.98] has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-primary/15"
         >
           <Checkbox name="category_ids" value={c.id} defaultChecked={defaultIds.includes(c.id)} />
           <span className="text-base leading-tight font-semibold">{c.name}</span>
@@ -110,7 +110,7 @@ export function UniformChips({
               onChange?.();
             }}
             className={cn(
-              "flex h-11 min-w-12 items-center justify-center rounded-xl border px-3.5 text-base font-bold transition-[transform,background-color,border-color,color] duration-150 ease-out active:scale-95",
+              "flex h-10 min-w-12 items-center justify-center rounded-xl border px-3.5 text-base font-bold transition-[transform,background-color,border-color,color] duration-150 ease-out active:scale-95",
               selected ? "border-gold bg-gold text-gold-foreground" : "border-input hover:border-muted-foreground/60"
             )}
           >

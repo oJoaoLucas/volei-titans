@@ -90,7 +90,7 @@ export default async function InscricaoPage({
             <div className="relative flex items-center gap-4">
               <Logo size={132} className="h-auto w-[72px] drop-shadow-xl" />
               <div>
-                <h1 className="text-5xl leading-[0.92] lg:text-6xl">
+                <h1 className="text-3xl leading-[0.92] lg:text-4xl">
                   Entre pro time
                 </h1>
                 <p className="mt-1 text-sm font-semibold text-header-foreground/75">Inscrição Titans Araras</p>
@@ -100,7 +100,7 @@ export default async function InscricaoPage({
 
           {categories.length > 0 && (
             <section className="hidden lg:block">
-              <h2 className="flex items-center gap-2 text-4xl">
+              <h2 className="flex items-center gap-2 text-2xl">
                 <CalendarBlank className="size-7 text-gold" weight="fill" /> Turmas
               </h2>
               <div className="mt-2">
@@ -143,7 +143,7 @@ export default async function InscricaoPage({
           {/* no celular as turmas ficam recolhidas aqui embaixo (os nomes já aparecem no formulário) */}
           {categories.length > 0 && (
             <details className="group mt-10 border-y border-border lg:hidden">
-              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 text-lg font-semibold [&::-webkit-details-marker]:hidden">
+              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 text-base font-semibold [&::-webkit-details-marker]:hidden">
                 <span className="flex items-center gap-2">
                   <CalendarBlank className="size-6 text-gold" weight="fill" /> Turmas
                 </span>
@@ -156,11 +156,11 @@ export default async function InscricaoPage({
           )}
 
           <section className="mt-10 lg:mt-12">
-            <h2 className="text-3xl md:text-4xl">Dúvidas</h2>
+            <h2 className="text-xl md:text-2xl">Dúvidas</h2>
             <div className="mt-2 divide-y divide-border">
               {FAQ.map((item) => (
                 <details key={item.q} className="group py-4">
-                  <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 text-lg font-semibold [&::-webkit-details-marker]:hidden">
+                  <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-4 text-base font-semibold [&::-webkit-details-marker]:hidden">
                     {item.q}
                     <CheckCircle className="size-6 shrink-0 text-muted-foreground transition-colors group-open:text-gold" weight="fill" />
                   </summary>

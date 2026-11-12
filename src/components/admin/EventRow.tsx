@@ -38,7 +38,7 @@ export function EventRow({ event, today, past = false }: { event: TeamEvent; tod
           relative === "Hoje" ? "bg-gold text-gold-foreground" : past ? "bg-secondary text-secondary-foreground" : "bg-header text-header-foreground"
         )}
       >
-        <span className="font-heading text-3xl">{day}</span>
+        <span className="font-heading text-xl">{day}</span>
         <span className="text-xs font-bold uppercase">{month}</span>
         {past && <span className="mt-0.5 text-[0.65rem] font-semibold opacity-80">{event.event_date.slice(0, 4)}</span>}
       </div>
@@ -53,7 +53,7 @@ export function EventRow({ event, today, past = false }: { event: TeamEvent; tod
             <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-bold text-primary">Fora de Araras</span>
           )}
         </p>
-        <p className="mt-0.5 text-lg leading-tight font-bold break-words">{event.title}</p>
+        <p className="mt-0.5 text-base leading-tight font-bold break-words">{event.title}</p>
 
         <ul className="mt-1.5 flex flex-col gap-1 text-muted-foreground">
           <li className="flex items-start gap-1.5">

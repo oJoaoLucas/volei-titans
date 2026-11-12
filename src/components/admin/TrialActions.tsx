@@ -3,12 +3,22 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { ArrowCounterClockwise, Check, Trash, UserPlus, X } from "@phosphor-icons/react/dist/ssr";
+import { ArrowCounterClockwise, Check, Trash, UserPlus, WhatsappLogo, X } from "@phosphor-icons/react/dist/ssr";
 import { Button } from "@/components/ui/button";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import { ScheduleTrialDialog } from "@/components/admin/ScheduleTrialDialog";
 import { deleteTrialAction, setTrialStatusAction } from "@/app/admin/(protected)/experimentais/actions";
 import type { TrialRequest } from "@/lib/types";
+import { phoneToWhatsappDigits } from "@/lib/utils/format";
+
+const SIGNUP_URL = "https://inscricao.voleititansararas.com.br";
+
+/** "Quero ficar": a pessoa mesma preenche a ficha pelo celular (sem nome nem telefone no link). */
+function fichaWhatsappUrl(trial: TrialRequest) {
+  const firstName = trial.full_name.trim().split(/\s+/)[0];
+  const text = `Oi, ${firstName}! Que bom que vc quer ficar no Titans 🏐\n\nPreenche sua ficha de inscrição aqui: ${SIGNUP_URL}\n\nQuando a comissão aprovar, vc recebe o acesso à sua área no sistema.`;
+  return `https://wa.me/${phoneToWhatsappDigits(trial.phone)}?text=${encodeURIComponent(text)}`;
+}
 
 /** Ações de cada pedido, de acordo com a situação (novo, agendada, compareceu, desistiu). */
 export function TrialActions({ trial, today }: { trial: TrialRequest; today: string }) {
@@ -69,11 +79,18 @@ export function TrialActions({ trial, today }: { trial: TrialRequest; today: str
 
   if (trial.status === "compareceu") {
     return (
-      <Button asChild variant="gold">
-        <Link href={`/admin/atletas/novo?experimental=${trial.id}`}>
-          <UserPlus className="size-5" weight="bold" /> Cadastrar como atleta
-        </Link>
-      </Button>
+      <div className="flex flex-wrap gap-2">
+        <Button asChild variant="whatsapp">
+          <a href={fichaWhatsappUrl(trial)} target="_blank" rel="noopener noreferrer">
+            <WhatsappLogo className="size-5" weight="fill" /> Quero ficar: mandar ficha
+          </a>
+        </Button>
+        <Button asChild variant="outline">
+          <Link href={`/admin/atletas/novo?experimental=${trial.id}`}>
+            <UserPlus className="size-5" weight="bold" /> Cadastrar eu mesmo
+          </Link>
+        </Button>
+      </div>
     );
   }
 

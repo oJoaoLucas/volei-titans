@@ -12,7 +12,7 @@ export function AthleteAvatar({
   className?: string;
 }) {
   return (
-    <Avatar className={cn("size-12", className)}>
+    <Avatar className={cn("size-10", className)}>
       {photoUrl && <AvatarImage src={photoUrl} alt={name} />}
       <AvatarFallback className="bg-primary/10 font-bold text-primary">
         {initials(name)}

@@ -51,7 +51,7 @@ export function MonthCalendar({
         >
           <CaretLeft className="size-5" weight="bold" />
         </Link>
-        <p className="font-heading text-3xl tracking-wide">
+        <p className="font-heading text-xl tracking-wide">
           {MONTH_NAMES[m - 1]} <span className="text-muted-foreground">{y}</span>
         </p>
         <Link

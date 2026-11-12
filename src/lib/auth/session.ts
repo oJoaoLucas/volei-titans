@@ -1,6 +1,7 @@
 import "server-only";
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
+import { isRole, TEAM, type Role } from "@/lib/auth/roles";
 
 const COOKIE_NAME = "titans_session";
 const THIRTY_DAYS = 60 * 60 * 24 * 30;
@@ -15,11 +16,13 @@ function getSecretKey() {
 
 export type SessionPayload = {
   actorName: string;
+  /** papel do login (admin, comissão técnica ou financeiro); ver src/lib/auth/roles.ts */
+  role: Role;
 };
 
 /** Cria o cookie de sessão assinado após o login com sucesso. */
-export async function createSession(actorName: string) {
-  const token = await new SignJWT({ actorName })
+export async function createSession(actorName: string, role: Role) {
+  const token = await new SignJWT({ actorName, role })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime(`${THIRTY_DAYS}s`)
@@ -43,18 +46,26 @@ export async function getSession(): Promise<SessionPayload | null> {
 
   try {
     const { payload } = await jwtVerify(token, getSecretKey());
-    if (typeof payload.actorName !== "string") return null;
-    return { actorName: payload.actorName };
+    // sessão antiga (de antes dos papéis) não tem role: vale como deslogado
+    if (typeof payload.actorName !== "string" || !isRole(payload.role)) return null;
+    return { actorName: payload.actorName, role: payload.role };
   } catch {
     return null;
   }
 }
 
-/** Usada nas server actions como segunda camada de proteção (além do proxy). */
-export async function requireSession(): Promise<SessionPayload> {
+/**
+ * Usada nas server actions e rotas como segunda camada de proteção (além do proxy).
+ * Por padrão só admin e comissão passam: o financeiro só entra onde a chamada liberar de propósito
+ * (ex.: requireSession(MONEY) nas mensalidades).
+ */
+export async function requireSession(allowed: Role[] = TEAM): Promise<SessionPayload> {
   const session = await getSession();
   if (!session) {
     throw new Error("Sessão inválida ou expirada. Faça login novamente.");
+  }
+  if (!allowed.includes(session.role)) {
+    throw new Error("Este login não tem acesso a isso.");
   }
   return session;
 }

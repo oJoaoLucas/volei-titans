@@ -16,8 +16,8 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center gap-3 rounded-card border border-dashed border-border bg-card px-6 py-12 text-center">
-      <Icon className="size-12 text-primary" weight="duotone" />
-      <p className="text-lg font-bold">{title}</p>
+      <Icon className="size-10 text-primary" weight="duotone" />
+      <p className="text-base font-bold">{title}</p>
       {description && <p className="max-w-xs text-muted-foreground">{description}</p>}
       {action}
     </div>

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { renderToBuffer } from "@react-pdf/renderer";
 import { requireSession } from "@/lib/auth/session";
+import { ALL } from "@/lib/auth/roles";
 import { listAthletes } from "@/lib/data/athletes";
 import { buildCsv } from "@/lib/export/csv";
 import { buildExcelBuffer } from "@/lib/export/excel";
@@ -16,7 +17,7 @@ const STATUS_LABEL: Record<string, string> = {
 };
 
 export async function GET(request: NextRequest) {
-  await requireSession();
+  await requireSession(ALL);
 
   const searchParams = request.nextUrl.searchParams;
   const format = searchParams.get("format") ?? "csv";

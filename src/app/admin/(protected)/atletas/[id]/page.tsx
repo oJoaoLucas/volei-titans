@@ -1,4 +1,8 @@
 import Link from "next/link";
+import { EmergencyCall } from "@/components/admin/EmergencyCall";
+import { AssociationPanel } from "@/components/admin/AssociationPanel";
+import { getSession } from "@/lib/auth/session";
+import { seesMoney, seesTeam } from "@/lib/auth/roles";
 import { notFound } from "next/navigation";
 import { CaretLeft, FileArrowDown, PencilSimple, WhatsappLogo } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "cn";
@@ -15,8 +19,8 @@ import { AthleteActions } from "@/components/admin/AthleteActions";
 import { DeleteAthleteButton } from "@/components/admin/DeleteAthleteButton";
 import { Button } from "@/components/ui/button";
 import { Panel } from "@/components/admin/Panel";
-import { AthleteTabs } from "@/components/ficha/AthleteTabs";
-import { POSITION_LABELS, type Position } from "@/lib/ficha/fundamentos";
+import { AthleteTabs } from "@/components/admin/AthleteTabs";
+import { POSITION_LABELS, type Position } from "@/lib/positions";
 import { MONTH_NAMES, calculateAge, formatCurrency, formatDate, maskCpf, todayInSaoPaulo } from "@/lib/utils/format";
 
 function Row({ label, value }: { label: string; value: React.ReactNode }) {
@@ -51,11 +55,17 @@ export default async function AtletaDetailPage({
     typeof query.voltar === "string" && /^\/admin\/atletas(\?[^#]*)?$/.test(query.voltar) ? query.voltar : "/admin/atletas";
   const athlete = await getAthlete(id);
   if (!athlete) notFound();
+  // cada login vê só a sua parte (ver src/lib/auth/roles.ts): a comissão não vê dinheiro e o financeiro
+  // não vê saúde, presença nem as abas de anamnese e avaliações
+  const session = await getSession();
+  const role = session?.role ?? "comissao";
+  const money = seesMoney(role);
+  const team = seesTeam(role);
 
   const [photoUrl, history, fees, settings] = await Promise.all([
     getAthletePhotoUrl(athlete.photo_path),
-    getAthleteAttendanceHistory(id),
-    listFeesForAthlete(id),
+    team ? getAthleteAttendanceHistory(id) : Promise.resolve([]),
+    money ? listFeesForAthlete(id) : Promise.resolve([]),
     getSettings(),
   ]);
 
@@ -87,7 +97,7 @@ export default async function AtletaDetailPage({
             { label: "Justificadas", value: justified, tone: "text-gold-text" },
           ].map((s) => (
             <div key={s.label} className="rounded-2xl bg-secondary py-3">
-              <p className={cn("font-heading text-3xl leading-none", s.tone)}>{s.value}</p>
+              <p className={cn("font-heading text-xl leading-none", s.tone)}>{s.value}</p>
               <p className="mt-1 text-xs font-semibold text-muted-foreground">{s.label}</p>
             </div>
           ))}
@@ -115,15 +125,16 @@ export default async function AtletaDetailPage({
         <CaretLeft className="size-4" weight="bold" /> Voltar para a lista
       </Link>
 
-      <AthleteTabs athleteId={athlete.id} active="cadastro" voltar={voltar} />
+      {team && <AthleteTabs athleteId={athlete.id} active="cadastro" voltar={voltar} />}
 
       {/* resumo */}
       <header className="flex flex-wrap items-center gap-5 rounded-2xl border border-border bg-card p-4 md:p-5">
-        <AthleteAvatar name={athlete.full_name} photoUrl={photoUrl} className="size-20 text-2xl md:size-24" />
+        <AthleteAvatar name={athlete.full_name} photoUrl={photoUrl} className="size-20 text-xl md:size-24" />
         <div className="min-w-0 flex-1 basis-60">
-          <h1 className="text-4xl md:text-5xl">{athlete.full_name}</h1>
+          <h1 className="text-2xl md:text-3xl">{athlete.full_name}</h1>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <AthleteStatusBadge status={athlete.status} />
+            {athlete.is_captain && <span className="rounded-full bg-gold/25 px-3 py-1 text-sm font-bold text-gold-text">Capitão</span>}
             <span className="text-sm font-semibold text-muted-foreground">{calculateAge(athlete.birth_date)} anos</span>
             {athlete.position && (
               <span className="text-sm font-semibold text-muted-foreground">{POSITION_LABELS[athlete.position as Position]}</span>
@@ -136,12 +147,14 @@ export default async function AtletaDetailPage({
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
-          <AthleteActions athlete={athlete} />
-          <Button variant="outline" asChild>
-            <Link href={`/admin/atletas/${athlete.id}/editar`}>
-              <PencilSimple className="size-5" /> Editar
-            </Link>
-          </Button>
+          {team && <AthleteActions athlete={athlete} />}
+          {team && (
+            <Button variant="outline" asChild>
+              <Link href={`/admin/atletas/${athlete.id}/editar`}>
+                <PencilSimple className="size-5" /> Editar
+              </Link>
+            </Button>
+          )}
           {athlete.status !== "pendente" && (
             <Button variant="whatsapp" asChild>
               <a href={whatsapp} target="_blank" rel="noreferrer">
@@ -149,11 +162,13 @@ export default async function AtletaDetailPage({
               </a>
             </Button>
           )}
-          <Button variant="outline" asChild>
-            <a href={`/admin/exportar/ficha/${athlete.id}`}>
-              <FileArrowDown className="size-5" /> Ficha em PDF
-            </a>
-          </Button>
+          {team && (
+            <Button variant="outline" asChild>
+              <a href={`/admin/exportar/ficha/${athlete.id}`}>
+                <FileArrowDown className="size-5" /> Ficha em PDF
+              </a>
+            </Button>
+          )}
         </div>
       </header>
 
@@ -164,12 +179,14 @@ export default async function AtletaDetailPage({
       )}
 
       {/* o que se usa no atendimento do dia a dia: emergência e saúde */}
-      <div className="grid gap-5 md:grid-cols-2">
+      {team && (<div className="grid gap-5 md:grid-cols-2">
         <Panel title="Emergência">
           <dl className="divide-y divide-border">
             <Row label="Contato" value={athlete.emergency_name} />
             <Row label="Parentesco" value={athlete.emergency_relationship} />
-            <Row label="Telefone" value={athlete.emergency_phone} />
+            <Row label="Telefone" value={athlete.emergency_phone ? (
+              <span className="inline-flex flex-wrap items-center justify-end gap-2">{athlete.emergency_phone} <EmergencyCall phone={athlete.emergency_phone} /></span>
+            ) : null} />
           </dl>
         </Panel>
         <Panel title="Saúde">
@@ -179,7 +196,15 @@ export default async function AtletaDetailPage({
             <Row label="Doença" value={athlete.disease ? athlete.disease_desc || "Sim" : "Não"} />
           </dl>
         </Panel>
-      </div>
+      </div>)}
+
+      {team && (<Panel title="Uso da associação">
+        <dl className="mb-3 divide-y divide-border">
+          <Row label="Nº de registro" value={athlete.registration_number ? String(athlete.registration_number) : null} />
+          <Row label="Data de inscrição" value={formatDate(athlete.created_at)} />
+        </dl>
+        <AssociationPanel athleteId={athlete.id} isCaptain={!!athlete.is_captain} notes={athlete.staff_notes ?? null} />
+      </Panel>)}
 
       <div className="grid gap-5 md:grid-cols-2">
         <Panel title="Dados pessoais">
@@ -209,23 +234,26 @@ export default async function AtletaDetailPage({
             </dl>
           </Panel>
         ) : (
-          <Panel title="Frequência">{frequencia}</Panel>
+          team && <Panel title="Frequência">{frequencia}</Panel>
         )}
       </div>
 
-      {athlete.guardian_name && <Panel title="Frequência">{frequencia}</Panel>}
+      {team && athlete.guardian_name && <Panel title="Frequência">{frequencia}</Panel>}
 
-      {/* Mensalidade: só quem já é atleta */}
-      {(athlete.status === "ativo" || athlete.status === "inativo") && (
+      {/* Mensalidade: só quem já é atleta e só para quem vê dinheiro */}
+      {money && (athlete.status === "ativo" || athlete.status === "inativo") && (
         <Panel
           title="Mensalidade"
           action={
             <div className="flex flex-wrap gap-2">
-              <Button variant="outline" size="sm" asChild>
-                <Link href={`/admin/atletas/${athlete.id}/editar#mensalidade`}>
-                  <PencilSimple className="size-4" /> Mudar valor e dia
-                </Link>
-              </Button>
+              {/* a edição do cadastro é do time; quem vê dinheiro e edita é só o admin */}
+              {team && (
+                <Button variant="outline" size="sm" asChild>
+                  <Link href={`/admin/atletas/${athlete.id}/editar#mensalidade`}>
+                    <PencilSimple className="size-4" /> Mudar valor e dia
+                  </Link>
+                </Button>
+              )}
               <AthleteFeeDialog
                 athleteId={athlete.id}
                 athleteName={athlete.full_name}
@@ -236,7 +264,7 @@ export default async function AtletaDetailPage({
             </div>
           }
         >
-          <p className="text-lg">
+          <p className="text-base">
             <span className="font-bold">{formatCurrency(feeAmount)}</span> por mês, vence todo dia{" "}
             <span className="font-bold">{feeDueDay}</span>
             {!customFee && <span className="text-muted-foreground"> (padrão do time)</span>}
@@ -261,7 +289,7 @@ export default async function AtletaDetailPage({
                     <li key={fee.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
                       <div className="min-w-0">
                         <p className="flex flex-wrap items-center gap-2">
-                          <span className="font-heading text-3xl leading-none">
+                          <span className="font-heading text-xl leading-none">
                             {month} {fee.reference_month.slice(0, 4)}
                           </span>
                           <FeeStatusBadge status={fee.status} overdue={overdue} />
@@ -269,7 +297,7 @@ export default async function AtletaDetailPage({
                         <p className="mt-1 text-sm text-muted-foreground">
                           {formatCurrency(fee.amount)}
                           {fee.status === "pago" && fee.paid_at
-                            ? `, pago em ${formatDate(fee.paid_at)}${fee.payment_method ? ` (${METHOD_LABEL[fee.payment_method]})` : ""}`
+                            ? `, pago em ${formatDate(fee.paid_at?.slice(0, 10))}${fee.payment_method ? ` (${METHOD_LABEL[fee.payment_method]})` : ""}`
                             : `, vence em ${formatDate(fee.due_date)}`}
                         </p>
                       </div>
@@ -284,14 +312,14 @@ export default async function AtletaDetailPage({
       )}
 
       {/* zona separada das ações comuns: exclusão definitiva */}
-      <Panel title="Excluir atleta" className="border-destructive/40">
+      {team && (<Panel title="Excluir atleta" className="border-destructive/40">
         <p className="max-w-prose text-muted-foreground">
           Apaga de vez o cadastro, a foto, a presença e as mensalidades. Se ele só saiu do time, prefira Inativar.
         </p>
         <div className="mt-3">
           <DeleteAthleteButton athleteId={athlete.id} name={athlete.full_name} />
         </div>
-      </Panel>
+      </Panel>)}
     </div>
   );
 }

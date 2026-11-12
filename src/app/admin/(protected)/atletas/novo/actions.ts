@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { requireSession } from "@/lib/auth/session";
+import { seesMoney } from "@/lib/auth/roles";
 import { athleteFormSchema, parseAthleteFormData } from "@/lib/validation/athlete";
 import { createAthlete, findAthleteByCpf, updateAthletePhoto } from "@/lib/data/athletes";
 import { readAthletePhoto, uploadAthletePhoto } from "@/lib/storage/photos";
@@ -31,7 +32,9 @@ export async function adminCreateAthleteAction(
     };
   }
 
-  const athlete = await createAthlete(parsed.data, {
+  // a comissão não define mensalidade: atleta novo dela usa o padrão das configurações
+  const data = seesMoney(session.role) ? parsed.data : { ...parsed.data, fee_amount: null, fee_due_day: null };
+  const athlete = await createAthlete(data, {
     source: "admin",
     status: "ativo",
     withConsents: false,

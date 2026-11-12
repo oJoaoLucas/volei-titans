@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireSession } from "@/lib/auth/session";
+import { seesMoney } from "@/lib/auth/roles";
 import { athleteFormSchema, parseAthleteFormData } from "@/lib/validation/athlete";
 import { updateAthlete, findAthleteByCpf, updateAthletePhoto } from "@/lib/data/athletes";
 import { readAthletePhoto, uploadAthletePhoto } from "@/lib/storage/photos";
@@ -30,7 +31,13 @@ export async function updateAthleteAction(
     return { error: "Já existe outro atleta cadastrado com esse CPF.", ok: false };
   }
 
-  await updateAthlete(id, parsed.data);
+  // a comissão não vê nem mexe na mensalidade: os campos dela ficam como estão no banco
+  const values = { ...parsed.data } as Partial<typeof parsed.data>;
+  if (!seesMoney(session.role)) {
+    delete values.fee_amount;
+    delete values.fee_due_day;
+  }
+  await updateAthlete(id, values);
 
   if (photo) {
     const path = await uploadAthletePhoto(id, photo);

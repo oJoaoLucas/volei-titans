@@ -6,9 +6,14 @@ import { getAthlete } from "@/lib/data/athletes";
 import { getAthletePhotoUrl } from "@/lib/storage/photos";
 import { listCategories } from "@/lib/data/categories";
 import { getSettings } from "@/lib/data/settings";
+import { getSession } from "@/lib/auth/session";
+import { seesMoney } from "@/lib/auth/roles";
 import { updateAthleteAction } from "./actions";
 
 export default async function EditarAtletaPage({ params }: { params: Promise<{ id: string }> }) {
+  const session = await getSession();
+  // a comissão não vê a mensalidade: nem o campo nem o valor vão para a página
+  const money = !!session && seesMoney(session.role);
   const { id } = await params;
   const [athlete, allCategories, settings] = await Promise.all([getAthlete(id), listCategories(), getSettings()]);
   if (!athlete) notFound();
@@ -25,15 +30,16 @@ export default async function EditarAtletaPage({ params }: { params: Promise<{ i
       <Link href={`/admin/atletas/${id}`} className="flex w-fit items-center gap-1 text-sm font-semibold text-primary">
         <CaretLeft className="size-4" weight="bold" /> Voltar pro perfil
       </Link>
-      <h1 className="text-5xl">Editar atleta</h1>
+      <h1 className="text-3xl">Editar atleta</h1>
       <AthleteForm
         mode="admin"
         categories={categories}
         action={action}
         submitLabel="Salvar alterações"
-        athlete={athlete}
+        athlete={money ? athlete : { ...athlete, fee_amount: null, fee_due_day: null }}
         photoUrl={photoUrl}
         defaultFee={{ amount: Number(settings.fee_amount), dueDay: settings.due_day }}
+        showFee={money}
       />
     </div>
   );

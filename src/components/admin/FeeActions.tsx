@@ -6,6 +6,8 @@ import { toast } from "sonner";
 import { ArrowCounterClockwise, Trash, WhatsappLogo } from "@phosphor-icons/react/dist/ssr";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import { EditFeeDialog } from "@/components/admin/EditFeeDialog";
+import { FeeReceiptDialog } from "@/components/admin/FeeReceiptDialog";
+import { ReceiptInput } from "@/components/admin/ReceiptInput";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -28,11 +30,13 @@ import { whatsappCobranca, whatsappRecibo } from "@/lib/utils/whatsapp";
 import { MONTH_NAMES } from "@/lib/utils/format";
 import type { MonthlyFee } from "@/lib/types";
 
-export function FeeActions({ fee }: { fee: MonthlyFee }) {
+export function FeeActions({ fee, receiptHref = null }: { fee: MonthlyFee; receiptHref?: string | null }) {
   const router = useRouter();
   const athlete = fee.athletes;
   const [open, setOpen] = useState(false);
   const [method, setMethod] = useState("pix");
+  const [busy, setBusy] = useState(false);
+  const [payError, setPayError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
   if (!athlete) return null;
@@ -66,7 +70,7 @@ export function FeeActions({ fee }: { fee: MonthlyFee }) {
 
   if (fee.status === "pago") {
     return (
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         <Button variant="whatsapp" size="sm" asChild>
           <a
             href={whatsappRecibo({ phone: athlete.phone, firstName, monthLabel, amount: Number(fee.amount) })}
@@ -90,6 +94,7 @@ export function FeeActions({ fee }: { fee: MonthlyFee }) {
         >
           <ArrowCounterClockwise className="size-4" /> Desfazer
         </Button>
+        <FeeReceiptDialog feeId={fee.id} firstName={firstName} href={receiptHref} />
         {editButton}
         {deleteButton}
       </div>
@@ -108,42 +113,61 @@ export function FeeActions({ fee }: { fee: MonthlyFee }) {
         </a>
       </Button>
 
-      <Dialog open={open} onOpenChange={setOpen}>
+      <Dialog
+        open={open}
+        onOpenChange={(next) => {
+          setOpen(next);
+          if (!next) setPayError(null);
+        }}
+      >
         <DialogTrigger asChild>
           <Button size="sm">Marcar como pago</Button>
         </DialogTrigger>
-        <DialogContent>
+        <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Registrar pagamento de {firstName}</DialogTitle>
           </DialogHeader>
-          <div className="flex flex-col gap-2">
-            <Label>Forma de pagamento</Label>
-            <Select value={method} onValueChange={setMethod}>
-              <SelectTrigger className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="pix">Pix</SelectItem>
-                <SelectItem value="dinheiro">Dinheiro</SelectItem>
-                <SelectItem value="cartao">Cartão</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <DialogFooter>
-            <Button
-              disabled={isPending}
-              onClick={() => {
-                startTransition(async () => {
-                  await markFeePaidAction(fee.id, method);
-                  toast.success("Pagamento registrado!");
-                  setOpen(false);
-                  router.refresh();
-                });
-              }}
-            >
-              {isPending ? "Salvando..." : "Confirmar pagamento"}
-            </Button>
-          </DialogFooter>
+          <form
+            className="flex flex-col gap-4"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (isPending || busy) return;
+              const fd = new FormData(e.currentTarget);
+              setPayError(null);
+              startTransition(async () => {
+                const result = await markFeePaidAction(fee.id, method, fd);
+                if (!result.ok) return setPayError(result.error ?? "Não deu pra salvar agora.");
+                toast.success("Pagamento registrado!");
+                setOpen(false);
+                router.refresh();
+              });
+            }}
+          >
+            <div className="flex flex-col gap-2">
+              <Label>Forma de pagamento</Label>
+              <Select value={method} onValueChange={setMethod}>
+                <SelectTrigger className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="pix">Pix</SelectItem>
+                  <SelectItem value="dinheiro">Dinheiro</SelectItem>
+                  <SelectItem value="cartao">Cartão</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <ReceiptInput onBusy={setBusy} />
+            {payError && (
+              <p role="alert" className="rounded-xl bg-destructive/10 px-4 py-3 font-semibold text-destructive">
+                {payError}
+              </p>
+            )}
+            <DialogFooter>
+              <Button type="submit" disabled={isPending || busy}>
+                {isPending ? "Salvando..." : "Confirmar pagamento"}
+              </Button>
+            </DialogFooter>
+          </form>
         </DialogContent>
       </Dialog>
       {editButton}

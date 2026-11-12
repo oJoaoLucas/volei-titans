@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { getSession } from "@/lib/auth/session";
+import { seesTeam } from "@/lib/auth/roles";
 import { cn } from "cn";
 import { CaretRight, MagnifyingGlass, Plus, Users } from "@phosphor-icons/react/dist/ssr";
 import { countAthletesByStatus, listAthletes, type AthleteSort } from "@/lib/data/athletes";
@@ -27,6 +29,7 @@ export default async function AtletasPage({
 }: {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
+  const team = seesTeam((await getSession())?.role ?? "comissao");
   const params = await searchParams;
   const status: AthleteStatus = TABS.some((t) => t.value === params.status) ? (params.status as AthleteStatus) : "ativo";
   const categoryId = typeof params.categoria === "string" && params.categoria ? params.categoria : undefined;
@@ -71,11 +74,13 @@ export default async function AtletasPage({
         title="Atletas"
         description={`${counts.ativo} ativos no time`}
         actions={
-          <Button asChild variant="gold">
-            <Link href="/admin/atletas/novo">
-              <Plus className="size-5" weight="bold" /> Novo atleta
-            </Link>
-          </Button>
+          team ? (
+            <Button asChild variant="gold">
+              <Link href="/admin/atletas/novo">
+                <Plus className="size-5" weight="bold" /> Novo atleta
+              </Link>
+            </Button>
+          ) : undefined
         }
       />
 
@@ -87,7 +92,7 @@ export default async function AtletasPage({
             role="tab"
             aria-selected={status === tab.value}
             className={cn(
-              "relative flex min-h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-full px-2 text-base font-semibold transition-[background-color,color] duration-150 md:flex-none md:px-5",
+              "relative flex min-h-10 min-w-0 flex-1 items-center justify-center gap-2 rounded-full px-2 text-base font-semibold transition-[background-color,color] duration-150 md:flex-none md:px-5",
               status === tab.value ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
             )}
           >
@@ -201,7 +206,7 @@ export default async function AtletasPage({
                   href={fichaHref(athlete.id)}
                   className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3 transition-[transform,background-color] duration-150 active:scale-[0.98]"
                 >
-                  <AthleteAvatar name={athlete.full_name} photoUrl={photoUrls[i]} className="size-12" />
+                  <AthleteAvatar name={athlete.full_name} photoUrl={photoUrls[i]} className="size-10" />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-base leading-tight font-bold">{athlete.full_name}</p>
                     <p className="mt-0.5 truncate text-sm text-muted-foreground">

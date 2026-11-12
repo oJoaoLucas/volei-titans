@@ -103,7 +103,7 @@ function NoticeItem({ notice, today }: { notice: TeamNotice; today: string }) {
           <span className="text-muted-foreground">{kind.label}</span>
           <WhenChip date={notice.event_date} time={notice.event_time} today={today} />
         </p>
-        <p className="text-lg leading-tight font-bold">{notice.title}</p>
+        <p className="text-base leading-tight font-bold">{notice.title}</p>
         {notice.body && <p className="mt-1 whitespace-pre-line text-muted-foreground">{notice.body}</p>}
         {notice.created_by && <p className="mt-1 text-xs text-muted-foreground">por {notice.created_by}</p>}
       </div>
@@ -128,7 +128,7 @@ function EventItem({ event, today }: { event: TeamEvent; today: string }) {
               <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-bold text-primary">Fora de Araras</span>
             )}
           </p>
-          <p className="text-lg leading-tight font-bold break-words group-hover:underline">{event.title}</p>
+          <p className="text-base leading-tight font-bold break-words group-hover:underline">{event.title}</p>
           <p className="mt-1 flex items-start gap-1.5 text-muted-foreground">
             <MapPin className="mt-1 size-4 shrink-0" />
             <span className="min-w-0 break-words">

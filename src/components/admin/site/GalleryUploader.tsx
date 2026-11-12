@@ -198,7 +198,7 @@ export function GalleryUploader() {
                   aria-pressed={on}
                   onClick={() => toggleTag(t)}
                   className={cn(
-                    "min-h-11 rounded-full border px-4 text-sm font-semibold transition-[background-color,color,border-color,transform] active:scale-[0.97]",
+                    "min-h-10 rounded-full border px-4 text-sm font-semibold transition-[background-color,color,border-color,transform] active:scale-[0.97]",
                     on ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background hover:border-primary"
                   )}
                 >

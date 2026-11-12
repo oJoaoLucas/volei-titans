@@ -19,21 +19,29 @@ import { OpenTrainings } from "@/components/admin/OpenTrainings";
 import { Panel } from "@/components/admin/Panel";
 import { TeamBoard } from "@/components/admin/TeamBoard";
 import { formatCurrency, MONTH_NAMES, WEEKDAY_NAMES } from "@/lib/utils/format";
+import { getSession } from "@/lib/auth/session";
+import { ROLE_LABEL, seesMoney, seesTeam } from "@/lib/auth/roles";
 import { whatsappAniversario, whatsappCobranca, whatsappFaltas } from "@/lib/utils/whatsapp";
 
-export default async function AdminHomePage() {
+export default async function AdminHomePage({ searchParams }: { searchParams: Promise<{ [k: string]: string | string[] | undefined }> }) {
+  const params = await searchParams;
+  const session = await getSession();
+  const role = session?.role ?? "comissao";
+  // o que cada login vê no Início (ver src/lib/auth/roles.ts)
+  const money = seesMoney(role);
+  const team = seesTeam(role);
   const data = await getDashboardData();
   const [, m, d] = data.today.split("-").map(Number);
   const monthLabel = MONTH_NAMES[m - 1];
   const { received, pending, overdue } = data.feesSummary;
   const overdueTotal = overdue.reduce((sum, f) => sum + Number(f.amount), 0);
   const pendingNotOverdue = Math.max(pending - overdueTotal, 0);
-  const hasAttention = data.pendingCount > 0 || data.newTrialCount > 0 || overdue.length > 0 || data.athletesOnAlert.length > 0;
+  const hasAttention = (team && (data.pendingCount > 0 || data.newTrialCount > 0 || data.athletesOnAlert.length > 0)) || (money && overdue.length > 0);
 
   const feesCount = data.feesSummary.all.length;
   const monthLower = monthLabel.toLowerCase();
 
-  const tiles = [
+  const allTiles = [
     {
       key: "inscricoes",
       href: "/admin/inscricoes",
@@ -67,16 +75,30 @@ export default async function AdminHomePage() {
       highlight: false,
     },
   ];
+  const tiles = allTiles.filter((t) => (t.key === "mensalidades" ? money : team));
 
   return (
     <div className="flex flex-col gap-5">
+      {params["sem-acesso"] && (
+        <p role="status" className="rounded-xl bg-gold/20 px-3.5 py-2.5 text-sm font-semibold text-gold-text">
+          O login {ROLE_LABEL[role]} não tem acesso a essa página.
+        </p>
+      )}
+
+      {!team && (
+        <section className="rounded-3xl bg-header px-5 py-6 text-header-foreground md:px-8 md:py-8">
+          <h1 className="text-3xl md:text-4xl">{WEEKDAY_NAMES[data.weekday]}, {d} de {monthLower}</h1>
+          <p className="mt-2 text-base text-header-foreground/85">Financeiro do Titans</p>
+        </section>
+      )}
+
       {/* Abertura: o que fazer hoje */}
-      <section className="relative overflow-hidden rounded-3xl bg-header px-5 py-6 text-header-foreground md:px-8 md:py-8">
+      {team && (<section className="relative overflow-hidden rounded-3xl bg-header px-5 py-6 text-header-foreground md:px-8 md:py-8">
         <div className="pointer-events-none absolute -right-6 -bottom-8 opacity-90 md:right-6 md:bottom-auto md:top-1/2 md:-translate-y-1/2">
           <Logo size={190} className="drop-shadow-2xl" />
         </div>
         <div className="relative max-w-md">
-          <h1 className="text-5xl md:text-6xl">
+          <h1 className="text-3xl md:text-4xl">
             {WEEKDAY_NAMES[data.weekday]}, {d} de {monthLower}
           </h1>
 
@@ -87,7 +109,7 @@ export default async function AdminHomePage() {
                 {data.todayCategories.map((c) => {
                   const done = data.doneToday.has(c.id);
                   return (
-                    <li key={c.id} className="flex items-center gap-2 text-lg font-semibold">
+                    <li key={c.id} className="flex items-center gap-2 text-base font-semibold">
                       {done ? (
                         <CheckCircle className="size-5 text-gold" weight="fill" />
                       ) : (
@@ -107,7 +129,7 @@ export default async function AdminHomePage() {
               </ul>
             </>
           ) : (
-            <p className="mt-3 max-w-xs text-lg text-header-foreground/85">Nenhuma turma treina hoje.</p>
+            <p className="mt-3 max-w-xs text-base text-header-foreground/85">Nenhuma turma treina hoje.</p>
           )}
 
           <Button asChild variant="gold" size="lg" className="mt-5 w-full max-w-xs">
@@ -116,13 +138,13 @@ export default async function AdminHomePage() {
             </Link>
           </Button>
         </div>
-      </section>
+      </section>)}
 
       {/* Chamadas abertas e ainda não fechadas, de qualquer dia */}
-      <OpenTrainings trainings={data.openTrainings} />
+      {team && <OpenTrainings trainings={data.openTrainings} />}
 
       {/* Indicadores: cada um abre a lista correspondente */}
-      <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <ul className={cn("grid grid-cols-2 gap-3", tiles.length >= 4 && "lg:grid-cols-4", tiles.length === 3 && "lg:grid-cols-3")}>
         {tiles.map((tile) => (
           <li key={tile.key}>
             <Link
@@ -133,27 +155,27 @@ export default async function AdminHomePage() {
               )}
             >
               <span className="text-sm font-semibold text-muted-foreground">{tile.label}</span>
-              <span className="font-heading text-4xl leading-none">{tile.value}</span>
+              <span className="font-heading text-2xl leading-none">{tile.value}</span>
               <span className="text-sm leading-snug text-muted-foreground">{tile.sub}</span>
             </Link>
           </li>
         ))}
       </ul>
 
-      <TeamBoard notices={data.notices} events={data.events} today={data.today} />
+      {team && <TeamBoard notices={data.notices} events={data.events} today={data.today} />}
 
       {/* Precisa de atenção */}
       {hasAttention && (
         <Panel title="Precisa de atenção">
           <ul className="divide-y divide-border">
-            {data.pendingCount > 0 && (
+            {team && data.pendingCount > 0 && (
               <li>
                 <Link href="/admin/inscricoes" className="flex items-center gap-3 py-3.5 first:pt-0 last:pb-0">
-                  <span className="flex size-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
+                  <span className="flex size-10 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
                     <Tray className="size-6" weight="fill" />
                   </span>
                   <span className="flex-1">
-                    <span className="block text-lg leading-tight font-bold">
+                    <span className="block text-base leading-tight font-bold">
                       {data.pendingCount} {data.pendingCount === 1 ? "inscrição esperando" : "inscrições esperando"}
                     </span>
                     <span className="text-sm text-muted-foreground">Toque para aprovar ou recusar</span>
@@ -162,14 +184,14 @@ export default async function AdminHomePage() {
                 </Link>
               </li>
             )}
-            {data.newTrialCount > 0 && (
+            {team && data.newTrialCount > 0 && (
               <li>
                 <Link href="/admin/experimentais" className="flex items-center gap-3 py-3.5 first:pt-0 last:pb-0">
-                  <span className="flex size-12 items-center justify-center rounded-2xl bg-header text-header-foreground">
+                  <span className="flex size-10 items-center justify-center rounded-2xl bg-header text-header-foreground">
                     <HandWaving className="size-6" weight="fill" />
                   </span>
                   <span className="flex-1">
-                    <span className="block text-lg leading-tight font-bold">
+                    <span className="block text-base leading-tight font-bold">
                       {data.newTrialCount} {data.newTrialCount === 1 ? "aula experimental esperando" : "aulas experimentais esperando"}
                     </span>
                     <span className="text-sm text-muted-foreground">Toque para chamar e agendar</span>
@@ -178,16 +200,16 @@ export default async function AdminHomePage() {
                 </Link>
               </li>
             )}
-            {overdue.slice(0, 5).map((fee) => {
+            {money && overdue.slice(0, 5).map((fee) => {
               const athlete = fee.athletes;
               if (!athlete) return null;
               return (
                 <li key={fee.id} className="flex items-center gap-3 py-3.5 first:pt-0 last:pb-0">
-                  <span className="flex size-12 items-center justify-center rounded-2xl bg-destructive text-white">
+                  <span className="flex size-10 items-center justify-center rounded-2xl bg-destructive text-white">
                     <Warning className="size-6" weight="fill" />
                   </span>
                   <span className="flex-1">
-                    <span className="block text-lg leading-tight font-bold">{athlete.full_name}</span>
+                    <span className="block text-base leading-tight font-bold">{athlete.full_name}</span>
                     <span className="text-sm text-muted-foreground">
                       Mensalidade atrasada, {formatCurrency(fee.amount)}
                     </span>
@@ -209,13 +231,13 @@ export default async function AdminHomePage() {
                 </li>
               );
             })}
-            {data.athletesOnAlert.map((athlete) => (
+            {team && data.athletesOnAlert.map((athlete) => (
               <li key={athlete.id} className="flex items-center gap-3 py-3.5 first:pt-0 last:pb-0">
-                <span className="flex size-12 items-center justify-center rounded-2xl bg-gold text-gold-foreground">
+                <span className="flex size-10 items-center justify-center rounded-2xl bg-gold text-gold-foreground">
                   <Warning className="size-6" weight="fill" />
                 </span>
                 <span className="flex-1">
-                  <span className="block text-lg leading-tight font-bold">{athlete.full_name}</span>
+                  <span className="block text-base leading-tight font-bold">{athlete.full_name}</span>
                   <span className="text-sm text-muted-foreground">3 faltas seguidas</span>
                 </span>
                 <Button variant="whatsapp" size="sm" asChild>
@@ -229,12 +251,12 @@ export default async function AdminHomePage() {
         </Panel>
       )}
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className={cn("grid gap-5", money && team && "lg:grid-cols-2")}>
         {/* Mensalidades */}
-        <Panel
+        {money && (<Panel
           title={`Mensalidades de ${monthLower}`}
           action={
-            <Link href="/admin/mensalidades" className="-my-2 flex min-h-11 shrink-0 items-center px-1 text-sm font-semibold whitespace-nowrap text-primary">
+            <Link href="/admin/mensalidades" className="-my-2 flex min-h-10 shrink-0 items-center px-1 text-sm font-semibold whitespace-nowrap text-primary">
               Ver tudo
             </Link>
           }
@@ -263,20 +285,20 @@ export default async function AdminHomePage() {
               ))}
             </ul>
           </div>
-        </Panel>
+        </Panel>)}
 
         {/* Presença por turma */}
-        <Panel
+        {team && (<Panel
           title="Presença por turma"
           action={
-            <Link href="/admin/relatorios" className="-my-2 flex min-h-11 shrink-0 items-center px-1 text-sm font-semibold whitespace-nowrap text-primary">
+            <Link href="/admin/relatorios" className="-my-2 flex min-h-10 shrink-0 items-center px-1 text-sm font-semibold whitespace-nowrap text-primary">
               Relatórios
             </Link>
           }
         >
           <p className="text-muted-foreground">
             Média geral{" "}
-            <span className="font-heading text-3xl text-foreground">
+            <span className="font-heading text-xl text-foreground">
               {data.avgAttendancePct !== null ? `${data.avgAttendancePct}%` : "-"}
             </span>{" "}
             em {data.activeAthleteCount} atletas ativos
@@ -288,7 +310,7 @@ export default async function AdminHomePage() {
                 <li key={category.id}>
                   <div className="flex items-baseline justify-between gap-3">
                     <span className="font-semibold">{category.name}</span>
-                    <span className="font-heading text-2xl">{pct !== null ? `${pct}%` : "-"}</span>
+                    <span className="font-heading text-xl">{pct !== null ? `${pct}%` : "-"}</span>
                   </div>
                   <div className="mt-1 h-3 overflow-hidden rounded-full bg-secondary">
                     <div
@@ -302,11 +324,11 @@ export default async function AdminHomePage() {
               <li className="rounded-xl bg-secondary px-4 py-3 text-muted-foreground">Ainda não teve chamada neste mês.</li>
             )}
           </ul>
-        </Panel>
+        </Panel>)}
       </div>
 
       {/* Aniversariantes */}
-      {(data.birthdaysToday.length > 0 || data.birthdaysRest.length > 0) && (
+      {team && (data.birthdaysToday.length > 0 || data.birthdaysRest.length > 0) && (
         <Panel
           title={
             <span className="flex items-center gap-2">
@@ -326,7 +348,7 @@ export default async function AdminHomePage() {
                 >
                   <AthleteAvatar name={a.full_name} className="size-14" />
                   <p className="text-sm leading-tight font-bold">{a.full_name.split(" ").slice(0, 2).join(" ")}</p>
-                  <p className="font-heading text-3xl leading-none">
+                  <p className="font-heading text-xl leading-none">
                     {today ? "HOJE" : `${a.birth_date.slice(8, 10)}/${a.birth_date.slice(5, 7)}`}
                   </p>
                   <Button variant={today ? "whatsapp" : "outline"} size="sm" asChild>
