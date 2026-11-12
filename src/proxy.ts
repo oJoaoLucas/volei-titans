@@ -122,6 +122,12 @@ export async function proxy(request: NextRequest) {
   const loggedIn = role !== null;
 
   if (isLoginPage) {
+    // ?sair=1 vem do servidor quando a sessão foi derrubada (senha vazou): apaga o cookie e mostra o login
+    if (request.nextUrl.searchParams.get("sair") === "1") {
+      const res = NextResponse.next();
+      res.cookies.delete(COOKIE_NAME);
+      return res;
+    }
     if (loggedIn) {
       return NextResponse.redirect(new URL("/admin", request.url));
     }

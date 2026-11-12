@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isRealDate } from "@/lib/utils/format";
 
 export const TRIAL_STATUSES = ["novo", "agendada", "compareceu", "desistiu"] as const;
 
@@ -26,7 +27,7 @@ export function parseTrialFormData(formData: FormData) {
 }
 
 export const trialScheduleSchema = z.object({
-  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Escolha a data da aula"),
+  date: z.string().refine(isRealDate, "Escolha a data da aula"),
   note: z.string().trim().max(500, "Anotação muito longa").optional(),
 });
 

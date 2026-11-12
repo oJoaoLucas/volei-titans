@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { CalendarCheck, CaretRight, CheckCircle, ChartBar, Circle, PencilSimpleLine, Users } from "@phosphor-icons/react/dist/ssr";
+import { CalendarCheck, CaretRight, CheckCircle, ChartBar, Circle, ClockCounterClockwise, PencilSimpleLine, Users } from "@phosphor-icons/react/dist/ssr";
 import { listCategories } from "@/lib/data/categories";
 import { countActiveAthletesByCategory } from "@/lib/data/athletes";
-import { listOpenTrainings, listTrainingsWithCounts } from "@/lib/data/trainings";
+import { listOpenTrainings, listTrainingsPage, listTrainingsWithCounts } from "@/lib/data/trainings";
 import { OpenTrainings } from "@/components/admin/OpenTrainings";
 import { MonthCalendar } from "@/components/admin/MonthCalendar";
 import { PageHeader } from "@/components/admin/PageHeader";
@@ -35,11 +35,13 @@ export default async function ChamadaPage({
   const monthStart = `${y}-${String(m).padStart(2, "0")}-01`;
   const monthEnd = `${y}-${String(m).padStart(2, "0")}-${String(new Date(Date.UTC(y, m, 0)).getUTCDate()).padStart(2, "0")}`;
 
-  const [categories, athleteCounts, monthTrainings, openTrainings] = await Promise.all([
+  const [categories, athleteCounts, monthTrainings, openTrainings, recent] = await Promise.all([
     listCategories({ onlyActive: true }),
     countActiveAthletesByCategory(),
     listTrainingsWithCounts({ from: monthStart, to: monthEnd }),
     listOpenTrainings(),
+    // atalho para as chamadas antigas: as últimas feitas, de qualquer turma
+    listTrainingsPage({ onlyClosed: true, page: 1, pageSize: 6 }),
   ]);
 
   const marks: Record<string, number> = {};
@@ -116,11 +118,18 @@ export default async function ChamadaPage({
         title="Chamada"
         description="Escolha o dia no calendário e depois a turma."
         actions={
-          <Button asChild variant="outline" size="sm">
-            <Link href="/admin/relatorios">
-              <ChartBar className="size-5" weight="duotone" /> Relatórios
-            </Link>
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button asChild variant="outline" size="sm">
+              <Link href="/admin/relatorios?aba=historico">
+                <ClockCounterClockwise className="size-5" weight="duotone" /> Chamadas antigas
+              </Link>
+            </Button>
+            <Button asChild variant="outline" size="sm">
+              <Link href="/admin/relatorios">
+                <ChartBar className="size-5" weight="duotone" /> Relatórios
+              </Link>
+            </Button>
+          </div>
         }
       />
 
@@ -180,6 +189,40 @@ export default async function ChamadaPage({
           )}
         </Panel>
       </div>
+
+      {recent.items.length > 0 && (
+        <Panel title="Últimas chamadas feitas">
+          <ul className="divide-y divide-border">
+            {recent.items.map((t) => {
+              const { label: dayLabel } = longDate(t.date);
+              return (
+                <li key={t.id}>
+                  <Link
+                    href={`/admin/chamada/${t.id}`}
+                    className="flex items-center gap-3 py-3 outline-none transition-colors duration-150 focus-visible:bg-secondary/60 [@media(hover:hover)]:hover:bg-secondary/40"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-bold">{t.categories?.name ?? "Todas as turmas"}</p>
+                      <p className="truncate text-sm text-muted-foreground">
+                        {dayLabel}/{t.date.slice(0, 4)} · {t.counts.presente} presentes, {t.counts.faltou} faltas
+                        {t.counts.justificada > 0 ? `, ${t.counts.justificada} justificadas` : ""}
+                      </p>
+                    </div>
+                    <CaretRight className="size-5 shrink-0 text-muted-foreground" weight="bold" />
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+          {recent.total > recent.items.length && (
+            <Button asChild variant="outline" className="mt-3 w-full sm:w-auto">
+              <Link href="/admin/relatorios?aba=historico">
+                <ClockCounterClockwise className="size-5" /> Ver todas as {recent.total} chamadas
+              </Link>
+            </Button>
+          )}
+        </Panel>
+      )}
     </div>
   );
 }

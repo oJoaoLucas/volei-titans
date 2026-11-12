@@ -42,7 +42,7 @@ export function AccessButton({ athleteId, name, hasAccess }: { athleteId: string
 
   return (
     <>
-      <Button type="button" size="sm" variant={hasAccess ? "outline" : "default"} onClick={generate} disabled={isPending}>
+      <Button type="button" size="sm" variant={hasAccess ? "outline" : "default"} onClick={generate} disabled={isPending} className="w-36">
         <Key className="size-4" /> {isPending ? "Gerando..." : hasAccess ? "Nova senha" : "Gerar acesso"}
       </Button>
       <Dialog open={!!issued} onOpenChange={(open) => !open && setIssued(null)}>

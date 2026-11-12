@@ -1,7 +1,8 @@
 import { Logo } from "@/components/brand/Logo";
 import { LoginForm } from "@/components/admin/LoginForm";
 
-export default function LoginPage() {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ [key: string]: string | string[] | undefined }> }) {
+  const ended = (await searchParams).sair === "1";
   return (
     <div className="public-shell-navy flex min-h-dvh flex-col bg-header text-header-foreground md:flex-row">
       {/* Marca */}
@@ -17,6 +18,11 @@ export default function LoginPage() {
         <div className="mx-auto w-full max-w-sm">
           <h2 className="text-3xl">Entrar</h2>
           <p className="mt-2 mb-7 text-muted-foreground">Escolha o seu usuário e digite a senha.</p>
+          {ended && (
+            <p role="status" className="-mt-3 mb-5 rounded-xl bg-secondary px-3.5 py-2.5 text-sm">
+              Sua sessão terminou. Entre de novo.
+            </p>
+          )}
           <LoginForm />
         </div>
       </section>

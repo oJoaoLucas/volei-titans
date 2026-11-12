@@ -126,6 +126,8 @@ export async function listTrainingsPage(params: {
   from?: string;
   to?: string;
   categoryId?: string | null;
+  /** só as já fechadas (as em andamento ficam de fora) */
+  onlyClosed?: boolean;
   page: number;
   pageSize: number;
 }): Promise<{ items: TrainingWithCounts[]; total: number }> {
@@ -139,6 +141,7 @@ export async function listTrainingsPage(params: {
   if (params.from) query = query.gte("date", params.from);
   if (params.to) query = query.lte("date", params.to);
   if (params.categoryId) query = query.eq("category_id", params.categoryId);
+  if (params.onlyClosed) query = query.not("closed_at", "is", null);
 
   const { data, error, count } = await query;
   if (error) throw new Error(error.message);

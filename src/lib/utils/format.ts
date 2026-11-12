@@ -85,8 +85,16 @@ export function formatPhoneInput(value: string): string {
 /** Só dígitos, com o 55 do Brasil na frente — formato exigido pelo link wa.me. */
 export function phoneToWhatsappDigits(phone: string): string {
   const digits = phone.replace(/\D/g, "");
-  if (digits.startsWith("55")) return digits;
+  // já veio com o 55 do país (12 ou 13 dígitos). Só "começar com 55" confundia o DDD 55 (RS) com o país
+  if (digits.startsWith("55") && (digits.length === 12 || digits.length === 13)) return digits;
   return `55${digits}`;
+}
+
+/** AAAA-MM-DD que existe no calendário (recusa 30/02, 31/04...). */
+export function isRealDate(v: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
+  const d = new Date(`${v}T12:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v;
 }
 
 export function initials(fullName: string): string {

@@ -33,7 +33,7 @@ export default async function PatrocinadorPage({ params }: { params: Promise<{ i
           <PageHeader title={sponsor.name} description={sponsor.active ? "Patrocinador ativo" : "Patrocinador inativo"} />
           <div className="mt-3 flex flex-wrap gap-2">
             <SponsorDialog sponsor={sponsor} logoUrl={logoUrl} />
-            <DeleteSponsorButton id={sponsor.id} name={sponsor.name} paymentCount={sponsor.payments.length} />
+            <DeleteSponsorButton id={sponsor.id} name={sponsor.name} paymentCount={sponsor.payments.length} active={sponsor.active} />
           </div>
         </div>
       </div>

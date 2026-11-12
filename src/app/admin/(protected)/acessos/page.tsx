@@ -77,9 +77,12 @@ export default async function AcessosPage({ searchParams }: { searchParams: Prom
                     <StatusLabel s={s} />
                   </div>
                 </div>
-                <div className="flex items-center gap-1">
+                {/* colunas fixas (botão de largura fixa + espaço do "tirar acesso" mesmo vazio): tudo alinhado na lista */}
+                <div className="ml-auto grid grid-cols-[9rem_2.25rem] items-center gap-1">
                   <AccessButton athleteId={a.id} name={a.full_name} hasAccess={s.kind !== "sem_acesso"} />
-                  {s.kind !== "sem_acesso" && (
+                  {s.kind === "sem_acesso" ? (
+                    <span aria-hidden />
+                  ) : (
                     <ConfirmButton
                       variant="ghost"
                       className="h-9 w-9 shrink-0 px-0 text-muted-foreground"

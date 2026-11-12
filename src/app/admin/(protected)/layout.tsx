@@ -11,7 +11,8 @@ import { LiveRefresh } from "@/components/realtime/LiveRefresh";
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const session = await getSession();
   if (!session) {
-    redirect("/admin/entrar");
+    // ?sair=1: o proxy apaga o cookie (se a sessão foi derrubada, ele ainda parece válido e daria volta infinita)
+    redirect("/admin/entrar?sair=1");
   }
 
   // os números do menu são de inscrições, aulas e chamadas: o financeiro não vê essas telas

@@ -1,31 +1,52 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Trash } from "@phosphor-icons/react/dist/ssr";
+import { Pause, Play, Trash } from "@phosphor-icons/react/dist/ssr";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
-import { deletePaymentAction, deleteSponsorAction } from "@/app/admin/(protected)/patrocinadores/actions";
+import { deletePaymentAction, deleteSponsorAction, setSponsorActiveAction } from "@/app/admin/(protected)/patrocinadores/actions";
 
-export function DeleteSponsorButton({ id, name, paymentCount }: { id: string; name: string; paymentCount: number }) {
+/**
+ * Inativar é o caminho normal: os pagamentos continuam no caixa dos meses passados.
+ * Apagar só aparece para quem nunca pagou (cadastro feito por engano).
+ */
+export function DeleteSponsorButton({ id, name, paymentCount, active }: { id: string; name: string; paymentCount: number; active: boolean }) {
   const router = useRouter();
   return (
-    <ConfirmButton
-      variant="outline"
-      className="text-destructive"
-      title={`Apagar ${name}?`}
-      description={
-        paymentCount > 0
-          ? `Isso apaga também os ${paymentCount} pagamentos registrados e todos os comprovantes e o logo. Não dá pra desfazer.`
-          : "Apaga o patrocinador e o logo. Não dá pra desfazer."
-      }
-      confirmLabel="Apagar"
-      successMessage="Patrocinador apagado."
-      onConfirm={async () => {
-        await deleteSponsorAction(id);
-        router.replace("/admin/patrocinadores");
-      }}
-    >
-      <Trash className="size-4" /> Apagar
-    </ConfirmButton>
+    <>
+      <ConfirmButton
+        variant="outline"
+        title={active ? `Inativar ${name}?` : `Reativar ${name}?`}
+        description={
+          active
+            ? "Sai da lista de ativos. Os pagamentos e comprovantes continuam no caixa e na prestação de contas. Dá pra reativar quando quiser."
+            : "Volta para a lista de patrocinadores ativos."
+        }
+        confirmLabel={active ? "Inativar" : "Reativar"}
+        successMessage={active ? "Patrocinador inativado." : "Patrocinador reativado."}
+        onConfirm={async () => {
+          await setSponsorActiveAction(id, !active);
+          router.refresh();
+        }}
+      >
+        {active ? <Pause className="size-4" /> : <Play className="size-4" />} {active ? "Inativar" : "Reativar"}
+      </ConfirmButton>
+      {paymentCount === 0 && (
+        <ConfirmButton
+          variant="outline"
+          className="text-destructive"
+          title={`Apagar ${name}?`}
+          description="Apaga o patrocinador e o logo. Não dá pra desfazer."
+          confirmLabel="Apagar"
+          successMessage="Patrocinador apagado."
+          onConfirm={async () => {
+            await deleteSponsorAction(id);
+            router.replace("/admin/patrocinadores");
+          }}
+        >
+          <Trash className="size-4" /> Apagar
+        </ConfirmButton>
+      )}
+    </>
   );
 }
 

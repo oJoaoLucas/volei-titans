@@ -152,7 +152,8 @@ export default async function RelatoriosPage({
         </div>
       )}
 
-      <div className="flex gap-1 overflow-x-auto rounded-full bg-secondary p-1.5" role="tablist" aria-label="Tipo de relatório">
+      {/* no celular as abas quebram em duas linhas (antes rolavam de lado e a escolhida ficava fora da tela) */}
+      <div className="grid grid-cols-2 gap-1 rounded-3xl bg-secondary p-1.5 sm:flex sm:rounded-full" role="tablist" aria-label="Tipo de relatório">
         {TABS.map((tab) => {
           const Icon = tab.icon;
           const active = aba === tab.value;
@@ -163,11 +164,11 @@ export default async function RelatoriosPage({
               role="tab"
               aria-selected={active}
               className={cn(
-                "flex min-h-10 flex-1 items-center justify-center gap-2 rounded-full px-4 text-base font-semibold whitespace-nowrap transition-[background-color,color] duration-150",
+                "flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-full px-2 text-sm font-semibold whitespace-nowrap transition-[background-color,color] duration-150 last:col-span-2 sm:gap-2 sm:px-4 sm:text-base",
                 active ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
               )}
             >
-              <Icon className="size-5" weight={active ? "fill" : "regular"} />
+              <Icon className="hidden size-5 shrink-0 min-[400px]:block" weight={active ? "fill" : "regular"} />
               {tab.label}
             </Link>
           );

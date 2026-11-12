@@ -10,6 +10,7 @@ import {
   createSponsorPayment,
   deleteSponsor,
   deleteSponsorPayment,
+  setSponsorActive,
   updateSponsor,
   updateSponsorPayment,
 } from "@/lib/data/finance";
@@ -89,6 +90,13 @@ export async function saveSponsorAction(id: string | null, formData: FormData): 
     await removeFinanceFiles([uploaded]);
     return { ok: false, error: "Não deu pra salvar agora. Tente de novo." };
   }
+}
+
+export async function setSponsorActiveAction(id: string, active: boolean): Promise<void> {
+  const session = await requireSession(MONEY);
+  await setSponsorActive(id, active);
+  await logAction({ actorName: session.actorName, action: active ? "reativar_patrocinador" : "inativar_patrocinador", entity: "sponsors", entityId: id });
+  revalidateSponsor(id);
 }
 
 export async function deleteSponsorAction(id: string): Promise<void> {

@@ -179,10 +179,18 @@ export async function updateSponsor(id: string, input: SponsorInput, newLogo?: s
   if (newLogo !== undefined && old?.logo_path && old.logo_path !== newLogo) await removeFinanceFiles([old.logo_path]);
 }
 
-/** Apaga o patrocinador, os pagamentos dele e os arquivos (logo e comprovantes). */
+/** Inativa ou reativa. É o caminho de quem já pagou: os pagamentos continuam no caixa dos meses passados. */
+export async function setSponsorActive(id: string, active: boolean) {
+  const { error } = await supabaseAdmin.from("sponsors").update({ active }).eq("id", id);
+  if (error) throw new Error(error.message);
+}
+
+/** Apaga o patrocinador e os arquivos. Só para quem não tem pagamento (quem tem, inativa). */
 export async function deleteSponsor(id: string) {
   const s = await getSponsor(id);
   if (!s) return;
+  // apagar levaria os pagamentos junto (cascade) e mudaria o saldo de meses já prestados
+  if (s.payments.length > 0) throw new Error("Este patrocinador tem pagamentos. Inative em vez de apagar.");
   const { error } = await supabaseAdmin.from("sponsors").delete().eq("id", id);
   if (error) throw new Error(error.message);
   await removeFinanceFiles([s.logo_path, ...s.payments.map((p) => p.receipt_path)]);
