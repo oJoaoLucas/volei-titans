@@ -63,6 +63,9 @@ export function SiteFooter() {
           <Link href="/inscricao" className={linkClass}>
             Ficha de inscrição
           </Link>
+          <Link href="/novidades" className={linkClass}>
+            Novidades
+          </Link>
           <Link href="/galeria" className={linkClass}>
             Galeria de fotos
           </Link>

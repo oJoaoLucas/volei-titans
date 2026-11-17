@@ -52,7 +52,7 @@ export const ABOUT = {
   title: "Uma associação que leva o vôlei pra comunidade",
   paragraphs: [
     "O Vôlei Titans Araras nasceu da vontade de transformar a paixão pelo voleibol em esporte de verdade, com saúde e convivência no meio.",
-    "Os treinos são abertos a homens e mulheres a partir de 18 anos, com professor especializado e acompanhamento técnico.",
+    "Os treinos são abertos a homens e mulheres a partir de 18 anos, com professor especializado e acompanhamento técnico. Quem tem de 12 a 15 anos treina no Titans Teens.",
   ],
   quote: "Esporte que conecta pessoas e constrói histórias.",
   identity: [
@@ -72,7 +72,7 @@ export const BENEFITS = [
 ] as const;
 
 export const STEPS = [
-  { title: "Escolha a turma", text: "Feminino ou masculino, 18+ ou 30+. Veja acima os dias de cada uma." },
+  { title: "Escolha a turma", text: "Feminino ou masculino, 18+, 30+ ou Titans Teens. Veja acima os dias de cada uma." },
   { title: "Peça a aula experimental", text: "Deixe seu nome e WhatsApp. A equipe chama pra combinar o dia." },
   { title: "Venha treinar", text: "Venha de roupa de treino e tênis. Bola e rede ficam por nossa conta." },
 ] as const;
@@ -94,7 +94,10 @@ export const FAQ = [
     q: "Preciso saber jogar?",
     a: "É importante já ter noções básicas de vôlei. Se faz tempo que você não joga, fala com a gente no WhatsApp. A equipe ajuda a escolher a turma.",
   },
-  { q: "Qual a idade mínima?", a: "18 anos. As turmas 30+ são para quem já fez 30." },
+  {
+    q: "Qual a idade mínima?",
+    a: "Nas turmas adultas, 18 anos. As turmas 30+ são para quem já fez 30. Jovens de 12 a 15 anos treinam no Titans Teens, que tem lista de espera.",
+  },
   {
     q: "Onde e quando são os treinos?",
     a: `Na quadra coberta da ${SITE.address.place}, no ${SITE.address.district}. Cada turma treina em dias e horários diferentes, ${SITE.trainingWindow}.`,

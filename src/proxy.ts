@@ -56,8 +56,11 @@ export async function proxy(request: NextRequest) {
   const rawHost = request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? "";
   const host = rawHost.split(",")[0].trim().toLowerCase().split(":")[0];
 
-  // a galeria é do site principal; nos subdomínios ela leva pra lá
-  if ((host === SIGNUP_HOST || host === PANEL_HOST || host === ATHLETE_HOST) && pathname.startsWith("/galeria")) {
+  // a galeria e as novidades são do site principal; nos subdomínios elas levam pra lá
+  if (
+    (host === SIGNUP_HOST || host === PANEL_HOST || host === ATHLETE_HOST) &&
+    (pathname.startsWith("/galeria") || pathname.startsWith("/novidades"))
+  ) {
     return NextResponse.redirect(new URL(`${pathname}${search}`, `https://${ROOT_DOMAIN}`));
   }
 

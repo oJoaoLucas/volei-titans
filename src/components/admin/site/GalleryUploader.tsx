@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import imageCompression from "browser-image-compression";
 import { CircleNotch, ImagesSquare, UploadSimple, X } from "@phosphor-icons/react/dist/ssr";
 import { toast } from "sonner";
 import { cn } from "cn";
@@ -12,7 +11,7 @@ import { uploadGalleryPhotoAction } from "@/app/admin/(protected)/site/actions";
 import { GALLERY_TAGS, type GalleryTag } from "@/lib/types";
 import { GALLERY_TAG_LABELS } from "./labels";
 
-import { GALLERY_IMAGE_MAX_BYTES, GALLERY_IMAGE_MAX_SIDE } from "@/lib/site/gallery-image-limits";
+import { compressPhoto } from "./compress-photo";
 
 const MAX_FILES = 30;
 type PreparedPhoto = { file: File; width: number; height: number; originalName: string; originalBytes: number; caption: string; preview: string };
@@ -20,24 +19,8 @@ const kb = (bytes: number) => `${Math.round(bytes / 1024)} KB`;
 
 /** Comprime antes da seleção terminar. Nunca envia o original se a compressão falhar. */
 async function prepare(file: File): Promise<PreparedPhoto> {
-  const compressed = await imageCompression(file, {
-    maxWidthOrHeight: GALLERY_IMAGE_MAX_SIDE,
-    maxSizeMB: GALLERY_IMAGE_MAX_BYTES / (1024 * 1024),
-    fileType: "image/webp",
-    initialQuality: 0.78,
-    useWebWorker: true,
-  });
-  // Alguns navegadores exportam JPEG quando WebP não está disponível.
-  if (!["image/webp", "image/jpeg", "image/png"].includes(compressed.type) || compressed.size > GALLERY_IMAGE_MAX_BYTES) {
-    throw new Error("Não foi possível comprimir a foto até 400 KB. Tente exportá-la em JPG ou WebP.");
-  }
-  const ext = compressed.type === "image/webp" ? "webp" : compressed.type === "image/jpeg" ? "jpg" : "png";
-  const out = new File([compressed], `foto.${ext}`, { type: compressed.type });
-  const bitmap = await createImageBitmap(out);
-  const size = { width: bitmap.width, height: bitmap.height };
-  bitmap.close();
-  if (Math.max(size.width, size.height) > GALLERY_IMAGE_MAX_SIDE) throw new Error("A foto não foi redimensionada. Escolha outro arquivo.");
-  return { file: out, ...size, originalName: file.name, originalBytes: file.size, caption: "", preview: URL.createObjectURL(out) };
+  const out = await compressPhoto(file);
+  return { ...out, originalName: file.name, originalBytes: file.size, caption: "", preview: URL.createObjectURL(out.file) };
 }
 
 /**

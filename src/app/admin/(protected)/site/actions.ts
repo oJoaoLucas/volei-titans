@@ -11,6 +11,7 @@ import {
   getGalleryPhoto,
   updateGalleryPhoto,
 } from "@/lib/data/gallery";
+import { galleryFileInUse } from "@/lib/data/news";
 import { removeGalleryImage, uploadGalleryImage } from "@/lib/storage/gallery";
 import { GALLERY_TAGS } from "@/lib/types";
 import { galleryPhotoUpdateSchema, galleryTagsSchema, type GalleryPhotoUpdateInput } from "@/lib/validation/site";
@@ -111,7 +112,8 @@ export async function deleteGalleryPhotoAction(id: string) {
   const photo = await getGalleryPhoto(id);
   if (!photo) return;
   await deleteGalleryPhotoRow(id);
-  await removeGalleryImage(photo.storage_path);
+  // a foto pode ser capa de uma notícia: aí o arquivo fica, só sai da galeria
+  if (!(await galleryFileInUse(photo.storage_path))) await removeGalleryImage(photo.storage_path);
   await logAction({ actorName: session.actorName, action: "excluir_foto_galeria", entity: "gallery_photos", entityId: id });
   refresh();
 }

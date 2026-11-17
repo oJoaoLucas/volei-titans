@@ -1,4 +1,5 @@
-import { ArrowSquareOut, ImagesSquare } from "@phosphor-icons/react/dist/ssr";
+import Link from "next/link";
+import { ArrowSquareOut, ImagesSquare, Newspaper } from "@phosphor-icons/react/dist/ssr";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { Panel } from "@/components/admin/Panel";
 import { EmptyState } from "@/components/brand/EmptyState";
@@ -20,11 +21,18 @@ export default async function SitePage() {
         title="Site"
         description="Gerencie as fotos da galeria e os destaques da página inicial."
         actions={
-          <Button variant="outline" asChild>
-            <a href="/" target="_blank" rel="noreferrer">
-              <ArrowSquareOut className="size-4" /> Ver o site
-            </a>
-          </Button>
+          <>
+            <Button variant="outline" asChild>
+              <Link href="/admin/site/novidades">
+                <Newspaper className="size-4" /> Novidades
+              </Link>
+            </Button>
+            <Button variant="outline" asChild>
+              <a href="/" target="_blank" rel="noreferrer">
+                <ArrowSquareOut className="size-4" /> Ver o site
+              </a>
+            </Button>
+          </>
         }
       />
       <Panel title="Enviar fotos">

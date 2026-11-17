@@ -10,6 +10,7 @@ import { cn } from "cn";
 const LINKS = [
   { href: "/#quem-somos", label: "Quem somos" },
   { href: "/#turmas", label: "Turmas" },
+  { href: "/novidades", label: "Novidades" },
   { href: "/galeria", label: "Galeria" },
   { href: "/#onde", label: "Onde treinamos" },
   { href: "/#contato", label: "Fale conosco" },

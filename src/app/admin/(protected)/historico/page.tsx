@@ -8,6 +8,11 @@ import { EmptyState } from "@/components/brand/EmptyState";
 import { formatDateTime } from "@/lib/utils/format";
 
 const ACTION_LABELS: Record<string, string> = {
+  criar_noticia: "Publicou notícia no site",
+  editar_noticia: "Editou notícia do site",
+  publicar_noticia: "Mostrou notícia no site",
+  esconder_noticia: "Escondeu notícia do site",
+  excluir_noticia: "Excluiu notícia do site",
   login: "Entrou no sistema",
   logout: "Saiu do sistema",
   criar_categoria: "Criou categoria",

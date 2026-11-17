@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 /** Descrição padrão do site: layout e landing usam a mesma. */
 export const SITE_DESCRIPTION =
-  "Associação Esportiva Titans Araras: treinos de vôlei para adultos, feminino e masculino, 18+ e 30+, com professor. Agende sua aula experimental.";
+  "Associação Esportiva Titans Araras: treinos de vôlei para adultos, feminino e masculino, 18+ e 30+, e Titans Teens de 12 a 15 anos, com professor. Agende sua aula experimental.";
 
 /**
  * Metadados de uma rota pública. Não define `openGraph` de propósito: o objeto de uma página

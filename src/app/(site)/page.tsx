@@ -10,6 +10,8 @@ import {
   Clock,
 } from "@phosphor-icons/react/dist/ssr";
 import { GalleryImage } from "@/components/site/GalleryImage";
+import { NewsCard } from "@/components/site/NewsCard";
+import { TrophyHighlight } from "@/components/site/TrophyHighlight";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { Reveal } from "@/components/site/Reveal";
 import { HeroSlides } from "@/components/site/HeroSlides";
@@ -20,6 +22,7 @@ import { MapFacade } from "@/components/site/MapFacade";
 import { ContactSection } from "@/components/site/ContactSection";
 import { listCategories } from "@/lib/data/categories";
 import { listPublicGallery } from "@/lib/data/gallery";
+import { listPublicNews } from "@/lib/data/news";
 import {
   ABOUT,
   BENEFITS,
@@ -48,9 +51,10 @@ export const revalidate = 300;
 const container = "mx-auto w-full max-w-[1320px] px-4 sm:px-6 lg:px-10";
 
 export default async function HomePage() {
-  const [categories, featured] = await Promise.all([
+  const [categories, featured, news] = await Promise.all([
     listCategories({ onlyActive: true }).catch(() => []),
     listPublicGallery({ featuredOnly: true, limit: 6 }),
+    listPublicNews({ limit: 3 }),
   ]);
   const turmas = toSiteTurmas(categories);
 
@@ -133,7 +137,7 @@ export default async function HomePage() {
                 style={{ "--d": 320 } as React.CSSProperties}
               />
               <p className="site-rise mt-7 max-w-[34ch] text-[1.1rem] leading-relaxed text-white/85" style={{ "--d": 420 } as React.CSSProperties}>
-                Treinos de vôlei para adultos em Araras, no feminino e no masculino, 18+ e 30+, com professor na quadra.
+                Treinos de vôlei em Araras, no feminino e no masculino, com professor na quadra. Turmas 18+, 30+ e Titans Teens.
               </p>
               <div className="site-rise mt-8 flex flex-col gap-3 sm:flex-row" style={{ "--d": 540 } as React.CSSProperties}>
                 <Link
@@ -255,60 +259,32 @@ export default async function HomePage() {
 
         {/* ===== Conquistas + galeria ===== */}
         <section className="bg-[#0a0d19] py-10 md:py-28">
-          <div className={`${container} grid items-center gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16`}>
-            <Reveal from="curtain" className="relative">
-              <Image
-                src={PHOTOS.trophyTeam.src}
-                alt={PHOTOS.trophyTeam.alt}
-                width={PHOTOS.trophyTeam.width}
-                height={PHOTOS.trophyTeam.height}
-                sizes="(min-width: 64rem) 40vw, 100vw"
-                quality={85}
-                className="aspect-[4/3] w-full rounded-2xl object-cover object-[50%_65%] lg:aspect-[4/5]"
-              />
-            </Reveal>
-            <div>
-              <h2 className="text-[clamp(2.2rem,6vw,4.6rem)]">
-                  O troféu veio <span className="text-gold">pra casa</span>
+          {news.length > 0 ? (
+            <div className={container}>
+              <div className="flex flex-wrap items-end justify-between gap-4">
+                <h2 className="text-[clamp(2.2rem,6vw,4.6rem)]">
+                  Novidades do <span className="text-gold">Titans</span>
                 </h2>
-              <Reveal delay={0.08}>
-                <div className="mt-8 flex items-end gap-4 font-heading leading-none" aria-label="Placar da final: Titans 3, MANDIC 2">
-                  <span className="flex flex-col">
-                    <span className="text-[clamp(3.6rem,12vw,8.5rem)] text-gold">3</span>
-                    <span className="text-xl tracking-wide text-white/80">Titans</span>
-                  </span>
-                  <span className="pb-10 text-4xl text-white/40" aria-hidden="true">
-                    x
-                  </span>
-                  <span className="flex flex-col">
-                    <span className="text-[clamp(3.6rem,12vw,8.5rem)] text-white/90">2</span>
-                    <span className="text-xl tracking-wide text-white/80">MANDIC</span>
-                  </span>
-                </div>
-              </Reveal>
-              <p className="mt-6 max-w-[52ch] text-[1.05rem] leading-relaxed text-white/80">
-                O feminino venceu a MANDIC por 3 sets a 2. Foi jogo de acreditar até o fim, de lutar por cada ponto e de se apoiar
-                nos momentos difíceis.
-              </p>
-              <Reveal delay={0.1} className="mt-10 flex flex-col gap-5 rounded-2xl border border-white/10 bg-[#0f1730] p-4 sm:flex-row sm:items-center">
-                <Image
-                  src={PHOTOS.teamMen.src}
-                  alt={PHOTOS.teamMen.alt}
-                  width={PHOTOS.teamMen.width}
-                  height={PHOTOS.teamMen.height}
-                  sizes="(min-width: 40rem) 12rem, 100vw"
-                  className="aspect-[4/3] w-full rounded-xl object-cover object-[50%_65%] sm:w-48"
-                />
-                <div>
-                  <h3 className="text-[1.9rem] leading-none">Masculino 30+</h3>
-                  <p className="mt-2 leading-relaxed text-white/75">
-                    O time fechou o campeonato com a bandeira erguida e já pensa no próximo. O apito final soou, mas a história está só no
-                    começo.
-                  </p>
-                </div>
-              </Reveal>
+                <Link
+                  href="/novidades"
+                  className="group inline-flex h-12 items-center gap-2 rounded-full border border-white/25 px-6 text-sm font-bold text-white transition-[border-color,background-color,transform] duration-200 hover:border-gold hover:bg-white/5 active:scale-[0.97]"
+                >
+                  Ver todas as novidades
+                  <ArrowRight weight="bold" className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+                </Link>
+              </div>
+              {/* celular: rolagem horizontal com snap (mais curto que 3 cartões empilhados); a partir de md, 3 colunas */}
+              <ul className="-mx-4 mt-6 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:px-6 sm:scroll-px-6 md:mx-0 md:mt-10 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:px-0 md:pb-0 lg:gap-8">
+                {news.map((n, i) => (
+                  <Reveal as="li" key={n.id} delay={i * 0.06} className="w-[78%] shrink-0 snap-start sm:w-[55%] md:w-auto">
+                    <NewsCard news={n} tone="dark" sizes="(min-width: 64rem) 30vw, (min-width: 48rem) 33vw, 78vw" />
+                  </Reveal>
+                ))}
+              </ul>
             </div>
-          </div>
+          ) : (
+            <TrophyHighlight containerClass={container} />
+          )}
 
           <div className={`${container} mt-10 md:mt-28`}>
             <div className="flex flex-wrap items-end justify-between gap-4">

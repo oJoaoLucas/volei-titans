@@ -171,3 +171,21 @@ export type GalleryPhoto = {
   created_by: string | null;
   created_at: string;
 };
+
+/** Notícia do site (migration 0029). A capa mora no bucket site-gallery. */
+export type SiteNews = {
+  id: string;
+  slug: string;
+  title: string;
+  summary: string;
+  body: string;
+  news_date: string;
+  cover_path: string | null;
+  cover_width: number | null;
+  cover_height: number | null;
+  instagram_url: string | null;
+  published: boolean;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+};

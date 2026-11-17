@@ -14,6 +14,7 @@ import {
   HandWaving,
   House,
   Key,
+  Newspaper,
   Ruler,
   Stack,
   Tray,
@@ -61,7 +62,8 @@ export const NAV_GROUPS: { label: string | null; items: NavItem[] }[] = [
     items: [
       { href: "/admin/categorias", label: "Turmas", icon: Stack },
       { href: "/admin/acessos", label: "Acesso dos atletas", icon: Key },
-      { href: "/admin/site", label: "Site", icon: Globe },
+      { href: "/admin/site", label: "Site", icon: Globe, exact: true },
+      { href: "/admin/site/novidades", label: "Novidades", icon: Newspaper },
       { href: "/admin/exportar", label: "Exportar", icon: DownloadSimple },
       { href: "/admin/historico", label: "Histórico", icon: ClockCounterClockwise },
       { href: "/admin/configuracoes", label: "Configurações", icon: Gear },
