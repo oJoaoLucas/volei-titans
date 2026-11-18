@@ -79,8 +79,10 @@ export default async function NewsPage({ params }: Props) {
               width={news.cover.width}
               height={news.cover.height}
               priority
-              sizes="(min-width: 83rem) 1240px, 100vw"
-              className="mt-8 h-auto max-h-[75vh] w-full rounded-2xl bg-[#0f1730] object-cover md:mt-12"
+              sizes={news.cover.height > news.cover.width ? "(min-width: 40rem) 30rem, 100vw" : "(min-width: 64rem) 60rem, 100vw"}
+              // a foto aparece inteira: antes, no computador, ela virava uma faixa larga que cortava as pessoas.
+              // Foto em pé fica mais estreita pra não passar muito da altura da tela.
+              className={`mt-8 h-auto w-full rounded-2xl bg-[#0f1730] md:mt-12 ${news.cover.height > news.cover.width ? "max-w-[30rem]" : "max-w-[60rem]"}`}
             />
           )}
 

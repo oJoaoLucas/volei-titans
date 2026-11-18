@@ -8,6 +8,16 @@ const cat = (over: Partial<Category>): Category => ({
 });
 
 describe("toSiteTurmas", () => {
+  it("mostra a turma Sub 12+ como Titans Teens e marca a lista de espera", () => {
+    const [t] = toSiteTurmas([cat({ name: "Sub 12+ Feminino" })]);
+    expect(t.label).toBe("Titans Teens Feminino");
+    expect(t.naipe).toBe("feminino");
+    expect(t.teens).toBe(true);
+    expect(toSiteTurmas([cat({ name: "Titans Teens Masculino Sábado" })])[0]).toMatchObject({ label: "Titans Teens Masculino", teens: true });
+    expect(toSiteTurmas([cat({ name: "Sub 15 Sábado" })])[0]).toMatchObject({ label: "Sub 15", teens: false });
+    expect(toSiteTurmas([cat({ name: "30+ Feminino Seg/Qua" })])[0].teens).toBe(false);
+  });
+
   it("tira os dias do nome e detecta o naipe", () => {
     const [t] = toSiteTurmas([cat({ name: "30+ Feminino Seg/Qua", training_days: [1, 3], training_time: "19:30:00" })]);
     expect(t.label).toBe("30+ Feminino");

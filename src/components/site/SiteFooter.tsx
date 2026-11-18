@@ -20,7 +20,7 @@ export function SiteFooter() {
             </span>
           </Link>
           <p className="max-w-[36ch] text-sm leading-relaxed text-white/70">
-            {SITE.legalName}. Vôlei para adultos em Araras/SP, no feminino e no masculino.
+            {SITE.legalName}. Vôlei em Araras/SP, no feminino e no masculino: turmas 18+, 30+ e Titans Teens.
           </p>
           <div className="flex gap-2">
             <a href={SITE.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram do Titans" className="grid size-11 place-items-center rounded-full border border-white/15 text-white/80 transition-[color,border-color,transform] duration-200 hover:border-gold hover:text-gold active:scale-95">

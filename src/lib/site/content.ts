@@ -33,6 +33,8 @@ export const SITE = {
 export const CTA = {
   trial: { label: "Agendar aula experimental", href: "/inscricao?tipo=experimental" },
   whatsapp: { label: "Falar no WhatsApp" },
+  // o Titans Teens não tem aula experimental: quem quer entrar deixa o nome na lista de espera
+  waitlist: { label: "Entrar na lista de espera" },
 } as const;
 
 export function whatsappHref(message: string) {
@@ -42,6 +44,7 @@ export function whatsappHref(message: string) {
 export const WHATSAPP_MESSAGES = {
   general: "Oi! Vi o site do Titans e quero saber mais sobre as turmas.",
   sponsor: "Oi! Vi o site do Titans e minha empresa quer saber como apoiar o time.",
+  teens: "Oi! Vi o site do Titans e quero colocar um nome na lista de espera do Titans Teens.",
 } as const;
 
 export function trialHref(categoryId?: string) {

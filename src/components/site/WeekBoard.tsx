@@ -5,7 +5,7 @@ import { useState } from "react";
 import { ArrowRight, CaretRight, CheckCircle } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "cn";
 import { Reveal } from "@/components/site/Reveal";
-import { CTA, trialHref } from "@/lib/site/content";
+import { CTA, trialHref, WHATSAPP_MESSAGES, whatsappHref } from "@/lib/site/content";
 import { daysInWords, daysWithArticles, WEEKDAYS_SHORT, type SiteTurma } from "@/lib/site/turmas";
 
 type Filter = "todas" | "feminino" | "masculino";
@@ -14,6 +14,8 @@ const FILTERS: { key: Filter; label: string }[] = [
   { key: "feminino", label: "Feminino" },
   { key: "masculino", label: "Masculino" },
 ];
+const ctaClass =
+  "inline-flex h-12 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#001854] px-4 text-[0.8rem] font-bold text-white transition-[transform,background-color] duration-200 hover:bg-[#00236f] active:scale-[0.97] sm:px-6 sm:text-sm";
 // segunda a sábado: as colunas do quadro
 const DAYS = [1, 2, 3, 4, 5, 6];
 
@@ -123,15 +125,26 @@ export function WeekBoard({ turmas }: { turmas: SiteTurma[] }) {
                   ))}
                 </button>
                 {/* celular: o botão de agendar aparece colado na turma escolhida, sem precisar rolar até o fim do quadro */}
-                {isSelected && (
-                  <Link
-                    href={trialHref(t.id)}
-                    className="flex h-12 items-center justify-center gap-2 bg-gold px-5 text-sm font-bold text-[#0a0d19] transition-transform duration-200 active:scale-[0.98] md:hidden"
-                  >
-                    Agendar aula nesta turma
-                    <ArrowRight weight="bold" className="size-4" />
-                  </Link>
-                )}
+                {isSelected &&
+                  (t.teens ? (
+                    <a
+                      href={whatsappHref(WHATSAPP_MESSAGES.teens)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex h-12 items-center justify-center gap-2 bg-gold px-5 text-sm font-bold text-[#0a0d19] transition-transform duration-200 active:scale-[0.98] md:hidden"
+                    >
+                      {CTA.waitlist.label}
+                      <ArrowRight weight="bold" className="size-4" />
+                    </a>
+                  ) : (
+                    <Link
+                      href={trialHref(t.id)}
+                      className="flex h-12 items-center justify-center gap-2 bg-gold px-5 text-sm font-bold text-[#0a0d19] transition-transform duration-200 active:scale-[0.98] md:hidden"
+                    >
+                      Agendar aula nesta turma
+                      <ArrowRight weight="bold" className="size-4" />
+                    </Link>
+                  ))}
               </li>
             );
           })}
@@ -141,25 +154,29 @@ export function WeekBoard({ turmas }: { turmas: SiteTurma[] }) {
       <div
         aria-live="polite"
         data-whats-float-avoid
-        className="flex flex-col gap-4 rounded-2xl bg-[#e9edf6] p-5 sm:flex-row sm:items-center sm:justify-between md:p-6"
+        className="flex flex-col gap-4 rounded-2xl bg-[#e9edf6] p-5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between md:p-6"
       >
         {selected ? (
-          <p className="text-[#0a0d19]">
+          <p className="text-[#0a0d19] sm:min-w-[16rem] sm:flex-1">
             <span className="font-bold">{selected.label}</span> treina {daysWithArticles(selected.days)}
-            {selected.time ? `, às ${selected.time}` : ""}.
+            {selected.time ? `, às ${selected.time}` : ""}.{selected.teens ? " A turma tem lista de espera." : ""}
           </p>
         ) : (
-          <p className="text-[#4a5268]">
+          <p className="text-[#4a5268] sm:min-w-[16rem] sm:flex-1">
             Toque numa turma pra marcar a aula experimental nela.
           </p>
         )}
-        <Link
-          href={trialHref(selected?.id)}
-          className="inline-flex h-12 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#001854] px-4 text-[0.8rem] font-bold text-white transition-[transform,background-color] duration-200 hover:bg-[#00236f] active:scale-[0.97] sm:px-6 sm:text-sm"
-        >
-          {CTA.trial.label}
-          <ArrowRight weight="bold" className="size-4" />
-        </Link>
+        {selected?.teens ? (
+          <a href={whatsappHref(WHATSAPP_MESSAGES.teens)} target="_blank" rel="noopener noreferrer" className={ctaClass}>
+            {CTA.waitlist.label}
+            <ArrowRight weight="bold" className="size-4" />
+          </a>
+        ) : (
+          <Link href={trialHref(selected?.id)} className={ctaClass}>
+            {CTA.trial.label}
+            <ArrowRight weight="bold" className="size-4" />
+          </Link>
+        )}
       </div>
     </div>
   );
