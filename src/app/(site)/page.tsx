@@ -297,16 +297,22 @@ export default async function HomePage() {
                 <ArrowRight weight="bold" className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" />
               </Link>
             </div>
-            <div className="mt-6 columns-2 gap-3 md:mt-10 md:columns-3 md:gap-4">
+            {/* celular: as fotos em fila, rolando de lado (escolha do João em 17/11; a grade ocupava duas telas).
+                A partir de md volta o mosaico em 3 colunas. */}
+            <div className="max-md:-mx-4 max-md:flex max-md:snap-x max-md:snap-mandatory max-md:scroll-px-4 max-md:gap-3 max-md:overflow-x-auto max-md:px-4 max-md:pb-2 mt-6 md:mt-10 md:columns-3 md:gap-4">
               {mosaic.map((photo, i) => (
-                <Reveal key={photo.src} delay={(i % 3) * 0.06} className={`mb-3 break-inside-avoid md:mb-4${i >= 4 ? " max-md:hidden" : ""}`}>
+                <Reveal
+                  key={photo.src}
+                  delay={(i % 3) * 0.06}
+                  className="max-md:w-[68%] max-md:shrink-0 max-md:snap-start md:mb-4 md:break-inside-avoid"
+                >
                   <GalleryImage
                     src={photo.src}
                     alt={photo.alt}
                     width={photo.width}
                     height={photo.height}
-                    sizes="(min-width: 48rem) 30vw, 50vw"
-                    className="w-full rounded-xl bg-[#0f1730]"
+                    sizes="(min-width: 48rem) 30vw, 68vw"
+                    className="w-full rounded-xl bg-[#0f1730] max-md:aspect-[3/4] max-md:object-cover"
                   />
                 </Reveal>
               ))}
@@ -366,7 +372,7 @@ export default async function HomePage() {
               </p>
               <p className="mt-3 flex items-start gap-2 text-[1.05rem] leading-relaxed text-[#3d4559]">
                 <Clock weight="fill" className="mt-1 size-5 shrink-0 text-[#001854]" aria-hidden="true" />
-                Quadra coberta, treinos {SITE.trainingWindow}.
+                Quadra coberta. Os dias de cada turma estão no quadro das turmas.
               </p>
               <a
                 href={SITE.mapsLink}
@@ -394,7 +400,7 @@ export default async function HomePage() {
               <h2 className="text-[clamp(2rem,5.5vw,4.2rem)] text-[#001854]">Perguntas frequentes</h2>
               <p className="mt-5 max-w-[34ch] leading-relaxed text-[#3d4559]">
                 Ficou alguma dúvida?{" "}
-                <a href={whatsappHref(WHATSAPP_MESSAGES.general)} target="_blank" rel="noopener noreferrer" className="font-bold text-[#004dc5] underline">
+                <a href={whatsappHref(WHATSAPP_MESSAGES.general)} target="_blank" rel="noopener noreferrer" className="-my-2.5 inline-block py-2.5 font-bold text-[#004dc5] underline">
                   {CTA.whatsapp.label}
                 </a>{" "}
                 com a {SITE.whatsapp.contact}.
@@ -413,21 +419,23 @@ export default async function HomePage() {
             </p>
             <ul className="mt-6 grid grid-cols-3 gap-2 md:mt-10 sm:grid-cols-4 sm:gap-3 lg:grid-cols-6">
               {SPONSORS.map((s) => (
-                <li key={s.file} className="overflow-hidden rounded-xl border border-[#e3e7ef] bg-white">
+                // cartões brancos iguais, com o logo centralizado e respiro em volta (escolha do João em 17/11):
+                // os logos chegam com fundos e proporções diferentes, e sem a margem cada um parecia de um tamanho
+                <li key={s.file} className="rounded-xl border border-[#e3e7ef] bg-white p-3 sm:p-4">
                   <Image
                     src={`/site/apoiadores/${s.file}.webp`}
                     alt={s.name}
                     width={600}
                     height={453}
-                    sizes="(min-width: 64rem) 15vw, (min-width: 40rem) 30vw, 45vw"
-                    className="aspect-[4/3] w-full object-contain"
+                    sizes="(min-width: 64rem) 12vw, (min-width: 40rem) 22vw, 28vw"
+                    className="aspect-[4/3] w-full rounded-md object-contain"
                   />
                 </li>
               ))}
             </ul>
             <p className="mt-8 text-[1.02rem] text-[#3d4559]">
               Sua empresa quer estar com a gente?{" "}
-              <a href={whatsappHref(WHATSAPP_MESSAGES.sponsor)} target="_blank" rel="noopener noreferrer" className="font-bold text-[#004dc5] underline">
+              <a href={whatsappHref(WHATSAPP_MESSAGES.sponsor)} target="_blank" rel="noopener noreferrer" className="-my-2.5 inline-block py-2.5 font-bold text-[#004dc5] underline">
                 {CTA.whatsapp.label}
               </a>
               .
@@ -449,7 +457,7 @@ export default async function HomePage() {
                 Vem pro <span className="text-gold">time.</span>
               </h2>
             <p className="mt-6 max-w-[40ch] text-[1.1rem] leading-relaxed text-white/85">
-              As vagas são limitadas por turma. Marque sua aula experimental e venha treinar com a gente.
+              Marque sua aula experimental e venha treinar com a gente.
             </p>
             <Link
               href={CTA.trial.href}

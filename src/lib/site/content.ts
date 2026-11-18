@@ -100,7 +100,7 @@ export const FAQ = [
   },
   {
     q: "Onde e quando são os treinos?",
-    a: `Na quadra coberta da ${SITE.address.place}, no ${SITE.address.district}. Cada turma treina em dias e horários diferentes, ${SITE.trainingWindow}.`,
+    a: `Na quadra coberta da ${SITE.address.place}, no ${SITE.address.district}. Cada turma tem seus dias: veja no quadro das turmas, mais acima.`,
   },
   {
     q: "Como funciona a aula experimental?",
@@ -129,7 +129,7 @@ export const SPONSORS = [
 /** Fotos fixas da landing (tiradas do Instagram do time). A galeria completa vem do banco. */
 export const PHOTOS = {
   hero: { src: "/site/hero-ataque-v2.webp", width: 1200, height: 1600, alt: "Atleta do Titans atacando na rede durante um jogo do feminino" },
-  hands: { src: "/site/maos-juntas.webp", width: 1080, height: 790, alt: "Atletas do Titans com as mãos juntas no centro da roda antes do jogo" },
+  hands: { src: "/site/maos-juntas-v2.webp", width: 1080, height: 790, alt: "Atletas do Titans com as mãos juntas no centro da roda antes do jogo" },
   court: { src: "/site/quadra-joel-job.webp", width: 1056, height: 694, alt: "Quadra coberta da E.M.E.F. Profª Joel Job Fachini, onde o Titans treina" },
   teamWomen: { src: "/site/time-feminino-v2.webp", width: 1284, height: 1600, alt: "Time feminino do Titans posando com a bandeira do time" },
   teamMen: { src: "/site/time-masculino-30-v2.webp", width: 1200, height: 1600, alt: "Time masculino 30+ do Titans posando com a bandeira do time" },

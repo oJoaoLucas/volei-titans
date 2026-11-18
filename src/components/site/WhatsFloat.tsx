@@ -7,7 +7,8 @@ import { SITE, WHATSAPP_MESSAGES, whatsappHref } from "@/lib/site/content";
 
 /**
  * Botão flutuante do WhatsApp. Aparece depois do hero (lá em cima o botão já está na tela)
- * e some no rodapé, onde o contato aparece por extenso.
+ * e some no rodapé, onde o contato aparece por extenso. No celular também some enquanto um bloco
+ * marcado com `data-whats-float-avoid` está na tela (ele ficava em cima do botão de agendar do quadro).
  */
 export function WhatsFloat() {
   const [visible, setVisible] = useState(false);
@@ -15,20 +16,31 @@ export function WhatsFloat() {
   useEffect(() => {
     const hero = document.getElementById("inicio");
     const footer = document.querySelector("footer");
+    const avoid = [...document.querySelectorAll("[data-whats-float-avoid]")];
+    // só no celular o botão redondo cobre o conteúdo; em tela larga ele fica na margem
+    const narrow = window.matchMedia("(max-width: 39.99rem)");
+    const covered = new Set<Element>();
     let pastHero = !hero;
     let atFooter = false;
-    const update = () => setVisible(pastHero && !atFooter);
+    const update = () => setVisible(pastHero && !atFooter && !(narrow.matches && covered.size > 0));
     const io = new IntersectionObserver((entries) => {
       for (const e of entries) {
         if (e.target === hero) pastHero = !e.isIntersecting;
-        if (e.target === footer) atFooter = e.isIntersecting;
+        else if (e.target === footer) atFooter = e.isIntersecting;
+        else if (e.isIntersecting) covered.add(e.target);
+        else covered.delete(e.target);
       }
       update();
     });
     if (hero) io.observe(hero);
     if (footer) io.observe(footer);
+    for (const el of avoid) io.observe(el);
+    narrow.addEventListener("change", update);
     update();
-    return () => io.disconnect();
+    return () => {
+      io.disconnect();
+      narrow.removeEventListener("change", update);
+    };
   }, []);
 
   return (

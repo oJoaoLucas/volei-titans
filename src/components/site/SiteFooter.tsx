@@ -4,7 +4,8 @@ import { WhatsappMark } from "@/components/site/WhatsappMark";
 import { Logo } from "@/components/brand/Logo";
 import { CTA, SITE, WHATSAPP_MESSAGES, whatsappHref } from "@/lib/site/content";
 
-const linkClass = "text-white/70 transition-colors duration-200 hover:text-white";
+// min-h-11: no celular cada link do rodapé precisa de pelo menos 44px de altura pra tocar
+const linkClass = "min-h-11 text-white/70 transition-colors duration-200 hover:text-white";
 
 export function SiteFooter() {
   const year = new Date().getFullYear();
@@ -31,10 +32,10 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="flex flex-col gap-3 text-sm">
-          <h2 className="font-heading text-2xl tracking-wide text-gold">Contato</h2>
-          <a href={whatsappHref(WHATSAPP_MESSAGES.general)} target="_blank" rel="noopener noreferrer" className={`${linkClass} flex items-start gap-2`}>
-            <WhatsappMark className="mt-0.5 size-4" />
+        <div className="flex flex-col gap-1 text-sm">
+          <h2 className="mb-2 font-heading text-2xl tracking-wide text-gold">Contato</h2>
+          <a href={whatsappHref(WHATSAPP_MESSAGES.general)} target="_blank" rel="noopener noreferrer" className={`${linkClass} flex items-center gap-2`}>
+            <WhatsappMark className="size-4" />
             <span>
               {SITE.whatsapp.label}
               <span className="block text-white/50">{SITE.whatsapp.contact}</span>
@@ -44,8 +45,8 @@ export function SiteFooter() {
             <EnvelopeSimple className="size-4 shrink-0" />
             {SITE.email}
           </a>
-          <a href={SITE.mapsLink} target="_blank" rel="noopener noreferrer" className={`${linkClass} flex items-start gap-2`}>
-            <MapPin className="mt-0.5 size-4 shrink-0" />
+          <a href={SITE.mapsLink} target="_blank" rel="noopener noreferrer" className={`${linkClass} flex items-center gap-2 py-1`}>
+            <MapPin className="size-4 shrink-0" />
             <span>
               {SITE.address.place}
               <span className="block text-white/50">
@@ -55,24 +56,24 @@ export function SiteFooter() {
           </a>
         </div>
 
-        <nav aria-label="Links do rodapé" className="flex flex-col gap-3 text-sm">
-          <h2 className="font-heading text-2xl tracking-wide text-gold">No site</h2>
-          <Link href={CTA.trial.href} className={linkClass}>
+        <nav aria-label="Links do rodapé" className="flex flex-col text-sm">
+          <h2 className="mb-2 font-heading text-2xl tracking-wide text-gold">No site</h2>
+          <Link href={CTA.trial.href} className={`${linkClass} flex items-center`}>
             Aula experimental
           </Link>
-          <Link href="/inscricao" className={linkClass}>
+          <Link href="/inscricao" className={`${linkClass} flex items-center`}>
             Ficha de inscrição
           </Link>
-          <Link href="/novidades" className={linkClass}>
+          <Link href="/novidades" className={`${linkClass} flex items-center`}>
             Novidades
           </Link>
-          <Link href="/galeria" className={linkClass}>
+          <Link href="/galeria" className={`${linkClass} flex items-center`}>
             Galeria de fotos
           </Link>
-          <Link href="/privacidade" className={linkClass}>
+          <Link href="/privacidade" className={`${linkClass} flex items-center`}>
             Política de privacidade
           </Link>
-          <Link href="/termos" className={linkClass}>
+          <Link href="/termos" className={`${linkClass} flex items-center`}>
             Termos de uso
           </Link>
         </nav>

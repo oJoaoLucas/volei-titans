@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, CheckCircle } from "@phosphor-icons/react/dist/ssr";
+import { ArrowRight, CaretRight, CheckCircle } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "cn";
 import { Reveal } from "@/components/site/Reveal";
 import { CTA, trialHref } from "@/lib/site/content";
@@ -98,6 +98,8 @@ export function WeekBoard({ turmas }: { turmas: SiteTurma[] }) {
                     {/* os dias aparecem como pílulas ou barras (escondidas do leitor de tela); aqui vão por extenso */}
                     <span className="sr-only">, {daysInWords(t.days)}</span>
                     {isSelected && <CheckCircle weight="fill" className="size-5 text-gold" aria-hidden="true" />}
+                    {/* celular: a seta avisa que a linha é de tocar (no computador o cursor e o realce já avisam) */}
+                    {!isSelected && <CaretRight weight="bold" className="ml-auto size-5 text-[#8a93a8] md:hidden" aria-hidden="true" />}
                   </span>
 
                   {/* celular: os dias em pílulas */}
@@ -120,6 +122,16 @@ export function WeekBoard({ turmas }: { turmas: SiteTurma[] }) {
                     </span>
                   ))}
                 </button>
+                {/* celular: o botão de agendar aparece colado na turma escolhida, sem precisar rolar até o fim do quadro */}
+                {isSelected && (
+                  <Link
+                    href={trialHref(t.id)}
+                    className="flex h-12 items-center justify-center gap-2 bg-gold px-5 text-sm font-bold text-[#0a0d19] transition-transform duration-200 active:scale-[0.98] md:hidden"
+                  >
+                    Agendar aula nesta turma
+                    <ArrowRight weight="bold" className="size-4" />
+                  </Link>
+                )}
               </li>
             );
           })}
@@ -128,6 +140,7 @@ export function WeekBoard({ turmas }: { turmas: SiteTurma[] }) {
 
       <div
         aria-live="polite"
+        data-whats-float-avoid
         className="flex flex-col gap-4 rounded-2xl bg-[#e9edf6] p-5 sm:flex-row sm:items-center sm:justify-between md:p-6"
       >
         {selected ? (
