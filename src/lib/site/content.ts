@@ -127,6 +127,8 @@ export const SPONSORS = [
   { name: "Perin Adesivos", file: "perin-adesivos" },
   { name: "Larissa Mercatelli Body Coach", file: "larissa-mercatelli" },
   { name: "Juliana Rodrigues de Camargo Psicologia", file: "juliana-rodrigues-de-camargo" },
+  // entrou na arte "Quem joga com a gente está na camisa" do Instagram, em 19/11/2026
+  { name: "Prisma Frame", file: "prisma-frame" },
 ] as const;
 
 /** Fotos fixas da landing (tiradas do Instagram do time). A galeria completa vem do banco. */
