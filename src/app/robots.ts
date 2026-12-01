@@ -8,7 +8,7 @@ const ROOT_HOST = new URL(SITE.url).hostname;
  * Cada endereço tem o seu robots.txt:
  * - domínio raiz (site público): libera tudo, menos o painel, e aponta o sitemap;
  * - qualquer subdomínio (inscricao., painel., atleta.): o painel não aparece em buscador de jeito nenhum;
- *   a ficha de inscrição também fica de fora, o site público é a vitrine.
+ *   a ficha de inscrição também fica de fora, o site público é a porta de entrada.
  */
 export default async function robots(): Promise<MetadataRoute.Robots> {
   const requestHeaders = await headers();

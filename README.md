@@ -1,112 +1,93 @@
-<p align="center">
-  <img src="docs/readme/banner.jpg" alt="Vôlei Titans Araras: mais que vôlei, um time pra fazer parte" width="720" />
-</p>
+# Vôlei Titans Araras
 
-<h1 align="center">Vôlei Titans Araras</h1>
+Sistema de gestão do time de vôlei Titans Araras: atletas, chamada, mensalidades, relatórios e inscrição online, com site público do time.
 
-<p align="center">
-  Sistema do time de vôlei amador para adultos de Araras/SP: ficha de inscrição, painel de gestão e site público.
-</p>
+Site no ar: [voleititansararas.com.br](https://voleititansararas.com.br)
 
-<p align="center">
-  <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-0a0d19?style=flat-square&logo=nextdotjs" />
-  <img alt="React 19" src="https://img.shields.io/badge/React-19-0a0d19?style=flat-square&logo=react" />
-  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5-001854?style=flat-square&logo=typescript&logoColor=white" />
-  <img alt="Tailwind CSS 4" src="https://img.shields.io/badge/Tailwind-4-004dc5?style=flat-square&logo=tailwindcss&logoColor=white" />
-  <img alt="Supabase" src="https://img.shields.io/badge/Supabase-Postgres-eebb42?style=flat-square&logo=supabase&logoColor=0a0d19" />
-</p>
+![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs) ![React](https://img.shields.io/badge/React-19-149ECA?style=flat-square&logo=react&logoColor=white) ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white) ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white) ![shadcn/ui](https://img.shields.io/badge/shadcn%2Fui-000000?style=flat-square&logo=shadcnui) ![Supabase](https://img.shields.io/badge/Supabase-Realtime-3FCF8E?style=flat-square&logo=supabase&logoColor=white)
 
----
+![Página inicial do site público do Titans Araras](docs/prints/site-publico.webp)
 
-## O que tem aqui
+## O que faz
 
-| Parte | Para quem | O que faz |
-| --- | --- | --- |
-| **Ficha de inscrição** | Atletas e interessados | Inscrição completa e pedido de aula experimental, no celular ou no computador |
-| **Painel de gestão** | Comissão técnica | Atletas, chamada, mensalidades, relatórios, turmas, exportações e histórico |
-| **Site público** | Quem ainda não conhece o time | Landing page com as turmas da semana, galeria de fotos e contato |
+**Site público**
+- Página inicial com as turmas da semana, novidades, galeria de fotos por coleção e contato.
+- Pedido de aula experimental e ficha de inscrição online, com termos e consentimento.
+- SEO pronto: sitemap, robots, dados estruturados e imagens de compartilhamento.
 
-> Tudo isso está na `main`, que é a versão em produção: site em voleititansararas.com.br, ficha em `inscricao.` e painel em `painel.`.
+**Painel da comissão técnica**
+- Cadastro de atletas com ficha completa, foto, anamnese, atestado e histórico.
+- Chamada por treino, com fechamento e relatório de presença por turma.
+- Mensalidades, gastos, outras entradas, patrocinadores e prestação de contas.
+- Avaliações técnicas dos atletas, com resultado e comparação com a média da turma.
+- Agenda e quadro de avisos do time, com aviso de novos pedidos por notificação push.
+- Atualização em tempo real entre quem está com o painel aberto (Supabase Realtime).
+- Exportação em CSV, Excel e PDF (lista de atletas, ficha, presença, aniversariantes, mensalidades).
+- Acessos, histórico de ações e controle de edição simultânea.
+- Gestão do conteúdo do site: fotos da galeria e novidades.
 
-## Site público
+**Área do atleta**
+- Login próprio para o atleta conferir e atualizar os próprios dados, ficha, anamnese, atestado e avaliações.
 
-Um site pensado para o celular, com as cores do time (azul-marinho e dourado), fontes Bebas Neue e Poppins e animações leves que respeitam quem prefere menos movimento.
+## Stack
 
-<p align="center">
-  <img src="docs/readme/landing-hero.jpg" alt="Primeira dobra da landing: Mais que vôlei, um time pra fazer parte" width="880" />
-</p>
+- Next.js 16 (App Router), React 19 e TypeScript
+- Tailwind CSS 4 e componentes shadcn/ui, ícones Phosphor
+- Supabase: Postgres, Storage e Realtime (migrações SQL em `supabase/migrations`)
+- Zod para validação, jose e bcrypt para sessão, web-push para notificações
+- ExcelJS e @react-pdf/renderer para as exportações
+- Vitest para os testes
 
-### Qual turma é a sua?
+## Como rodar localmente
 
-O quadro da semana lê as turmas direto do sistema: cada linha é uma turma, os dias de treino acendem em dourado e a turma escolhida já vai marcada para a aula experimental.
-
-<p align="center">
-  <img src="docs/readme/landing-turmas.jpg" alt="Quadro da semana com as turmas e os dias de treino" width="880" />
-</p>
-
-### Galeria
-
-As fotos são enviadas pelo painel, comprimidas no navegador antes do envio, e aparecem na landing e na galeria, com filtro por coleção (feminino, masculino, jogos e treinos).
-
-<p align="center">
-  <img src="docs/readme/landing-conquistas.jpg" alt="Mosaico de fotos na landing" width="430" />
-  <img src="docs/readme/landing-galeria.jpg" alt="Página da galeria com filtros por coleção" width="430" />
-</p>
-
-### No celular
-
-<p align="center">
-  <img src="docs/readme/landing-celular.jpg" alt="Landing no celular" width="260" />
-</p>
-
-## Painel de gestão
-
-Área restrita da comissão técnica, em português e pensada para uso no celular.
-
-- **Chamada** em andamento, com fechamento e relatório por turma
-- **Atletas** com ficha completa, foto e histórico
-- **Inscrições** e **aulas experimentais** com aviso de novos pedidos
-- **Mensalidades** e **relatórios** de presença
-- **Turmas**, **exportações** (Excel e PDF) e **histórico** de ações
-- **Site**: envio e organização das fotos da galeria
-
-> As telas do painel não aparecem aqui de propósito: elas mostram dados reais de atletas.
-
-## Tecnologias
-
-- **Next.js 16** (App Router) com **React 19** e **TypeScript**
-- **Tailwind CSS 4**, componentes **shadcn/ui** e ícones **Phosphor**
-- **Supabase** (Postgres e Storage), acessado só pelo servidor
-- **Zod** para validar formulários e **Web Push** para avisos da comissão
-- Hospedagem na **Vercel**
-
-## Como rodar
+Requisitos: Node 20 ou mais novo e um projeto no Supabase.
 
 ```bash
+git clone https://github.com/oJoaoLucas/volei-titans.git
+cd volei-titans
 npm install
-npm run dev
+cp .env.example .env.local
 ```
 
-O app precisa de um arquivo `.env.local` com as variáveis de ambiente do banco, da sessão do painel e das notificações. Os valores nunca entram no repositório.
+Preencha o `.env.local` com as variáveis listadas em `.env.example`:
 
-> O Next.js desta versão tem mudanças em relação ao que costuma ser usado: antes de mexer no código, leia o guia em `node_modules/next/dist/docs/`.
-
-## Privacidade e segurança
-
-- Os dados dos atletas ficam só no servidor: o navegador nunca fala direto com o banco.
-- O painel exige login e as ações importantes ficam registradas no histórico.
-- Fotos públicas do site ficam separadas das fotos de ficha de atleta.
-- Segredos e chaves ficam em variáveis de ambiente, fora do código.
-
-## Branches
-
-| Branch | Para quê |
+| Variável | Para quê |
 | --- | --- |
-| `main` | Produção: cada push publica na hora |
-| `landingpage1.0` | Branch de trabalho do site público; anda junto com a `main` |
+| `NEXT_PUBLIC_SUPABASE_URL` | URL do projeto Supabase |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Chave pública (anon) do Supabase |
+| `SUPABASE_SERVICE_ROLE_KEY` | Chave de serviço, usada só no servidor |
+| `ADMIN_PASSWORD_HASH` | Hash bcrypt da senha do painel (instruções no `.env.example`) |
+| `SESSION_SECRET` | Segredo para assinar a sessão |
+| `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Notificações push |
+| `GOOGLE_SITE_VERIFICATION` | Opcional, verificação do Search Console |
 
----
+Aplique as migrações de `supabase/migrations` no seu projeto (em ordem) e rode:
 
-<p align="center">
-  Feito para o <strong>Vôlei Titans Araras</strong>, por João Lucas.
-</p>
+```bash
+npm run dev      # desenvolvimento em http://localhost:3000
+npm test         # testes
+npm run build    # build de produção
+```
+
+## Estrutura
+
+```
+src/
+  app/            rotas: site público, inscricao/, admin/ (painel) e atleta/ (área do atleta)
+  components/     componentes por área (admin, site, atleta, inscricao, ui)
+  lib/
+    data/         acesso ao banco, uma consulta por assunto
+    validation/   schemas Zod dos formulários
+    export/       CSV, Excel e PDF
+    auth/         sessão e login
+supabase/
+  migrations/     esquema do banco, em ordem
+public/           logos, ícones e fotos do site
+docs/             notas de projeto e imagens do README
+```
+
+## Privacidade
+
+Os dados dos atletas ficam só no servidor e o painel exige login. Nenhum segredo é versionado: as chaves vivem em variáveis de ambiente.
+
+Feito por [João Lucas](https://github.com/oJoaoLucas)
