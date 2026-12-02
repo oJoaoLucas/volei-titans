@@ -134,10 +134,11 @@ export const SPONSORS = [
 /** Fotos fixas da landing (tiradas do Instagram do time). A galeria completa vem do banco. */
 export const PHOTOS = {
   hero: { src: "/site/hero-ataque-v2.webp", width: 1200, height: 1600, alt: "Atleta do Titans atacando na rede durante um jogo do feminino" },
-  hands: { src: "/site/maos-juntas-v2.webp", width: 1080, height: 790, alt: "Atletas do Titans com as mãos juntas no centro da roda antes do jogo" },
+  // trocada em 02/12/2026 por escolha do João (a das mãos juntas era escura e de baixa resolução)
+  hands: { src: "/site/quem-somos-femininos.webp", width: 1600, height: 1200, alt: "Os dois times femininos do Titans reunidos na quadra" },
   court: { src: "/site/quadra-joel-job.webp", width: 1056, height: 694, alt: "Quadra coberta da E.M.E.F. Profª Joel Job Fachini, onde o Titans treina" },
   teamWomen: { src: "/site/time-feminino-v2.webp", width: 1284, height: 1600, alt: "Time feminino do Titans posando com a bandeira do time" },
-  teamMen: { src: "/site/time-masculino-30-v2.webp", width: 1200, height: 1600, alt: "Time masculino 30+ do Titans posando com a bandeira do time" },
+  teamMen: { src: "/site/time-masculino-bandeira.webp", width: 1200, height: 1600, alt: "Time masculino do Titans posado com a bandeira do time" },
   trophyTeam: { src: "/site/trofeu-equipe-v2.webp", width: 1200, height: 1600, alt: "Feminino do Titans reunido depois da vitória sobre a MANDIC" },
 } as const;
 

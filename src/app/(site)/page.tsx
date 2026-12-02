@@ -9,7 +9,7 @@ import {
   ShieldStar,
   Clock,
 } from "@phosphor-icons/react/dist/ssr";
-import { GalleryImage } from "@/components/site/GalleryImage";
+import { GalleryCarousel } from "@/components/site/GalleryCarousel";
 import { NewsCard } from "@/components/site/NewsCard";
 import { TrophyHighlight } from "@/components/site/TrophyHighlight";
 import { SiteHeader } from "@/components/site/SiteHeader";
@@ -51,18 +51,22 @@ export const revalidate = 300;
 const container = "mx-auto w-full max-w-[1320px] px-4 sm:px-6 lg:px-10";
 
 export default async function HomePage() {
-  const [categories, featured, news] = await Promise.all([
+  const [categories, featured, recent, news] = await Promise.all([
     listCategories({ onlyActive: true }).catch(() => []),
     listPublicGallery({ featuredOnly: true, limit: 6 }),
+    listPublicGallery({ limit: 24 }),
     listPublicNews({ limit: 3 }),
   ]);
   const turmas = toSiteTurmas(categories);
 
-  // sem destaques marcados no painel, o mosaico usa fotos fixas do Instagram
-  const mosaic =
-    featured.length >= 3
-      ? featured.map((p) => ({ src: p.url, width: p.width, height: p.height, alt: p.caption ?? "Foto do Titans" }))
-      : FALLBACK_MOSAIC;
+  // carrossel do "Dentro e fora da quadra": os destaques primeiro e depois as fotos mais recentes da
+  // galeria, até 16; sem fotos no banco, usa as fixas do Instagram
+  const seen = new Set<string>();
+  const carousel = [...featured, ...recent]
+    .filter((p) => !seen.has(p.id) && seen.add(p.id))
+    .slice(0, 16)
+    .map((p) => ({ src: p.url, width: p.width, height: p.height, alt: p.caption ?? "Foto do Titans" }));
+  const mosaic = carousel.length >= 3 ? carousel : [...FALLBACK_MOSAIC];
 
   // fotos que passam no fundo do hero: os destaques do painel (se tiver 2 ou mais) ou as fixas
   const heroSlides =
@@ -189,7 +193,7 @@ export default async function HomePage() {
                   sizes="(min-width: 64rem) 38vw, 100vw"
                   className="aspect-[4/3] w-full rounded-2xl object-cover"
                 />
-                <figcaption className="mt-3 text-sm text-[#4a5268]">Antes de cada jogo, a roda. Juntos somos mais fortes.</figcaption>
+                <figcaption className="mt-3 text-sm text-[#4a5268]">Os dois femininos do Titans. Juntos somos mais fortes.</figcaption>
               </figure>
             </Reveal>
           </div>
@@ -297,25 +301,8 @@ export default async function HomePage() {
                 <ArrowRight weight="bold" className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" />
               </Link>
             </div>
-            {/* celular: as fotos em fila, rolando de lado (escolha do João em 17/11; a grade ocupava duas telas).
-                A partir de md volta o mosaico em 3 colunas. */}
-            <div className="max-md:-mx-4 max-md:flex max-md:snap-x max-md:snap-mandatory max-md:scroll-px-4 max-md:gap-3 max-md:overflow-x-auto max-md:px-4 max-md:pb-2 mt-6 md:mt-10 md:columns-3 md:gap-4">
-              {mosaic.map((photo, i) => (
-                <Reveal
-                  key={photo.src}
-                  delay={(i % 3) * 0.06}
-                  className="max-md:w-[68%] max-md:shrink-0 max-md:snap-start md:mb-4 md:break-inside-avoid"
-                >
-                  <GalleryImage
-                    src={photo.src}
-                    alt={photo.alt}
-                    width={photo.width}
-                    height={photo.height}
-                    sizes="(min-width: 48rem) 30vw, 68vw"
-                    className="w-full rounded-xl bg-[#0f1730] max-md:aspect-[3/4] max-md:object-cover"
-                  />
-                </Reveal>
-              ))}
+            <div className="mt-6 md:mt-10">
+              <GalleryCarousel photos={mosaic} />
             </div>
           </div>
         </section>

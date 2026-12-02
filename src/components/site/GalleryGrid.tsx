@@ -11,10 +11,17 @@ function formatDate(date: string | null) {
   return `${d}/${m}/${y}`;
 }
 
+// Com centenas de fotos, montar todas de uma vez deixava a página pesada no celular:
+// mostra um lote e o resto vem no "Carregar mais". A foto ampliada continua passando por todas.
+const PAGE = 36;
+
 /** Mural em colunas; tocar numa foto abre ela grande, com setas e teclado (← → Esc). */
 export function GalleryGrid({ photos }: { photos: PublicGalleryPhoto[] }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [index, setIndex] = useState<number | null>(null);
+  const [shown, setShown] = useState(PAGE);
+  const visible = photos.slice(0, shown);
+  const rest = photos.length - visible.length;
   const current = index === null ? null : photos[index];
 
   const openAt = (i: number) => {
@@ -23,7 +30,14 @@ export function GalleryGrid({ photos }: { photos: PublicGalleryPhoto[] }) {
   };
   const close = useCallback(() => dialog.current?.close(), []);
   const step = useCallback(
-    (delta: number) => setIndex((i) => (i === null ? i : (i + delta + photos.length) % photos.length)),
+    (delta: number) =>
+      setIndex((i) => {
+        if (i === null) return i;
+        const next = (i + delta + photos.length) % photos.length;
+        // ao avançar na foto ampliada além do lote, o mural acompanha
+        setShown((n) => (next >= n ? Math.ceil((next + 1) / PAGE) * PAGE : n));
+        return next;
+      }),
     [photos.length]
   );
 
@@ -46,7 +60,7 @@ export function GalleryGrid({ photos }: { photos: PublicGalleryPhoto[] }) {
   return (
     <>
       <ul className="columns-2 gap-3 md:columns-3 md:gap-4 xl:columns-4">
-        {photos.map((p, i) => (
+        {visible.map((p, i) => (
           <li key={p.id} className="mb-3 break-inside-avoid md:mb-4">
             <button
               type="button"
@@ -67,6 +81,21 @@ export function GalleryGrid({ photos }: { photos: PublicGalleryPhoto[] }) {
           </li>
         ))}
       </ul>
+
+      {rest > 0 && (
+        <div className="mt-8 flex flex-col items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShown((n) => n + PAGE)}
+            className="inline-flex h-12 items-center rounded-full border border-white/25 px-7 text-sm font-bold text-white transition-[border-color,background-color,transform] duration-200 hover:border-gold hover:bg-white/5 active:scale-[0.97]"
+          >
+            Carregar mais fotos
+          </button>
+          <p className="text-sm text-white/60" aria-live="polite">
+            Mostrando {visible.length} de {photos.length}
+          </p>
+        </div>
+      )}
 
       <dialog
         ref={dialog}
